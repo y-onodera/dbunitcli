@@ -1,3 +1,5 @@
+import { matchNewColumn } from "./CompareColumns";
+
 // 比較用xlsxテンプレート（データシート2枚＋比較シート）の生成リクエスト（sidecarのXlsxCompareTemplateRequestDto）
 export type ColumnPair = { first: string; second: string };
 
@@ -49,6 +51,48 @@ export function selectTable(
 		sheetName: followsTable ? tableName : current.sheetName,
 		columns: [],
 	};
+}
+
+const matchedSecond = (first: string, secondColumns: string[]) =>
+	matchNewColumn(first, secondColumns) ?? "";
+
+// new側が空か、前のold側に合わせた値のままなら、選んだold側に合わせ直す。手で選んだnew側は残す
+export function selectFirstColumn(
+	pair: ColumnPair,
+	first: string,
+	secondColumns: string[],
+): ColumnPair {
+	const followsFirst =
+		pair.second === "" ||
+		pair.second === matchedSecond(pair.first, secondColumns);
+	return {
+		first,
+		second: followsFirst ? matchedSecond(first, secondColumns) : pair.second,
+	};
+}
+
+// 他の行に既にあるold側の列を除き、先頭を選択した行に設定して残りを末尾に追加する
+export function applySelectedFirstColumns(
+	pairs: ColumnPair[],
+	index: number,
+	selected: string[],
+	secondColumns: string[],
+): ColumnPair[] {
+	const [head, ...rest] = selected.filter(
+		(column) => !pairs.some((pair, i) => i !== index && pair.first === column),
+	);
+	if (head === undefined) {
+		return pairs;
+	}
+	return [
+		...pairs.map((pair, i) =>
+			i === index ? selectFirstColumn(pair, head, secondColumns) : pair,
+		),
+		...rest.map((first) => ({
+			first,
+			second: matchedSecond(first, secondColumns),
+		})),
+	];
 }
 
 function sameNamePairs(columns: string[], keyColumns: string[]): ColumnPair[] {

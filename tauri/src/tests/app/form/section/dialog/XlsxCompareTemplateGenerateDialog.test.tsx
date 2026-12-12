@@ -194,6 +194,40 @@ describe("XlsxCompareTemplateGenerateDialogの実行テスト", () => {
 		expect(mockSetResourcesSettings).toHaveBeenCalled();
 	});
 
+	it("old側を選ぶとnew側に同名の列を入れ、行のselectでold側をまとめて選べる", async () => {
+		const setPath = vi.fn();
+		const user = await openDialog(setPath);
+		await user.type(inputByName("-fileName"), "cmp");
+		expect(
+			screen.queryByRole("button", { name: "select keys" }),
+		).not.toBeInTheDocument();
+		await loadColumns(user, "old", "OLD_TABLE", 0);
+		await loadColumns(user, "new", "NEW_TABLE", 1);
+		await user.selectOptions(byId("keysFirst0"), "SUB");
+		expect(byId("keysSecond0")).toHaveValue("SUB");
+		await user.selectOptions(byId("keysFirst0"), "ID");
+		expect(byId("keysSecond0")).toHaveValue("");
+		await user.selectOptions(byId("keysSecond0"), "CODE");
+
+		await user.click(screen.getByRole("button", { name: "select compares" }));
+		await user.click(screen.getByRole("checkbox", { name: "SUB" }));
+		await user.click(screen.getByRole("checkbox", { name: "NAME" }));
+		await user.click(screen.getByRole("button", { name: "Apply" }));
+		expect(byId("comparesFirst0")).toHaveValue("SUB");
+		expect(byId("comparesSecond0")).toHaveValue("SUB");
+		expect(byId("comparesFirst1")).toHaveValue("NAME");
+		expect(byId("comparesSecond1")).toHaveValue("");
+		await user.click(screen.getByRole("button", { name: "Execute" }));
+
+		await waitFor(() => {
+			expect(setPath).toHaveBeenCalledWith("cmp.xlsx");
+		});
+		expect(postedBody()).toMatchObject({
+			keys: [{ first: "ID", second: "CODE" }],
+			compares: [{ first: "SUB", second: "SUB" }],
+		});
+	});
+
 	it("1テーブル: キー以外の列を同名で比較し、2枚目は同じ列で入力したシート名にする", async () => {
 		const setPath = vi.fn();
 		const user = await openDialog(setPath);
