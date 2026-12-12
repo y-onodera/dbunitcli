@@ -29,6 +29,7 @@ import {
 	type ColumnPair,
 	type DatasetColumns,
 	EMPTY_DATASET_COLUMNS,
+	EMPTY_PAIR,
 	selectFirstColumn,
 	selectTable,
 } from "../../../../model/XlsxCompareTemplate";
@@ -55,7 +56,6 @@ import {
 
 const formId = "xlsxCompareTemplateGenerateForm";
 const DEFAULT_COMPARE_SHEET_NAME = "compare";
-const EMPTY_PAIR: ColumnPair = { first: "", second: "" };
 
 function columnOptions(columns: string[]): SelectOption<string>[] {
 	return [

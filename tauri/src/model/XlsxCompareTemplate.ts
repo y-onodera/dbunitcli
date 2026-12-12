@@ -1,7 +1,10 @@
+import { isDuplicated } from "../utils/arrayUtils";
 import { matchNewColumn } from "./CompareColumns";
 
 // 比較用xlsxテンプレート（データシート2枚＋比較シート）の生成リクエスト（sidecarのXlsxCompareTemplateRequestDto）
 export type ColumnPair = { first: string; second: string };
+
+export const EMPTY_PAIR: ColumnPair = { first: "", second: "" };
 
 export type CompareSheet = { sheetName: string; columns: string[] };
 
@@ -56,7 +59,7 @@ export function selectTable(
 const matchedSecond = (first: string, secondColumns: string[]) =>
 	matchNewColumn(first, secondColumns) ?? "";
 
-// new側が空か、前のold側に合わせた値のままなら、選んだold側に合わせ直す。手で選んだnew側は残す
+// 手で選んだnew側は上書きしない
 export function selectFirstColumn(
 	pair: ColumnPair,
 	first: string,
@@ -71,15 +74,16 @@ export function selectFirstColumn(
 	};
 }
 
-// 他の行に既にあるold側の列を除き、先頭を選択した行に設定して残りを末尾に追加する
+// 選び方は DatasetSettingFields の applySelected にそろえる
 export function applySelectedFirstColumns(
 	pairs: ColumnPair[],
 	index: number,
 	selected: string[],
 	secondColumns: string[],
 ): ColumnPair[] {
+	const firsts = pairs.map((pair) => pair.first);
 	const [head, ...rest] = selected.filter(
-		(column) => !pairs.some((pair, i) => i !== index && pair.first === column),
+		(column) => !isDuplicated(firsts, column, index),
 	);
 	if (head === undefined) {
 		return pairs;
@@ -88,10 +92,7 @@ export function applySelectedFirstColumns(
 		...pairs.map((pair, i) =>
 			i === index ? selectFirstColumn(pair, head, secondColumns) : pair,
 		),
-		...rest.map((first) => ({
-			first,
-			second: matchedSecond(first, secondColumns),
-		})),
+		...rest.map((first) => selectFirstColumn(EMPTY_PAIR, first, secondColumns)),
 	];
 }
 

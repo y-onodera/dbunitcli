@@ -1,3 +1,4 @@
+export { isDuplicated } from "../../utils/arrayUtils";
 export { DataTable, Td, Th, Tr } from "./DataTable";
 export { SectionHelpButton } from "./DialogHelpButton";
 export {
@@ -28,7 +29,6 @@ export {
 	ArraysText,
 	Check,
 	Fieldset,
-	isDuplicated,
 	KeyValues,
 	KeyValueText,
 	Select,
