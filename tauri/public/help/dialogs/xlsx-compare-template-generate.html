@@ -69,6 +69,15 @@
     <tr><td><code>compares</code></td><td>値を比べる old と new のカラムの組（Use second table が ON のときだけ）。OFF のときはキー以外の全カラムを同じ名前どうしで比べる</td><td>—</td></tr>
   </table>
   <p><code>keys</code>・<code>compares</code> の行は + で追加、− で削除します。old・new のどちらかが空の行は無視します。</p>
+  <p>行で old のカラムを選ぶと、new に同じ名前のカラム（無ければ大文字小文字を無視して一致するカラム）を入れます。new が空か、前の old に合わせて入った値のままのときだけ入れ替え、new を手で選んでいれば変えません。一致するカラムが無ければ new は空になります。</p>
+
+  <h3>カラムの一括選択</h3>
+  <p>old のカラムを読み込むと、<code>keys</code>・<code>compares</code> の各行の右に select が表示されます。</p>
+  <ol>
+    <li>行で select を押すと、old のカラムをチェックボックスで選べる Select Columns ダイアログが開きます。</li>
+    <li>カラムにチェックを入れて Apply を押します。1件も選択していない間は Apply は押せません。</li>
+    <li>選択したカラムのうち、他の行の old に既にあるものは除かれます。残りの先頭の1件は select を押した行の old に設定され、それ以外は行として末尾に追加されます。すべて他の行にある場合は何も変わりません。new は上と同じ規則で入ります。</li>
+  </ol>
 
   <h2 id="section-flow">操作の流れ</h2>
   <ol>

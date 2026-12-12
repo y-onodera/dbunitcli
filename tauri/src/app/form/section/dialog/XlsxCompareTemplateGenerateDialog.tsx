@@ -8,6 +8,7 @@ import {
 import { BlueButton } from "../../../../components/element/Button";
 import {
 	AddButton,
+	FactCheckButton,
 	RemoveButton,
 } from "../../../../components/element/ButtonIcon";
 import { InputLabel } from "../../../../components/element/Input";
@@ -23,14 +24,18 @@ import { withAllTables } from "../../../../model/CommandOption";
 import { toggleCompareColumns } from "../../../../model/CompareColumns";
 import type { GenerateOptions } from "../../../../model/SelectParameter";
 import {
+	applySelectedFirstColumns,
 	buildCompareTemplateRequest,
 	type ColumnPair,
 	type DatasetColumns,
 	EMPTY_DATASET_COLUMNS,
+	EMPTY_PAIR,
+	selectFirstColumn,
 	selectTable,
 } from "../../../../model/XlsxCompareTemplate";
 import { removeArray, replaceArray } from "../../../../utils/arrayUtils";
 import { DatasetLoadForm, DatasetSrcInfoScope } from "../DatasetLoadForm";
+import ColumnSelectDialog from "./ColumnSelectDialog";
 import { RefreshableDialogShell } from "./RefreshableDialogShell";
 import { postDialogForm } from "./refreshableDialogForm";
 import SelectableTable from "./SelectableTable";
@@ -51,7 +56,6 @@ import {
 
 const formId = "xlsxCompareTemplateGenerateForm";
 const DEFAULT_COMPARE_SHEET_NAME = "compare";
-const EMPTY_PAIR: ColumnPair = { first: "", second: "" };
 
 function columnOptions(columns: string[]): SelectOption<string>[] {
 	return [
@@ -217,6 +221,8 @@ function ColumnPairsField({
 	pairs: ColumnPair[];
 	onChange: (pairs: ColumnPair[]) => void;
 }) {
+	// Addで出した空行も対象にするため値ではなく位置で持つ
+	const [selecting, setSelecting] = useState<number | null>(null);
 	const update = (index: number, pair: ColumnPair) =>
 		onChange(replaceArray(pairs, pair, index));
 	return (
@@ -229,7 +235,9 @@ function ColumnPairsField({
 						label="old"
 						options={columnOptions(firstColumns)}
 						value={pair.first}
-						onChange={(first) => update(index, { ...pair, first })}
+						onChange={(first) =>
+							update(index, selectFirstColumn(pair, first, secondColumns))
+						}
 					/>
 					<OptionSelect
 						id={`${caption}Second${index}`}
@@ -238,6 +246,12 @@ function ColumnPairsField({
 						value={pair.second}
 						onChange={(second) => update(index, { ...pair, second })}
 					/>
+					{firstColumns.length > 0 && (
+						<FactCheckButton
+							title={`select ${caption}`}
+							handleClick={() => setSelecting(index)}
+						/>
+					)}
 					<RemoveButton
 						title={`remove ${caption}`}
 						handleClick={() => onChange(removeArray(pairs, index))}
@@ -248,6 +262,22 @@ function ColumnPairsField({
 				title={`add ${caption}`}
 				handleClick={() => onChange([...pairs, EMPTY_PAIR])}
 			/>
+			{selecting !== null && (
+				<ColumnSelectDialog
+					columns={firstColumns}
+					onApply={(selected) =>
+						onChange(
+							applySelectedFirstColumns(
+								pairs,
+								selecting,
+								selected,
+								secondColumns,
+							),
+						)
+					}
+					onClose={() => setSelecting(null)}
+				/>
+			)}
 		</DialogField>
 	);
 }

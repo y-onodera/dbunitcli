@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import type { ResourceLocation } from "../../model/ResourceLocation";
+import { isDuplicated } from "../../utils/arrayUtils";
 import {
 	type OperationResult,
 	reportError,
@@ -355,15 +356,6 @@ function useBlankRow(count: number) {
 // 複数行の入力欄で行ごとに一意なid。見出しのlabelは先頭行を指す
 function rowInputId(name: string, index: number): string {
 	return `${name}_${index}`;
-}
-
-// index以外の行に同じ値があるか
-export function isDuplicated(
-	values: string[],
-	text: string,
-	index: number,
-): boolean {
-	return values.some((v, i) => i !== index && v === text);
 }
 
 export function Arrays(props: {
