@@ -1,8 +1,7 @@
 /// <reference types="vitest" />
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import babel from "@rolldown/plugin-babel";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 // テスト実行時に存在しない CSS ファイル（App.css など生成ファイル）を空モジュールとして扱うプラグイン
@@ -30,14 +29,9 @@ const missingCssFallback = {
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode }) => ({
 	plugins: [
-		react(),
-		babel({
-			presets: [
-				// テスト時はコンパイルできない関数があれば失敗させる（黙ってメモ化されないのを防ぐ）
-				reactCompilerPreset(
-					mode === "test" ? { panicThreshold: "all_errors" } : {},
-				),
-			],
+		react({
+			// テスト時はコンパイルできない関数があれば失敗させる（黙ってメモ化されないのを防ぐ）
+			compiler: mode === "test" ? { panicThreshold: "all_errors" } : true,
 		}),
 		missingCssFallback,
 	],
@@ -59,7 +53,7 @@ export default defineConfig(async ({ mode }) => ({
 	},
 	test: {
 		globals: true,
-		environment: "jsdom",
+		environment: "happy-dom",
 		setupFiles: ["./src/tests/setup.tsx"],
 		include: ["src/**/*.{test,spec}.{ts,tsx}"],
 		mockReset: true,
