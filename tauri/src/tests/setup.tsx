@@ -63,7 +63,7 @@ export const environmentFixture: Environment = {
 	result_base: "",
 };
 
-// jsdomにはshowModal/closeが未実装のためモック（mockReset後もこの実装に戻る）
+// showModal/closeの呼び出しを検証できるようvi.fnで置き換える（mockReset後もこの実装に戻る）
 HTMLDialogElement.prototype.showModal = vi.fn(function (
 	this: HTMLDialogElement,
 ) {
@@ -72,6 +72,9 @@ HTMLDialogElement.prototype.showModal = vi.fn(function (
 HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
 	this.removeAttribute("open");
 });
+
+// happy-domにはwindow.alertが無く、vi.spyOnできないため空実装を置く
+window.alert = () => {};
 
 afterEach(() => {
 	cleanup();

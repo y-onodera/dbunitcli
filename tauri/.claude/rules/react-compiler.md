@@ -6,7 +6,7 @@ paths:
 
 # React Compiler 前提のコーディング規約
 
-`vite.config.ts` の `reactCompilerPreset()` で有効。`@babel/core` は 7 系固定（8 系は compiler 1.0 非対応）。
+`vite.config.ts` の `react({ compiler })`（`oxc-transform-react`）で有効。
 
 - `useCallback` / `useMemo` / `React.memo` は書かない。effect 依存の安定化はモジュールレベル関数で（`hooks-design.md`）
 - 依存配列は正確に書く。回避目的の `biome-ignore` 禁止
