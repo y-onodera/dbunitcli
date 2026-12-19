@@ -20,7 +20,7 @@ public class ParameterizeTest {
 
     private static final Project PROJECT = new Project();
     private static final Properties backup = new Properties();
-    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/command";
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String TEMP_DIR = "target/test-temp/parameterize";
     private static String baseDir;
@@ -61,12 +61,12 @@ public class ParameterizeTest {
 
         @Test
         public void testDataDrivenExport() {
-            Parameterize.main(new String[]{"@" + PARAMETER_DIR + "/paramDataDrivenExport.txt"});
+            Parameterize.main(new String[]{"@" + PARAMETER_DIR + "/parameterize/paramDataDrivenExport.txt"});
         }
 
         @Test
         public void testDataDrivenExecute() {
-            Parameterize.main(new String[]{"@" + PARAMETER_DIR + "/paramDataDrivenExecute.txt"});
+            Parameterize.main(new String[]{"@" + PARAMETER_DIR + "/parameterize/paramDataDrivenExecute.txt"});
         }
 
         @Test
@@ -74,14 +74,14 @@ public class ParameterizeTest {
             Parameterize.main(new String[]{"-param.src=" + baseDir + "src/csv/has space"
                     , "-param.srcType=file"
                     , "-cmd=convert"
-                    , "-template=" + baseDir + "/settings/param/convertTemplate.txt"});
+                    , "-template=" + baseDir + "/workspace/option/parameterize/template/param/convertTemplate.txt"});
         }
 
         @Test
         public void testTemplateVarStartStopConflictWithRenderingDelimiter() {
             Parameterize.main(new String[]{"-param.src=" + baseDir + "src/csv/has space"
                     , "-cmd=convert"
-                    , "-template=" + baseDir + "/settings/param/conflictDelimiterTemplate.txt"});
+                    , "-template=" + baseDir + "/workspace/option/parameterize/template/param/conflictDelimiterTemplate.txt"});
         }
 
         @Test
@@ -91,12 +91,12 @@ public class ParameterizeTest {
                     , "-cmdParam=$param.inputParam.templateName$"
                     , "-arg=-result=target/test-classes/yo/dbunitcli/application/command/param/csv2xlsx/result"
                     , "-P=cmdName=convert"
-                    , "-PtemplateName=" + PARAMETER_DIR + "/paramConvertCsvToXlsx.txt"
+                    , "-PtemplateName=" + PARAMETER_DIR + "/convert/paramConvertCsvToXlsx.txt"
             });
             Parameterize.main(new String[]{
                     "-cmd=compare"
-                    , "-template=" + PARAMETER_DIR + "/paramCompareXlsAndXlsx.txt"
-                    , "-arg=-setting=" + RESOURCES_DIR + "/settings/csv2xlsx/setting_replacelineseparator.json"
+                    , "-template=" + PARAMETER_DIR + "/compare/paramCompareXlsAndXlsx.txt"
+                    , "-arg=-setting=" + RESOURCES_DIR + "/workspace/resources/setting/csv2xlsx/setting_replacelineseparator.json"
                     , "-arg=-new.src=target/test-classes/yo/dbunitcli/application/command/param/csv2xlsx/result"
                     , "-arg=-result=target/test-classes/yo/dbunitcli/application/command/param/csv2xlsx/compare/result"
             });
@@ -106,7 +106,7 @@ public class ParameterizeTest {
         public void testExecCommandNoTemplate() throws Exception {
             Parameterize.main(new String[]{
                     "-cmd=generate"
-                    , "-arg=-setting=" + RESOURCES_DIR + "/settings/generate/with_metadata/settings.json"
+                    , "-arg=-setting=" + RESOURCES_DIR + "/workspace/resources/setting/generate/with_metadata/settings.json"
                     , "-arg=-src=" + RESOURCES_DIR + "/src/generate/with_metadata/source/csv"
                     , "-A=-encoding=UTF-8"
                     , "-A-resultPath=target/test-classes/yo/dbunitcli/application/param/generate/result/settings.json"
@@ -140,7 +140,7 @@ public class ParameterizeTest {
             newProperty.put(FileResources.PROPERTY_DATASET_BASE, TOP_DIR + "dataset");
             System.setProperties(newProperty);
             ParameterizeTest.clean(TEMP_DIR + "/all");
-            ParameterizeTest.copy(RESOURCES_DIR + "/settings", TOP_DIR + "base/" + RESOURCES_DIR + "/settings");
+            ParameterizeTest.copy(RESOURCES_DIR + "/workspace", TOP_DIR + "base/" + RESOURCES_DIR + "/workspace");
             ParameterizeTest.copy(RESOURCES_DIR + "/src", TOP_DIR + "dataset/" + RESOURCES_DIR + "/src");
         }
 

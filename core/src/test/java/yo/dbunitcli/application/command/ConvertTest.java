@@ -36,7 +36,7 @@ public class ConvertTest {
 
     private static final Project PROJECT = new Project();
     private static final Properties backup = new Properties();
-    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/command";
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String TEMP_DIR = "target/test-temp/convert";
 
@@ -85,7 +85,7 @@ public class ConvertTest {
     @BeforeAll
     public static void setUp() throws UnsupportedEncodingException {
         ConvertTest.baseDir = URLDecoder.decode(Objects.requireNonNull(ConvertTest.class.getResource(".")).getPath(), StandardCharsets.UTF_8);
-        ConvertTest.testResourceDir = ConvertTest.baseDir.replace("target/test-classes", "src/test/resources");
+        ConvertTest.testResourceDir = ConvertTest.baseDir.replace("target/test-classes", "src/test/resources").replace("/application/command/", "/application/workspace/option/");
         ConvertTest.PROJECT.setName("convertTest");
         ConvertTest.PROJECT.setBaseDir(new File("."));
         ConvertTest.PROJECT.setProperty("java.io.tmpdir", System.getProperty("java.io.tmpdir"));
@@ -108,7 +108,7 @@ public class ConvertTest {
 
         @Test
         public void testFromRegexToXlsx() {
-            Convert.main(this.getArgs("/paramConvertRegexToXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertRegexToXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/regex2xlsx/result/paramConvertRegexToXlsx.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -120,7 +120,7 @@ public class ConvertTest {
 
         @Test
         public void testNoSetting() {
-            Convert.main(this.getArgs("/paramConvertRegexToXlsxNoSetting.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertRegexToXlsxNoSetting.txt"));
             final File src = new File(this.getBaseDir() + "/convert/regex2xlsx/result/paramConvertRegexToXlsxNoSetting.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -132,7 +132,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToXlsx() {
-            Convert.main(this.getArgs("/paramConvertCsvToXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result/paramConvertCsvToXlsx.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -145,7 +145,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToCsvWithoutHeader() {
-            Convert.main(this.getArgs("/paramConvertCsvToCsvWithoutHeader.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToCsvWithoutHeader.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/multi1.csv");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -161,7 +161,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToXlsxWithoutHeader() {
-            Convert.main(this.getArgs("/paramConvertCsvToXlsxWithoutHeader.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToXlsxWithoutHeader.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/paramConvertCsvToXlsxWithoutHeader.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -198,7 +198,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToXlsWithoutHeader() {
-            Convert.main(this.getArgs("/paramConvertCsvToXlsWithoutHeader.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToXlsWithoutHeader.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/paramConvertCsvToXlsWithoutHeader.xls");
             final ComparableDataSet actual = new ComparableXlsDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -235,7 +235,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvIgnoreQuoteToXlsx() {
-            Convert.main(this.getArgs("/paramConvertCsvIgnoreQuotedToXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvIgnoreQuotedToXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/quoted/result/paramConvertCsvIgnoreQuotedToXlsx.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -252,7 +252,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToMultiXlsx() {
-            Convert.main(this.getArgs("/paramConvertCsvToMultiXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToMultiXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/resultmultixlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -266,7 +266,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToMultiXls() {
-            Convert.main(this.getArgs("/paramConvertCsvToMultiXls.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToMultiXls.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xls/resultmultixls");
             final ComparableDataSet actual = new ComparableXlsDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -280,7 +280,7 @@ public class ConvertTest {
 
         @Test
         public void testFromFixedFileToCsv() {
-            Convert.main(this.getArgs("/paramConvertFixedFileToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertFixedFileToCsv.txt"));
             final File src = new File(this.getBaseDir() + "/convert/fixed2csv/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -308,7 +308,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvqToCsv() {
-            Convert.main(this.getArgs("/paramConvertCsvqToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvqToCsv.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csvq2csv/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -346,7 +346,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvqWithHeaderToCsv() {
-            Convert.main(this.getArgs("/paramConvertCsvqWithHeaderToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvqWithHeaderToCsv.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csvq-with-header-2csv/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -384,12 +384,12 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsxWithSchemaUsePatternToCsv() {
-            Convert.main(this.getArgs("/paramConvertXlsxWithSchemaUsePatternToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsxWithSchemaUsePatternToCsv.txt"));
         }
 
         @Test
         public void testFromXlsxWithSchemaToCsv() {
-            Convert.main(this.getArgs("/paramConvertXlsxWithSchemaToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsxWithSchemaToCsv.txt"));
             final File src = new File(this.getBaseDir() + "convert/xlsxwithschema2csv/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -406,7 +406,7 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsWithSchemaToCsv() {
-            Convert.main(this.getArgs("/paramConvertXlsWithSchemaToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsWithSchemaToCsv.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xlswithschema2csv/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -423,7 +423,7 @@ public class ConvertTest {
 
         @Test
         public void testTableNameMap() {
-            Convert.main(this.getArgs("/paramConvertMultiCsvTableNameMap.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertMultiCsvTableNameMap.txt"));
             final File src = new File(this.getBaseDir() + "/convert/tablenamemap/result/paramConvertMultiCsvTableNameMap.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -446,7 +446,7 @@ public class ConvertTest {
 
         @Test
         public void testTableNameMapNoSortToCsv() {
-            Convert.main(this.getArgs("/paramConvertMultiCsvTableNameMapNoSortToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertMultiCsvTableNameMapNoSortToCsv.txt"));
             final File src = new File(this.getBaseDir() + "/convert/tablenamemap/NoSortCsv/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -471,7 +471,7 @@ public class ConvertTest {
 
         @Test
         public void testTableNameMapNoSortToXls() {
-            Convert.main(this.getArgs("/paramConvertMultiCsvTableNameMapNoSortToXls.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertMultiCsvTableNameMapNoSortToXls.txt"));
             final File src = new File(this.getBaseDir() + "/convert/tablenamemap/NoSortXls/result");
             final ComparableDataSet actual = new ComparableXlsDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -495,7 +495,7 @@ public class ConvertTest {
 
         @Test
         public void testTableNameMapNoSortToXlsx() {
-            Convert.main(this.getArgs("/paramConvertMultiCsvTableNameMapNoSortToXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertMultiCsvTableNameMapNoSortToXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/tablenamemap/NoSortXlsx/result");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -519,7 +519,7 @@ public class ConvertTest {
 
         @Test
         public void testTableNameMapNoSortToXlsPerTable() {
-            Convert.main(this.getArgs("/paramConvertMultiCsvTableNameMapNoSortToXlsPerTable.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertMultiCsvTableNameMapNoSortToXlsPerTable.txt"));
             final File src = new File(this.getBaseDir() + "/convert/tablenamemap/NoSortXlsBook/result");
             final ComparableDataSet actual = new ComparableXlsDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -543,7 +543,7 @@ public class ConvertTest {
 
         @Test
         public void testTableNameMapNoSortToXlsxPerTable() {
-            Convert.main(this.getArgs("/paramConvertMultiCsvTableNameMapNoSortToXlsxPerTable.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertMultiCsvTableNameMapNoSortToXlsxPerTable.txt"));
             final File src = new File(this.getBaseDir() + "/convert/tablenamemap/NoSortXlsxBook/result");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -567,7 +567,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToSplitMultiXlsx() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvSplitMultiXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvSplitMultiXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/split/result");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -622,7 +622,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToSplitByColumnMultiXlsx() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvSplitByColumnMultiXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvSplitByColumnMultiXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/split/keysplit_result");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -672,7 +672,7 @@ public class ConvertTest {
          */
         @Test
         public void testFromCsvToSplitByColumnWithoutOrderMultiXlsx() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvSplitByColumnNoOrderMultiXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvSplitByColumnNoOrderMultiXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/split/keysplit_noorder_result");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -700,7 +700,7 @@ public class ConvertTest {
          */
         @Test
         public void testFromCsvToSplitMultiSourceXlsx() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvSplitMultiSourceXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvSplitMultiSourceXlsx.txt"));
             final ComparableDataSet actual = this.loadXlsx("/convert/split/stream_multisource_result");
             Assertions.assertArrayEquals(new String[]{"k_00", "k_01", "t_00", "t_01", "t_02"}, actual.getTableNames());
             Assertions.assertEquals(List.of(2L, 2L), Stream.of("k_00", "k_01").map(it -> ConvertTest.distinctKeys(actual.getTable(it))).toList());
@@ -712,7 +712,7 @@ public class ConvertTest {
          */
         @Test
         public void testFromCsvToSplitMultiSourceWithOrderXlsx() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvSplitMultiSourceOrderXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvSplitMultiSourceOrderXlsx.txt"));
             final ComparableDataSet actual = this.loadXlsx("/convert/split/order_multisource_result");
             Assertions.assertArrayEquals(new String[]{"k_00", "k_01", "t_00", "t_01", "t_02"}, actual.getTableNames());
             Assertions.assertEquals(List.of("1", "1", "2"), ConvertTest.keys(actual.getTable("k_00")));
@@ -724,7 +724,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToSeparateMultiXlsx() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvSeparateMultiXlsx.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvSeparateMultiXlsx.txt"));
             final File src = new File(this.getBaseDir() + "/convert/separate/result");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -747,7 +747,7 @@ public class ConvertTest {
 
         @Test
         public void testFromFilePathToCsv() throws Exception {
-            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/paramConvertFilePathToCsv.txt"
+            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/convert/paramConvertFilePathToCsv.txt"
                     , "-result=" + this.getBaseDir() + "/convert/file2csv/recursive/result"
                     , "-recursive=true"});
             final File src = new File(this.getBaseDir() + "/convert/file2csv/recursive/result");
@@ -769,7 +769,7 @@ public class ConvertTest {
 
         @Test
         public void testFromFilePathToCsvNotRecursive() throws Exception {
-            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/paramConvertFilePathToCsv.txt"
+            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/convert/paramConvertFilePathToCsv.txt"
                     , "-result=" + this.getBaseDir() + "/convert/file2csv/no-recursive/result"
                     , "-recursive=false"});
             final File src = new File(this.getBaseDir() + "/convert/file2csv/no-recursive/result");
@@ -789,7 +789,7 @@ public class ConvertTest {
 
         @Test
         public void testFromFilePathToCsvFilterExtension() throws Exception {
-            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/paramConvertFilePathToCsv.txt"
+            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/convert/paramConvertFilePathToCsv.txt"
                     , "-result=" + this.getBaseDir() + "/convert/file2csv/no-recursive/only-txt/result"
                     , "-recursive=true", "-extension=txt"});
             final File src = new File(this.getBaseDir() + "/convert/file2csv/no-recursive/only-txt/result");
@@ -819,7 +819,7 @@ public class ConvertTest {
                       ]
                     }
                     """);
-            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/paramConvertFilePathToCsv.txt"
+            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/convert/paramConvertFilePathToCsv.txt"
                     , "-result=" + this.getBaseDir() + "/convert/file2csv/customize/result"
                     , "-setting=" + this.getBaseDir() + "/testConvertFilePathToCsvWithSetting.json"});
             final File src = new File(this.getBaseDir() + "/convert/file2csv/customize/result");
@@ -836,7 +836,7 @@ public class ConvertTest {
 
         @Test
         public void testDistinctColumn() throws Exception {
-            Convert.main(this.getArgs("/paramConvertDistinctColumn.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertDistinctColumn.txt"));
             final File src = new File(this.getBaseDir() + "/convert/distinct/result");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -863,7 +863,7 @@ public class ConvertTest {
 
         @Test
         public void testDistinctWithTableNameMap() throws Exception {
-            Convert.main(this.getArgs("/paramConvertDistinctWithTableNameMap.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertDistinctWithTableNameMap.txt"));
             final File src = new File(this.getBaseDir() + "/convert/distinct/resultrename");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -890,7 +890,7 @@ public class ConvertTest {
 
         @Test
         public void testDistinctWithMerge() throws Exception {
-            Convert.main(this.getArgs("/paramConvertDistinctWithMerge.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertDistinctWithMerge.txt"));
             final File src = new File(this.getBaseDir() + "/convert/distinct/resultmerge");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -911,7 +911,7 @@ public class ConvertTest {
 
         @Test
         public void testOuterJoin() {
-            Convert.main(this.getArgs("/paramConvertOuterJoin.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertOuterJoin.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertOuterJoin.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -949,7 +949,7 @@ public class ConvertTest {
 
         @Test
         public void testFullJoin() {
-            Convert.main(this.getArgs("/paramConvertFullJoin.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertFullJoin.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertFullJoin.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -995,7 +995,7 @@ public class ConvertTest {
 
         @Test
         public void testInnerJoin() {
-            Convert.main(this.getArgs("/paramConvertInnerJoin.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertInnerJoin.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoin.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1025,7 +1025,7 @@ public class ConvertTest {
 
         @Test
         public void testInnerJoinByExpression() {
-            Convert.main(this.getArgs("/paramConvertInnerJoinByExpression.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertInnerJoinByExpression.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinByExpression.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1079,7 +1079,7 @@ public class ConvertTest {
 
         @Test
         public void testInnerJoinWithSplit() {
-            Convert.main(this.getArgs("/paramConvertInnerJoinWithSplit.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertInnerJoinWithSplit.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinWithSplit.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1104,7 +1104,7 @@ public class ConvertTest {
 
         @Test
         public void testInnerJoinWithSeparate() {
-            Convert.main(this.getArgs("/paramConvertInnerJoinWithSeparate.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertInnerJoinWithSeparate.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinWithSeparate.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1148,7 +1148,7 @@ public class ConvertTest {
 
         @Test
         public void testInnerJoinWithRename() {
-            Convert.main(this.getArgs("/paramConvertInnerJoinWithRename.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertInnerJoinWithRename.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinWithRename.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1177,7 +1177,7 @@ public class ConvertTest {
 
         @Test
         public void testJoinMultiple() {
-            Convert.main(this.getArgs("/paramConvertJoinMultiple.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertJoinMultiple.txt"));
             final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertJoinMultiple.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1239,7 +1239,7 @@ public class ConvertTest {
 
         @Test
         public void testAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertXlsxWithSchemaAndFileInfoJoin.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsxWithSchemaAndFileInfoJoin.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xlsxwithschema2xlsx/result/paramConvertXlsxWithSchemaAndFileInfoJoin.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1264,7 +1264,7 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsChangeHeaderNameToCsv() throws Exception {
-            Convert.main(this.getArgs("/paramConvertXlsChangeHeaderNameToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsChangeHeaderNameToCsv.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xls/with-header/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1290,7 +1290,7 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsxChangeHeaderNameToCsv() throws Exception {
-            Convert.main(this.getArgs("/paramConvertXlsxChangeHeaderNameToCsv.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsxChangeHeaderNameToCsv.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xlsx/with-header/result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1316,7 +1316,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToXlsxWithSourceFilterSettings() {
-            Convert.main(this.getArgs("/paramConvertWithSourceFilterSettings.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertWithSourceFilterSettings.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_with_source_filter/paramConvertWithSourceFilterSettings.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1330,7 +1330,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToCsvWithAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvToCsvWithAddFileInfo.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToCsvWithAddFileInfo.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2csv/add_file_info_result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1351,7 +1351,7 @@ public class ConvertTest {
 
         @Test
         public void testFromFixedToCsvWithAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertFixedToCsvWithAddFileInfo.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertFixedToCsvWithAddFileInfo.txt"));
             final File src = new File(this.getBaseDir() + "/convert/fixed2csv/add_file_info_result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1371,7 +1371,7 @@ public class ConvertTest {
 
         @Test
         public void testFromRegexToCsvWithAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertRegexToCsvWithAddFileInfo.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertRegexToCsvWithAddFileInfo.txt"));
             final File src = new File(this.getBaseDir() + "/convert/regex2csv/add_file_info_result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1391,7 +1391,7 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsToCsvWithAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertXlsToCsvWithAddFileInfo.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsToCsvWithAddFileInfo.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xls2csv/add_file_info_result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1412,7 +1412,7 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsxToCsvWithAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertXlsxToCsvWithAddFileInfo.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsxToCsvWithAddFileInfo.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xlsx2csv/add_file_info_result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1433,7 +1433,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToFixedFileByChar() {
-            Convert.main(this.getArgs("/paramConvertCsvToFixedFileByChar.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToFixedFileByChar.txt"));
             Compare.main(new String[]{
                     "-old.src=src/test/resources/yo/dbunitcli/application/src/fixed/fixed_char_expected",
                     "-new.src=" + this.getBaseDir() + "/convert/csv2fixedfile/char/result/fixed_char.txt",
@@ -1448,7 +1448,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToFixedFileByByte() {
-            Convert.main(this.getArgs("/paramConvertCsvToFixedFileByByte.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToFixedFileByByte.txt"));
             Compare.main(new String[]{
                     "-old.src=src/test/resources/yo/dbunitcli/application/src/fixed/fixed_byte_expected",
                     "-new.src=" + this.getBaseDir() + "/convert/csv2fixedfile/byte/result/fixed_byte.txt",
@@ -1463,7 +1463,7 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsWithSchemaToCsvWithAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertXlsWithSchemaToCsvWithAddFileInfo.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsWithSchemaToCsvWithAddFileInfo.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xlswithschema2csv/add_file_info_result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1488,7 +1488,7 @@ public class ConvertTest {
 
         @Test
         public void testFromCsvToFixed() throws Exception {
-            Convert.main(this.getArgs("/paramConvertCsvToFixed.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertCsvToFixed.txt"));
             final List<String> lines = Files.readAllLines(
                     new File(this.getBaseDir() + "/convert/csv2fixed/result/multi1.txt").toPath(),
                     StandardCharsets.UTF_8);
@@ -1499,7 +1499,7 @@ public class ConvertTest {
 
         @Test
         public void testFromXlsxWithSchemaToCsvWithAddFileInfo() throws Exception {
-            Convert.main(this.getArgs("/paramConvertXlsxWithSchemaToCsvWithAddFileInfo.txt"));
+            Convert.main(this.getArgs("/convert/paramConvertXlsxWithSchemaToCsvWithAddFileInfo.txt"));
             final File src = new File(this.getBaseDir() + "/convert/xlsxwithschema2csv/add_file_info_result");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
@@ -1550,7 +1550,7 @@ public class ConvertTest {
             newProperty.put(FileResources.PROPERTY_DATASET_BASE, TOP_DIR + "dataset");
             System.setProperties(newProperty);
             ConvertTest.clean(TEMP_DIR + "/all");
-            ConvertTest.copy(RESOURCES_DIR + "/settings", TOP_DIR + "base/" + RESOURCES_DIR + "/settings");
+            ConvertTest.copy(RESOURCES_DIR + "/workspace", TOP_DIR + "base/" + RESOURCES_DIR + "/workspace");
             ConvertTest.copy(RESOURCES_DIR + "/src", TOP_DIR + "dataset/" + RESOURCES_DIR + "/src");
         }
 

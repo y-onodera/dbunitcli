@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CompareOptionTest {
 
-    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/command";
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
 
     private String baseDir;
 
@@ -38,7 +38,7 @@ public class CompareOptionTest {
         final CompareOption option = this.target.parseOption(new String[]{
                 "-new.src=" + this.baseDir + "/src/compare" + "/multidiff/new"
                 , "-old.src=" + this.baseDir + "/src/compare" + "/multidiff/old"
-                , "-setting=" + this.baseDir + "/settings/filter" + "/setting.json"
+                , "-setting=" + this.baseDir + "/workspace/option/compare/setting/filter" + "/setting.json"
         });
         assertEquals(new File(this.baseDir + "/src/compare/multidiff", "new"), option.newData().getParam().getSrc());
         assertEquals(new File(this.baseDir + "/src/compare/multidiff", "old"), option.oldData().getParam().getSrc());
@@ -50,7 +50,7 @@ public class CompareOptionTest {
 
     @Test
     public void parseArgumentsLoadableFromParameterFile() {
-        final CompareOption option = this.target.parseOption(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultDiffValidExpected.txt"});
+        final CompareOption option = this.target.parseOption(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultDiffValidExpected.txt"});
         assertEquals(new File(this.baseDir + "/src/compare/multidiff", "new"),
                      option.newData().getParam().getSrc().getAbsoluteFile());
         assertEquals(new File(this.baseDir + "/src/compare/multidiff", "old"), option.oldData().getParam().getSrc().getAbsoluteFile());
@@ -89,7 +89,7 @@ public class CompareOptionTest {
         final CompareOption option = this.target.parseOption(new String[]{
                 "-new.src=" + this.baseDir + "/src/compare/createpatchsql/new"
                 , "-old.src=" + this.baseDir + "/src/compare/createpatchsql/old"
-                , "-setting=" + this.baseDir + "/settings/createpatchsql/setting.json"
+                , "-setting=" + this.baseDir + "/workspace/option/compare/setting/createpatchsql/setting.json"
                 , "-createPatchSql=true"
                 , "-result=" + resultDir.getPath()
         });
@@ -109,7 +109,7 @@ public class CompareOptionTest {
         final CompareOption option = this.target.parseOption(new String[]{
                 "-new.src=" + this.baseDir + "/src/compare/createpatchsql/new"
                 , "-old.src=" + this.baseDir + "/src/compare/createpatchsql/old"
-                , "-setting=" + this.baseDir + "/settings/createpatchsql/setting.json"
+                , "-setting=" + this.baseDir + "/workspace/option/compare/setting/createpatchsql/setting.json"
                 , "-result=" + resultDir.getPath()
         });
         option.compare();

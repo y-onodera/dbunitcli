@@ -29,7 +29,7 @@ public class CompareTest {
 
     private static final Project PROJECT = new Project();
     private static final Properties backup = new Properties();
-    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/command";
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String TEMP_DIR = "target/test-temp/compare";
 
@@ -101,168 +101,168 @@ public class CompareTest {
 
         @Test
         public void testSuccessResultDiffExpected() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultDiffValidExpected.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultDiffValidExpected.txt"});
         }
 
         @Test
         public void testResultXlsx() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultDiffXlsx.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultDiffXlsx.txt"});
         }
 
         @Test
         public void testSuccessNoDiffExpected() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultNoDiff.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultNoDiff.txt"});
         }
 
         @Test
         public void testSuccessNoDiffWithCommonSetting() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultNoDiffWithCommonSetting.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultNoDiffWithCommonSetting.txt"});
         }
 
         @Test
         public void testComparePatternMatch() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareOnlyPatternMatch.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareOnlyPatternMatch.txt"});
         }
 
         @Test
         public void testCompareIgnoreNoSettingTables() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareTableNoMatch.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareTableNoMatch.txt"});
         }
 
         @Test
         public void testCompareWithRowNum() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareWithRow.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareWithRow.txt"});
         }
 
         @Test
         public void testCompareWithRowFilter() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareWithFilterRow.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareWithFilterRow.txt"});
         }
 
         @Test
         public void testCompareCsvAndXlsx() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareCsvAndXlsx.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareCsvAndXlsx.txt"});
         }
 
         @Test
         public void testCompareCsvAndTsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareCsvAndTsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareCsvAndTsv.txt"});
         }
 
         @Test
         public void testCompareXlsxAndCsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareXlsxAndCsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareXlsxAndCsv.txt"});
         }
 
         @Test
         public void testCompareXlsxAndXls() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareXlsxAndXls.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareXlsxAndXls.txt"});
         }
 
         @Test
         public void testCompareXlsAndXlsx() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareXlsAndXlsx.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareXlsAndXlsx.txt"});
         }
 
         @Test
         public void testCompareCsvqToCsvq() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareCsvqAndCsvq.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareCsvqAndCsvq.txt"});
         }
 
         @Test
         public void testCompareNoHeaderCsvToHeaderChangeCsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareNoHeaderCsvToHeaderChangeCsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareNoHeaderCsvToHeaderChangeCsv.txt"});
         }
 
         @Test
         public void testCompareNoHeaderXlsxToSkipRowXlsx() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareNoHeaderXlsxToSkipRowXlsx.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareNoHeaderXlsxToSkipRowXlsx.txt"});
         }
 
         @Test
         public void testCompareNoHeaderXlsToSkipRowXls() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareNoHeaderXlsToSkipRowXls.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareNoHeaderXlsToSkipRowXls.txt"});
         }
 
         @Test
         public void testCompareSkipRowCsvToCsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareSkipRowCsvToCsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareSkipRowCsvToCsv.txt"});
         }
 
         @Test
         public void testCompareSkipRowNoHeaderCsvToCsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareSkipRowNoHeaderCsvToCsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareSkipRowNoHeaderCsvToCsv.txt"});
         }
 
         @Test
         public void testCompareSkipRowFixedToFixed() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareSkipRowFixedToFixed.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareSkipRowFixedToFixed.txt"});
         }
 
         @Test
         public void testCompareSkipRowRegexToRegex() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareSkipRowRegexToRegex.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareSkipRowRegexToRegex.txt"});
         }
 
         @Test
         public void testCompareHeaderRegexTxtToCsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareNoHeaderRegexTxtAndCsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareNoHeaderRegexTxtAndCsv.txt"});
         }
 
         @Test
         public void testCompareNoHeaderRegexTxtToCsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareNoHeaderRegexTxtAndCsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareNoHeaderRegexTxtAndCsv.txt"});
         }
 
         @Test
         public void testCompareNoHeaderRegexTxtToNoHeaderCsv() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareNoHeaderRegexTxtAndNoHeaderCsv.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareNoHeaderRegexTxtAndNoHeaderCsv.txt"});
         }
 
         @Test
         public void testCompareFilter() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareColumnFilter.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareColumnFilter.txt"});
         }
 
         @Test
         public void testCompareSort() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareColumnSort.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareColumnSort.txt"});
         }
 
         @Test
         public void testComparePdf() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramComparePdf.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramComparePdf.txt"});
         }
 
         @Test
         public void testComparePdfDiffAllPage() {
             Assumptions.assumeTrue(System.getProperty("os.name").toLowerCase().startsWith("win"));
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramComparePdfDiffAllPage.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramComparePdfDiffAllPage.txt"});
         }
 
         @Test
         public void testCompareImage() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareImage.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImage.txt"});
         }
 
         @Test
         public void testCompareImageExcludedAreas() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareImageExcludedAreas.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageExcludedAreas.txt"});
         }
 
         @Test
         public void testSettingMerge() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareSettingMerge.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareSettingMerge.txt"});
         }
 
         @Test
         public void testSettingImport() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareSettingImport.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareSettingImport.txt"});
         }
 
         @Test
         public void testExcelWithSchema() {
-            Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareXlsxAndXlsWithSchema.txt"});
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareXlsxAndXlsWithSchema.txt"});
         }
     }
 
@@ -284,7 +284,7 @@ public class CompareTest {
             newProperty.put(FileResources.PROPERTY_DATASET_BASE, TOP_DIR + "dataset");
             System.setProperties(newProperty);
             CompareTest.clean(TEMP_DIR + "/all");
-            CompareTest.copy(RESOURCES_DIR + "/settings", TOP_DIR + "base/" + RESOURCES_DIR + "/settings");
+            CompareTest.copy(RESOURCES_DIR + "/workspace", TOP_DIR + "base/" + RESOURCES_DIR + "/workspace");
             CompareTest.copy(RESOURCES_DIR + "/src", TOP_DIR + "dataset/" + RESOURCES_DIR + "/src");
             CompareTest.copy(RESOURCES_DIR + "/expect", TOP_DIR + "dataset/" + RESOURCES_DIR + "/expect");
             getReplace().execute();
@@ -385,7 +385,7 @@ public class CompareTest {
         @Test
         public void testFailedResultDiffNotExpected() {
             try {
-                Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultDiffNotExpected.txt"});
+                Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultDiffNotExpected.txt"});
             } catch (final RuntimeException ex) {
                 Assertions.assertEquals("1", ex.getMessage());
             }
@@ -394,7 +394,7 @@ public class CompareTest {
         @Test
         public void testFailedResultDiffDifferExpected() {
             try {
-                Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultDiffInValidExpected.txt"});
+                Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultDiffInValidExpected.txt"});
             } catch (final RuntimeException ex) {
                 Assertions.assertEquals("1", ex.getMessage());
             }
@@ -403,7 +403,7 @@ public class CompareTest {
         @Test
         public void testFailedUnExpectedNoDiff() {
             try {
-                Compare.main(new String[]{"@" + PARAMETER_DIR + "/paramCompareResultNoDiffUnExpected.txt"});
+                Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultNoDiffUnExpected.txt"});
             } catch (final RuntimeException ex) {
                 Assertions.assertEquals("1", ex.getMessage());
             }

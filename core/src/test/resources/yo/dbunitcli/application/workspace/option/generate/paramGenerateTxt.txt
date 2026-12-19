@@ -1,0 +1,10 @@
+-srcType=csv
+-src=src/test/resources/yo/dbunitcli/application/src/generate/row/source/csv
+-encoding=UTF-8
+-includeMetaData=true
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/row/templateSettings.json
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/row/template.txt
+-template.encoding=UTF-8
+-templateParameterAttribute=
+-outputEncoding=MS932
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/row/result/$row.Class$Test.txt
