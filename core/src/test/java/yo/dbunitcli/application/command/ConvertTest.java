@@ -257,6 +257,26 @@ public class ConvertTest {
                     """, this.readResult("fixed2csv/empty/empty.csv"));
         }
 
+        @Test
+        public void testFromXlsxCellValuesToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertXlsxCellValuesToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","decimal","float_error","rounded","bool","error","integer","text_number","blank"
+                    "1","1.5","0.3","1.23","TRUE","#DIV/0!","10","007",""
+                    "2","-0.25","3.3","2.50","FALSE","#N/A","0","abc",""
+                    """, this.readResult("xlsx2csv/cell_values/cell_values.csv"));
+        }
+
+        @Test
+        public void testFromXlsCellValuesToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertXlsCellValuesToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","decimal","float_error","rounded","bool","error","integer","text_number","blank"
+                    "1","1.5","0.3","1.23","TRUE","#DIV/0!","10","007",""
+                    "2","-0.25","3.3","2.50","FALSE","#N/A","0","abc",""
+                    """, this.readResult("xls2csv/cell_values/cell_values.csv"));
+        }
+
         // 出力の行区切りはOSの改行コードになるため、CRLFだけLFにそろえて比較する（単独のCRは残して入力のCRが分割されたことを確かめる）
         private String readResult(final String path) throws Exception {
             return Files.readString(new File(this.getBaseDir() + "/convert", path).toPath(), StandardCharsets.UTF_8)

@@ -13,6 +13,8 @@ import org.apache.poi.xssf.model.Styles;
 import org.apache.poi.xssf.model.StylesTable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.apache.poi.xssf.usermodel.XSSFComment;
+import org.xml.sax.Attributes;
 import org.xml.sax.ContentHandler;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -134,8 +136,7 @@ public record ComparableXlsxDataSetProducer(ComparableDataSetParam param) implem
             final InputSource sheetSource = new InputSource(sheetInputStream);
             try {
                 final XMLReader sheetParser = XMLHelper.newXMLReader();
-                final ContentHandler handler = new XSSFSheetXMLHandler(
-                        styles, null, strings, sheetHandler, formatter, false);
+                final ContentHandler handler = new ErrorValueSheetXMLHandler(styles, strings, sheetHandler, formatter);
                 sheetParser.setContentHandler(handler);
                 sheetParser.parse(sheetSource);
             } catch (final XlsxSchemaHandler.StopSheet e) {
@@ -143,6 +144,70 @@ public record ComparableXlsxDataSetProducer(ComparableDataSetParam param) implem
             } catch (final ParserConfigurationException e) {
                 throw new RuntimeException("SAX parser appears to be broken - " + e.getMessage());
             }
+        }
+    }
+
+    /**
+     * XSSFSheetXMLHandlerはエラー値のセルを「ERROR:#DIV/0!」の形で渡すため、Excelの表示どおり「#DIV/0!」にして渡す
+     */
+    private static class ErrorValueSheetXMLHandler extends XSSFSheetXMLHandler {
+        private final ErrorValueContents contents;
+
+        ErrorValueSheetXMLHandler(final Styles styles, final SharedStrings strings
+                , final SheetContentsHandler sheetHandler, final DataFormatter formatter) {
+            this(styles, strings, new ErrorValueContents(sheetHandler), formatter);
+        }
+
+        private ErrorValueSheetXMLHandler(final Styles styles, final SharedStrings strings
+                , final ErrorValueContents contents, final DataFormatter formatter) {
+            super(styles, null, strings, contents, formatter, false);
+            this.contents = contents;
+        }
+
+        @Override
+        public void startElement(final String uri, final String localName, final String qName, final Attributes attributes) throws SAXException {
+            if ("c".equals(localName)) {
+                this.contents.errorCell = "e".equals(attributes.getValue("t"));
+            }
+            super.startElement(uri, localName, qName, attributes);
+        }
+    }
+
+    private static class ErrorValueContents implements XSSFSheetXMLHandler.SheetContentsHandler {
+        private static final String PREFIX = "ERROR:";
+        private final XSSFSheetXMLHandler.SheetContentsHandler delegate;
+        private boolean errorCell;
+
+        ErrorValueContents(final XSSFSheetXMLHandler.SheetContentsHandler delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void startRow(final int rowNum) {
+            this.delegate.startRow(rowNum);
+        }
+
+        @Override
+        public void endRow(final int rowNum) {
+            this.delegate.endRow(rowNum);
+        }
+
+        @Override
+        public void cell(final String cellReference, final String formattedValue, final XSSFComment comment) {
+            final String value = this.errorCell && formattedValue != null && formattedValue.startsWith(ErrorValueContents.PREFIX)
+                    ? formattedValue.substring(ErrorValueContents.PREFIX.length())
+                    : formattedValue;
+            this.delegate.cell(cellReference, value, comment);
+        }
+
+        @Override
+        public void headerFooter(final String text, final boolean isHeader, final String tagName) {
+            this.delegate.headerFooter(text, isHeader, tagName);
+        }
+
+        @Override
+        public void endSheet() {
+            this.delegate.endSheet();
         }
     }
 }
