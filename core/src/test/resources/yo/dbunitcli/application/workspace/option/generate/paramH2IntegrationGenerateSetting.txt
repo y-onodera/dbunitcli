@@ -4,5 +4,5 @@
 -jdbcUser=admin
 -jdbcPass=admin
 -jdbcUrl=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
--result=target/test-classes/yo/dbunitcli/application/command/db/h2/result
+-result=target/test-classes/yo/dbunitcli/application/command/db/h2/result/h2IntegrationGenerateSetting
 -resultPath=setting.json

@@ -1,5 +1,5 @@
 -src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi
 -srcType=csv
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/join/setting_full_join.json
--result=target/test-classes/yo/dbunitcli/application/command/convert/join/result
+-result=target/test-classes/yo/dbunitcli/application/command/convert/join/result/fullJoin
 -resultType=xlsx
