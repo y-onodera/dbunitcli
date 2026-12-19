@@ -71,7 +71,7 @@ public class ParameterizeTest {
 
         @Test
         public void testSpaceContainsPathAsSrcParameter() {
-            Parameterize.main(new String[]{"-param.src=" + baseDir + "src/csv/has space"
+            Parameterize.main(new String[]{"-param.src=" + baseDir + "src/format/csv/has space"
                     , "-param.srcType=file"
                     , "-cmd=convert"
                     , "-template=" + baseDir + "/workspace/option/parameterize/template/param/convertTemplate.txt"});
@@ -79,7 +79,7 @@ public class ParameterizeTest {
 
         @Test
         public void testTemplateVarStartStopConflictWithRenderingDelimiter() {
-            Parameterize.main(new String[]{"-param.src=" + baseDir + "src/csv/has space"
+            Parameterize.main(new String[]{"-param.src=" + baseDir + "src/format/csv/has space"
                     , "-cmd=convert"
                     , "-template=" + baseDir + "/workspace/option/parameterize/template/param/conflictDelimiterTemplate.txt"});
         }
@@ -107,7 +107,7 @@ public class ParameterizeTest {
             Parameterize.main(new String[]{
                     "-cmd=generate"
                     , "-arg=-setting=" + RESOURCES_DIR + "/workspace/resources/setting/generate/with_metadata/settings.json"
-                    , "-arg=-src=" + RESOURCES_DIR + "/src/generate/with_metadata/source/csv"
+                    , "-arg=-src=" + RESOURCES_DIR + "/src/command/generate/with_metadata/source/csv"
                     , "-A=-encoding=UTF-8"
                     , "-A-resultPath=target/test-classes/yo/dbunitcli/application/param/generate/result/settings.json"
                     , "-A-generateType=settings"

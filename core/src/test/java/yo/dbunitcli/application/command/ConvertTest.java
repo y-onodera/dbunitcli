@@ -1435,7 +1435,7 @@ public class ConvertTest {
         public void testFromCsvToFixedFileByChar() {
             Convert.main(this.getArgs("/convert/paramConvertCsvToFixedFileByChar.txt"));
             Compare.main(new String[]{
-                    "-old.src=src/test/resources/yo/dbunitcli/application/src/fixed/fixed_char_expected",
+                    "-old.src=src/test/resources/yo/dbunitcli/application/src/format/fixed/fixed_char_expected",
                     "-new.src=" + this.getBaseDir() + "/convert/csv2fixedfile/char/result/fixed_char.txt",
                     "-srcType=fixed",
                     "-headerName=key,value",
@@ -1450,7 +1450,7 @@ public class ConvertTest {
         public void testFromCsvToFixedFileByByte() {
             Convert.main(this.getArgs("/convert/paramConvertCsvToFixedFileByByte.txt"));
             Compare.main(new String[]{
-                    "-old.src=src/test/resources/yo/dbunitcli/application/src/fixed/fixed_byte_expected",
+                    "-old.src=src/test/resources/yo/dbunitcli/application/src/format/fixed/fixed_byte_expected",
                     "-new.src=" + this.getBaseDir() + "/convert/csv2fixedfile/byte/result/fixed_byte.txt",
                     "-srcType=fixed",
                     "-headerName=key,value",

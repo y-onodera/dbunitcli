@@ -1,5 +1,5 @@
 -scriptType=sql
--src=src/test/resources/yo/dbunitcli/application/src/run/db/dml
+-src=src/test/resources/yo/dbunitcli/application/src/command/run/db/dml
 -jdbcUser=admin
 -jdbcPass=admin
 -jdbcUrl=jdbc:postgresql://localhost:5433/test

@@ -123,7 +123,7 @@ class OptionEdgeCaseTest {
     void emptyExtensionUsesSrcTypeExtension() {
         final ConvertOption option = new Convert().parseOption(new String[]{
                 "-src.srcType=csv"
-                , "-src.src=src/test/resources/yo/dbunitcli/application/src/compare/multidiff/new"
+                , "-src.src=src/test/resources/yo/dbunitcli/application/src/command/compare/multidiff/new"
                 , "-src.extension="
         });
         assertEquals("csv", option.srcData().getParam().getExtension());

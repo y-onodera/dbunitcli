@@ -1,4 +1,4 @@
 -scriptType=ant
--src=src/test/resources/yo/dbunitcli/application/src/run/ant
+-src=src/test/resources/yo/dbunitcli/application/src/command/run/ant
 -baseDir=..
 -P=replace=world

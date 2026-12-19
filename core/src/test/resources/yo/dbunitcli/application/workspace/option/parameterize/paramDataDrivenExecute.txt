@@ -1,4 +1,4 @@
--param.src=src/test/resources/yo/dbunitcli/application/src/parameterize/csv/parameterwithcmd.csv
+-param.src=src/test/resources/yo/dbunitcli/application/src/command/parameterize/csv/parameterwithcmd.csv
 -param.srcType=csv
 -cmd=$param.cmd$
 -cmdParam=$param.template$

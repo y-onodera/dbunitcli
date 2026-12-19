@@ -1,4 +1,4 @@
--src=src/test/resources/yo/dbunitcli/application/src/file
+-src=src/test/resources/yo/dbunitcli/application/src/format/file
 -srcType=file
 -resultType=csv
 -outputEncoding=UTF-8

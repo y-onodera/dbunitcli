@@ -1,5 +1,5 @@
 -srcType=csv
--src=src/test/resources/yo/dbunitcli/application/src/generate/jdbc_metadata
+-src=src/test/resources/yo/dbunitcli/application/src/command/generate/jdbc_metadata
 -encoding=UTF-8
 -generateType=txt
 -unit=table

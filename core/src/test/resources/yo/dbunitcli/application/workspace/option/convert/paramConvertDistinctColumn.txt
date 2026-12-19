@@ -1,4 +1,4 @@
--src=src/test/resources/yo/dbunitcli/application/src/csv/combikey
+-src=src/test/resources/yo/dbunitcli/application/src/format/csv/combikey
 -srcType=csv
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/setting/setting_distinct.json
 -result=target/test-classes/yo/dbunitcli/application/command/convert/distinct/result

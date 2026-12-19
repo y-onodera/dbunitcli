@@ -1,7 +1,7 @@
--old.src=src/test/resources/yo/dbunitcli/application/src/xlsx/multifile.xlsx
+-old.src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/multifile.xlsx
 -old.srcType=xlsx
 -encoding=UTF-8
--new.src=src/test/resources/yo/dbunitcli/application/src/csv/multi
+-new.src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/csv2xlsx/setting.json
 -result=target/test-classes/yo/dbunitcli/application/command/compare/xlsx2csv/result
 -expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/xlsx2csv/expect

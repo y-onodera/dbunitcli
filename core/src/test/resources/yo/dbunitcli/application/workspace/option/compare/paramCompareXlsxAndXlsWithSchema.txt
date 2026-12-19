@@ -1,8 +1,8 @@
 -setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/xlsxwithschema/compareSetting.json
 -xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexLayoutSchema.json
 -settingEncoding=MS932
--old.src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx
+-old.src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xlsx
 -old.srcType=xlsx
--new.src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xls
+-new.src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xls
 -new.srcType=xls
 -result=target/test-classes/yo/dbunitcli/application/command/xlsxwithschema/compare/result

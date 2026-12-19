@@ -1,4 +1,4 @@
--src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xls
+-src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xls
 -srcType=xls
 -xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexLayoutSchema.json
 -settingEncoding=MS932

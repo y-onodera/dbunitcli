@@ -1,7 +1,7 @@
 -old.srcType=csv
--old.src=src/test/resources/yo/dbunitcli/application/src/csv/header
+-old.src=src/test/resources/yo/dbunitcli/application/src/format/csv/header
 -new.srcType=csv
--new.src=src/test/resources/yo/dbunitcli/application/src/csv/skip_row
+-new.src=src/test/resources/yo/dbunitcli/application/src/format/csv/skip_row
 -new.headerName=Contents,Option
 -new.startRow=5
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/expectsetting.json

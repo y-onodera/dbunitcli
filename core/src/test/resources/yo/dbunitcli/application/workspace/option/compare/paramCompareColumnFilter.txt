@@ -1,5 +1,5 @@
--old.src=src/test/resources/yo/dbunitcli/application/src/compare/filter/old
--new.src=src/test/resources/yo/dbunitcli/application/src/compare/filter/new
+-old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/filter/old
+-new.src=src/test/resources/yo/dbunitcli/application/src/command/compare/filter/new
 -setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/filter/setting.json
 -result=target/test-classes/yo/dbunitcli/application/command/filter/result
 -expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/filter/expect

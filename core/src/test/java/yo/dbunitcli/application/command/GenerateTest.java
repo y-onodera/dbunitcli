@@ -134,7 +134,7 @@ public class GenerateTest {
         public void testGenerateTxtPerTableWithDataSetShape() throws Exception {
             Generate.main(new String[]{
                     "-srcType=csv"
-                    , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                     , "-encoding=MS932"
                     , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                     , "-generateType=txt"
@@ -154,7 +154,7 @@ public class GenerateTest {
             // unit=tableでは、srcのsetting適用後のテーブル（サブテーブル含む）にunitSettingを重ねて適用する
             Generate.main(new String[]{
                     "-srcType=csv"
-                    , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv"
                     , "-encoding=UTF-8"
                     , "-regTableInclude=Test1"
                     , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/table_src_unit/src.json"
@@ -176,7 +176,7 @@ public class GenerateTest {
             // srcのorder/distinctは、unitSettingで列を追加した後も有効
             Generate.main(new String[]{
                     "-srcType=csv"
-                    , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table_src_unit_order/csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table_src_unit_order/csv"
                     , "-encoding=UTF-8"
                     , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/table_src_unit_order/src.json"
                     , "-unitSetting=src/test/resources/yo/dbunitcli/application/workspace/option/generate/setting/generate/table_src_unit_order/unit.json"
@@ -196,7 +196,7 @@ public class GenerateTest {
             // srcのsplitはsuffix/prefixでテーブル名を分ければunit=tableでも使え、unitSettingは分割後のテーブルごとに適用される
             Generate.main(new String[]{
                     "-srcType=csv"
-                    , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table_src_unit_order/csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table_src_unit_order/csv"
                     , "-encoding=UTF-8"
                     , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/table_src_unit_order/src_split.json"
                     , "-unitSetting=src/test/resources/yo/dbunitcli/application/workspace/option/generate/setting/generate/table_src_unit_order/unit.json"
@@ -440,7 +440,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/csv/multi/multi1.csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi/multi1.csv"
                         , "-encoding=UTF-8"
                         , "-generateType=xlsx"
                         , "-unit=table"
@@ -451,7 +451,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/csv/multi/multi1.csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi/multi1.csv"
                         , "-encoding=UTF-8"
                         , "-formulaProcess=false"
                         , "-forceFormulaRecalc=true"
@@ -483,7 +483,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xlsx"
                         , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
@@ -496,7 +496,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xlsx"
                         , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
@@ -528,7 +528,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xlsx"
                         , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
@@ -541,7 +541,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xlsx"
                         , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
@@ -576,7 +576,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
@@ -588,7 +588,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
@@ -619,7 +619,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table.json"
                         , "-addFileInfo=true"
@@ -631,7 +631,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table.json"
                         , "-addFileInfo=true"
@@ -662,7 +662,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_after_join.json"
                         , "-addFileInfo=true"
@@ -674,7 +674,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_after_join.json"
                         , "-addFileInfo=true"
@@ -705,7 +705,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/split_after_join.json"
                         , "-addFileInfo=true"
@@ -718,7 +718,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/split_after_join.json"
                         , "-addFileInfo=true"
@@ -747,7 +747,7 @@ public class GenerateTest {
         public void testGenerateFromSplitAfterJoinWithLazyLoad() {
             Generate.main(new String[]{
                     "-srcType=csv"
-                    , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                     , "-encoding=MS932"
                     , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/split_after_join.json"
                     , "-addFileInfo=true"
@@ -775,7 +775,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
@@ -787,7 +787,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv"
                         , "-encoding=MS932"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
@@ -832,7 +832,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xlsx"
                         , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/separate_after_join.json"
                         , "-settingEncoding=MS932"
@@ -845,7 +845,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/withschema/ComplexLayout.xlsx"
                         , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/separate_after_join.json"
                         , "-settingEncoding=MS932"
@@ -877,7 +877,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/csv/multi/multi1.csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi/multi1.csv"
                         , "-encoding=UTF-8"
                         , "-generateType=xlsx"
                         , "-unit=table"
@@ -890,7 +890,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/csv/multi/multi1.csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi/multi1.csv"
                         , "-encoding=UTF-8"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
@@ -923,7 +923,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/csv/multi/multi1.csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi/multi1.csv"
                         , "-encoding=UTF-8"
                         , "-generateType=xlsx"
                         , "-unit=table"
@@ -936,7 +936,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/csv/multi/multi1.csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/format/csv/multi/multi1.csv"
                         , "-encoding=UTF-8"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
@@ -968,7 +968,7 @@ public class GenerateTest {
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv"
                         , "-encoding=UTF-8"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/settings.json"
                         , "-generateType=xlsx"
@@ -979,7 +979,7 @@ public class GenerateTest {
             } else {
                 Generate.main(new String[]{
                         "-srcType=csv"
-                        , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
+                        , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv"
                         , "-encoding=UTF-8"
                         , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/settings.json"
                         , "-formulaProcess=false"
@@ -990,7 +990,7 @@ public class GenerateTest {
                 });
             }
             Compare.main(new String[]{
-                    "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
+                    "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv"
                     , "-old.srcType=csv"
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "/generate/xlsxTemplate/result/generated" + resultSuffix + ".xlsx"
@@ -1005,7 +1005,7 @@ public class GenerateTest {
         @Test
         public void testGenerateXlsxCompareTemplate() throws IOException {
             final String resultDir = "target/test-classes/yo/dbunitcli/application/generate/xlsxTemplate/result";
-            final String src = "src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv";
+            final String src = "src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv";
             Generate.main(new String[]{
                     "-srcType=csv"
                     , "-src=" + src
@@ -1096,7 +1096,7 @@ public class GenerateTest {
                     , "-unit=table"
                     , "-template=" + this.getBaseDir() + "/generate/xlsxTemplate/result/metadataCsv/metadataTemplate.xlsx"
                     , "-srcType=csv"
-                    , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv"
                     , "-encoding=UTF-8"
                     , "-src.loadData=false"
                     , "-src.loadMetaData=true"
@@ -1113,7 +1113,7 @@ public class GenerateTest {
         public void testGenerateXlsxCompareTemplateTableNotFound() {
             Assertions.assertThrows(Throwable.class, () -> Generate.main(new String[]{
                     "-srcType=csv"
-                    , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv"
                     , "-encoding=UTF-8"
                     , "-generateType=xlsxTemplate"
                     , "-templateType=compare"

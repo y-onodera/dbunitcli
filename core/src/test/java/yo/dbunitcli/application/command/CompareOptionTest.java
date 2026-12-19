@@ -36,12 +36,12 @@ public class CompareOptionTest {
     @Test
     public void parseSettingTargetDirAndSettingFiles() {
         final CompareOption option = this.target.parseOption(new String[]{
-                "-new.src=" + this.baseDir + "/src/compare" + "/multidiff/new"
-                , "-old.src=" + this.baseDir + "/src/compare" + "/multidiff/old"
+                "-new.src=" + this.baseDir + "/src/command/compare" + "/multidiff/new"
+                , "-old.src=" + this.baseDir + "/src/command/compare" + "/multidiff/old"
                 , "-setting=" + this.baseDir + "/workspace/option/compare/setting/filter" + "/setting.json"
         });
-        assertEquals(new File(this.baseDir + "/src/compare/multidiff", "new"), option.newData().getParam().getSrc());
-        assertEquals(new File(this.baseDir + "/src/compare/multidiff", "old"), option.oldData().getParam().getSrc());
+        assertEquals(new File(this.baseDir + "/src/command/compare/multidiff", "new"), option.newData().getParam().getSrc());
+        assertEquals(new File(this.baseDir + "/src/command/compare/multidiff", "old"), option.oldData().getParam().getSrc());
         assertEquals(2, option.getTableSeparators().settings().size());
         final ComparableTable columnadd = option.oldDataSet().getTable("columnadd");
         assertEquals(1, columnadd.getTableMetaData().getPrimaryKeys().length);
@@ -51,9 +51,9 @@ public class CompareOptionTest {
     @Test
     public void parseArgumentsLoadableFromParameterFile() {
         final CompareOption option = this.target.parseOption(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultDiffValidExpected.txt"});
-        assertEquals(new File(this.baseDir + "/src/compare/multidiff", "new"),
+        assertEquals(new File(this.baseDir + "/src/command/compare/multidiff", "new"),
                      option.newData().getParam().getSrc().getAbsoluteFile());
-        assertEquals(new File(this.baseDir + "/src/compare/multidiff", "old"), option.oldData().getParam().getSrc().getAbsoluteFile());
+        assertEquals(new File(this.baseDir + "/src/command/compare/multidiff", "old"), option.oldData().getParam().getSrc().getAbsoluteFile());
         final ComparableTable columnadd = option.oldDataSet().getTable("columnadd");
         assertEquals(1, columnadd.getTableMetaData().getPrimaryKeys().length);
         assertEquals("key", columnadd.getTableMetaData().getPrimaryKeys()[0].getColumnName());
@@ -87,8 +87,8 @@ public class CompareOptionTest {
     public void generateCreatePatchSqlWhenRowDiffFound() throws IOException {
         final File resultDir = new File("target/test-temp/compareoption/createpatchsql");
         final CompareOption option = this.target.parseOption(new String[]{
-                "-new.src=" + this.baseDir + "/src/compare/createpatchsql/new"
-                , "-old.src=" + this.baseDir + "/src/compare/createpatchsql/old"
+                "-new.src=" + this.baseDir + "/src/command/compare/createpatchsql/new"
+                , "-old.src=" + this.baseDir + "/src/command/compare/createpatchsql/old"
                 , "-setting=" + this.baseDir + "/workspace/option/compare/setting/createpatchsql/setting.json"
                 , "-createPatchSql=true"
                 , "-result=" + resultDir.getPath()
@@ -107,8 +107,8 @@ public class CompareOptionTest {
     public void skipCreatePatchSqlWhenOptionDisabled() {
         final File resultDir = new File("target/test-temp/compareoption/createpatchsqldisabled");
         final CompareOption option = this.target.parseOption(new String[]{
-                "-new.src=" + this.baseDir + "/src/compare/createpatchsql/new"
-                , "-old.src=" + this.baseDir + "/src/compare/createpatchsql/old"
+                "-new.src=" + this.baseDir + "/src/command/compare/createpatchsql/new"
+                , "-old.src=" + this.baseDir + "/src/command/compare/createpatchsql/old"
                 , "-setting=" + this.baseDir + "/workspace/option/compare/setting/createpatchsql/setting.json"
                 , "-result=" + resultDir.getPath()
         });

@@ -1,5 +1,5 @@
 -srcType=csv
--src=src/test/resources/yo/dbunitcli/application/src/generate/jdbc_metadata_mapped
+-src=src/test/resources/yo/dbunitcli/application/src/command/generate/jdbc_metadata_mapped
 -encoding=UTF-8
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/javaBeanMappingSettings.json
 -unitSetting=src/main/resources/javabean/javaBeanSettings.json

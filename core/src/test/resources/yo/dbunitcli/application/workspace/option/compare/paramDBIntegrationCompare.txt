@@ -1,5 +1,5 @@
 -old.srcType=xlsx
--old.src=src/test/resources/yo/dbunitcli/application/src/db/file
+-old.src=src/test/resources/yo/dbunitcli/application/src/format/db/file
 -new.srcType=table
 -new.src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
 -jdbcUser=admin
