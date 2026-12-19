@@ -1,5 +1,5 @@
 -srcType=table
--src=src/test/resources/yo/dbunitcli/application/src/db/table
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
 -headerName=col1,col2,col3,col4,col5
 -jdbcUser=admin
 -jdbcPass=admin

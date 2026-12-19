@@ -2,5 +2,5 @@
 -new.src=src/test/resources/yo/dbunitcli/application/src/compare/filter/new
 -setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/filter/setting.json
 -result=target/test-classes/yo/dbunitcli/application/command/filter/result
--expect.src=src/test/resources/yo/dbunitcli/application/expect/filter/expect
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/filter/expect
 -expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/expectsetting.json

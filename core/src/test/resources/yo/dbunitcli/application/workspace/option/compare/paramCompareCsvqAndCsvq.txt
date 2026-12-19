@@ -1,8 +1,8 @@
 -old.srcType=csvq
--old.src=src/test/resources/yo/dbunitcli/application/src/csvq/old
+-old.src=src/test/resources/yo/dbunitcli/application/workspace/resources/csvq/old
 -new.srcType=csvq
--new.src=src/test/resources/yo/dbunitcli/application/src/csvq/new
+-new.src=src/test/resources/yo/dbunitcli/application/workspace/resources/csvq/new
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/csvq/setting.json
 -result=target/test-classes/yo/dbunitcli/application/command/csvq/compare/result
--expect.src=src/test/resources/yo/dbunitcli/application/expect/csvq/expect
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/csvq/expect
 -expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/expectsetting.json

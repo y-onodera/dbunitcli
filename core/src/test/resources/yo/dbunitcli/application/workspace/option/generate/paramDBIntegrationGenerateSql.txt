@@ -1,6 +1,6 @@
 -generateType=sql
 -srcType=table
--src=src/test/resources/yo/dbunitcli/application/src/db/table
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
 -op=REFRESH
 -jdbcUser=admin
 -jdbcPass=admin

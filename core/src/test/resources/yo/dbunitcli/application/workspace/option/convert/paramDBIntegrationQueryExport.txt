@@ -1,5 +1,5 @@
 -srcType=sql
--src=src/test/resources/yo/dbunitcli/application/src/db/sql/select
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/sql/db/select
 -jdbcUser=admin
 -jdbcPass=admin
 -jdbcUrl=jdbc:postgresql://localhost:5433/test

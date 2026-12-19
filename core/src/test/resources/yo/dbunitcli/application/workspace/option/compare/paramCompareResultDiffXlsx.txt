@@ -4,6 +4,6 @@
 -result=target/test-classes/yo/dbunitcli/application/command/multidiff/result
 -resultType=xlsx
 -result.excelTable=BOOK
--expect.src=src/test/resources/yo/dbunitcli/application/expect/multidiff/expect
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/multidiff/expect
 -expect.srcType=xlsx
 -expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/expectsetting.json
