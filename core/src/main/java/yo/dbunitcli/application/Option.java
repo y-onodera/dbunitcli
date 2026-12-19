@@ -16,6 +16,11 @@ import java.util.stream.Collectors;
 
 public interface Option {
 
+    /**
+     * join した部品のうち、前の部品にも同じ値が渡っているキー。値だけを見る検証は前の部品で済んでいるので行わない
+     */
+    ScopedValue<Set<String>> CHECKED_KEYS = ScopedValue.newInstance();
+
     ParametersBuilder toParametersBuilder();
 
     default String getPrefix() {
@@ -35,7 +40,7 @@ public interface Option {
 
     // 違反の文言はpicocliのエラー表示に揃える
     default List<Violation> validateRequired(final String key, final String value) {
-        if (Strings.isNotEmpty(value)) {
+        if (Strings.isNotEmpty(value) || this.isCheckedElsewhere(key)) {
             return List.of();
         }
         return List.of(new Violation(List.of(this.optionName(key))
@@ -75,7 +80,7 @@ public interface Option {
     }
 
     default List<Violation> validateOneOf(final String key, final String value, final Collection<String> candidates) {
-        if (Strings.isEmpty(value) || candidates.contains(value)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || candidates.contains(value)) {
             return List.of();
         }
         return this.invalidValue(key, "expected one of " + candidates + " but was '" + value + "'");
@@ -91,7 +96,7 @@ public interface Option {
 
     default List<Violation> validateOneOfIgnoreCase(final String key, final String value
             , final Collection<String> candidates) {
-        if (Strings.isEmpty(value) || candidates.stream().anyMatch(value::equalsIgnoreCase)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || candidates.stream().anyMatch(value::equalsIgnoreCase)) {
             return List.of();
         }
         return this.invalidValue(key, "expected one of " + candidates + " (case-insensitive) but was '" + value + "'");
@@ -99,7 +104,8 @@ public interface Option {
 
     // 型変換は値を使う所で行うため、変換できることをここで確かめる（文言はpicocliの型変換エラーに揃える）
     default List<Violation> validateBoolean(final String key, final String value) {
-        if (Strings.isEmpty(value) || "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)
+                || "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)) {
             return List.of();
         }
         return this.invalidValue(key, "'" + value + "' is not a boolean");
@@ -110,7 +116,7 @@ public interface Option {
     }
 
     default List<Violation> validateInteger(final String key, final String value, final int min) {
-        if (Strings.isEmpty(value)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
             return List.of();
         }
         try {
@@ -140,7 +146,7 @@ public interface Option {
     }
 
     default List<Violation> validateDecimal(final String key, final String value) {
-        if (Strings.isEmpty(value)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
             return List.of();
         }
         try {
@@ -155,7 +161,7 @@ public interface Option {
      * カンマ区切りの整数（-fixedLength等）
      */
     default List<Violation> validateIntegers(final String key, final String value) {
-        if (Strings.isEmpty(value)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
             return List.of();
         }
         for (final String it : value.split(",")) {
@@ -169,14 +175,14 @@ public interface Option {
     }
 
     default List<Violation> validateSingleChar(final String key, final String value) {
-        if (Strings.isEmpty(value) || value.length() == 1) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || value.length() == 1) {
             return List.of();
         }
         return this.invalidValue(key, "expected a single character but was '" + value + "'");
     }
 
     default List<Violation> validateEncoding(final String key, final String value) {
-        if (Strings.isEmpty(value)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
             return List.of();
         }
         try {
@@ -190,7 +196,7 @@ public interface Option {
     }
 
     default List<Violation> validatePattern(final String key, final String value) {
-        if (Strings.isEmpty(value)) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
             return List.of();
         }
         try {
@@ -199,6 +205,10 @@ public interface Option {
         } catch (final PatternSyntaxException ex) {
             return this.invalidValue(key, "invalid regex: '" + value + "' (" + ex.getDescription() + ")");
         }
+    }
+
+    default boolean isCheckedElsewhere(final String key) {
+        return CHECKED_KEYS.isBound() && CHECKED_KEYS.get().contains(this.optionName(key));
     }
 
     default List<Violation> invalidValue(final String key, final String reason) {
@@ -210,7 +220,7 @@ public interface Option {
      * 指定されているときだけ、実行時と同じ探し方で存在を確認する
      */
     default List<Violation> validateFileExists(final String key, final String value, final BaseDir baseDir) {
-        if (Strings.isEmpty(value) || baseDir.search(value).exists()) {
+        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || baseDir.search(value).exists()) {
             return List.of();
         }
         return this.invalidValue(key, "file not found: '" + value + "'");

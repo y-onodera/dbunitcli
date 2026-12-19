@@ -11,8 +11,14 @@ import yo.dbunitcli.application.command.Generate;
 import yo.dbunitcli.application.command.Parameterize;
 import yo.dbunitcli.application.command.Run;
 import yo.dbunitcli.application.command.Scaffold;
+import yo.dbunitcli.application.dto.DataSetLoadDto;
 import yo.dbunitcli.application.dto.TemplateRenderDto;
+import yo.dbunitcli.application.option.ComparableDataSetParamOption;
+import yo.dbunitcli.application.option.EncodingOption;
+import yo.dbunitcli.application.option.FixedOption;
+import yo.dbunitcli.application.option.HeaderNameOption;
 import yo.dbunitcli.application.option.TemplateRenderOption;
+import yo.dbunitcli.dataset.ComparableDataSetParam;
 import yo.dbunitcli.common.Parameter;
 import yo.dbunitcli.resource.FileResources;
 
@@ -485,6 +491,71 @@ class CommandLineOptionValidationTest {
             assertTrue(this.err.toString(StandardCharsets.UTF_8)
                                .startsWith("Invalid value for option '-srcType': expected one of ")
                     , this.err.toString(StandardCharsets.UTF_8));
+        }
+    }
+
+    @Nested
+    class JoinedOption {
+
+        @Test
+        void singleKeyCheckOfKeyOwnedByPreviousOptionIsSkipped() {
+            final ComparableDataSetParamOption option = ComparableDataSetParamOption.join(
+                    new EncodingOption("src", "xxx")
+                    , new DuplicateKeyOption("src", "xxx", "", "yyy"));
+            assertEquals(List.of("Invalid value for option '-src.encoding': unsupported encoding: 'xxx'"
+                            , "Invalid value for option '-src.other': unsupported encoding: 'yyy'")
+                    , messages(option.validate()));
+        }
+
+        @Test
+        void multiKeyCheckIncludingKeyOwnedByPreviousOptionIsNotSkipped() {
+            final ComparableDataSetParamOption option = ComparableDataSetParamOption.join(
+                    new EncodingOption("src", "UTF-8")
+                    , new DuplicateKeyOption("src", "UTF-8", "x", ""));
+            assertEquals(List.of("Error: -src.encoding=<encoding>, -src.exclusive=<exclusive> are mutually exclusive (specify only one)")
+                    , messages(option.validate()));
+        }
+
+        @Test
+        void keyValidatedButNotOwnedIsNotSkipped() {
+            final ComparableDataSetParamOption option = ComparableDataSetParamOption.join(
+                    new HeaderNameOption("src", new DataSetLoadDto())
+                    , new FixedOption("src", new DataSetLoadDto()));
+            assertEquals(List.of("Missing required option: '-src.fixedLength=<fixedLength>'"
+                            , "Missing required option: '-src.headerName=<headerName>'")
+                    , messages(option.validate()));
+        }
+    }
+
+    /**
+     * EncodingOptionと同じ-encodingを持つ部品
+     */
+    record DuplicateKeyOption(String prefix, String encoding, String exclusive, String other)
+            implements ComparableDataSetParamOption {
+
+        @Override
+        public String getPrefix() {
+            return this.prefix;
+        }
+
+        @Override
+        public ParametersBuilder toParametersBuilder() {
+            return new ParametersBuilder(this.prefix)
+                    .put("-encoding", this.encoding)
+                    .put("-exclusive", this.exclusive)
+                    .put("-other", this.other);
+        }
+
+        @Override
+        public List<Option.Violation> validate() {
+            return Option.concat(this.validateEncoding("-encoding", this.encoding)
+                    , this.validateExclusive("-encoding", this.encoding, "-exclusive", this.exclusive)
+                    , this.validateEncoding("-other", this.other));
+        }
+
+        @Override
+        public ComparableDataSetParam.Builder populate(final ComparableDataSetParam.Builder builder) {
+            return builder;
         }
     }
 

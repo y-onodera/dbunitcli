@@ -248,10 +248,8 @@ class ConvertValidationTest extends AbstractValidationTest {
         }
 
         @Test
-        void encodingViolationIsReportedTwice() {
-            // EncodingOptionとTemplateRenderOptionが同じ-src.encodingを検証している
-            ConvertValidationTest.this.assertViolations(List.of(invalid("-src.encoding", "unsupported encoding: 'xxx'")
-                            , invalid("-src.encoding", "unsupported encoding: 'xxx'"))
+        void encodingUnsupported() {
+            ConvertValidationTest.this.assertViolation(invalid("-src.encoding", "unsupported encoding: 'xxx'")
                     , "-src.srcType=sql", "-src.jdbcUrl=jdbc:h2:mem:test", "-src.encoding=xxx");
         }
     }
@@ -260,10 +258,9 @@ class ConvertValidationTest extends AbstractValidationTest {
     class SrcCsvq {
 
         @Test
-        void templateRenderOptionsAndEncodingViolationIsReportedTwice() {
+        void templateRenderOptions() {
             ConvertValidationTest.this.assertViolations(List.of(invalid("-src.encoding", "unsupported encoding: 'xxx'")
-                            , notFound("-src.templateGroup", "nothing.stg")
-                            , invalid("-src.encoding", "unsupported encoding: 'xxx'"))
+                            , notFound("-src.templateGroup", "nothing.stg"))
                     , "-src.srcType=csvq", "-src.encoding=xxx", "-src.templateGroup=nothing.stg");
         }
     }
