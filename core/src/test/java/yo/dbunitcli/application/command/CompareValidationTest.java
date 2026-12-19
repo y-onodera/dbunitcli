@@ -58,8 +58,9 @@ class CompareValidationTest extends AbstractValidationTest {
     }
 
     @Test
-    void createPatchSqlIsCheckedByParserBeforeValidation() {
-        this.assertViolation(notBoolean("-createPatchSql", "a"), "-createPatchSql=a", "-new.src=nothing");
+    void createPatchSqlNotBoolean() {
+        this.assertViolations(List.of(notBoolean("-createPatchSql", "a"), notFound("-new.src", "nothing"))
+                , "-createPatchSql=a", "-new.src=nothing");
     }
 
     @Test

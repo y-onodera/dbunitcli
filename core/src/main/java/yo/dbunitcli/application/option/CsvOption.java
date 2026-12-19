@@ -1,6 +1,7 @@
 package yo.dbunitcli.application.option;
 
 import yo.dbunitcli.Strings;
+import yo.dbunitcli.application.Option;
 import yo.dbunitcli.application.dto.DataSetLoadDto;
 import yo.dbunitcli.dataset.ComparableDataSetParam;
 
@@ -10,7 +11,7 @@ import java.util.Optional;
 public record CsvOption(
         String prefix
         , String delimiter
-        , boolean ignoreQuoted
+        , String ignoreQuoted
 ) implements ComparableDataSetParamOption {
 
     private static final String DEFAULT_DELIMITER = ",";
@@ -26,7 +27,7 @@ public record CsvOption(
                                 .replace("\\r", "\r")
                                 .replace("\\f", "\f")
                         ).orElse("")
-                , dto.getIgnoreQuoted());
+                , Strings.isNotEmpty(dto.getIgnoreQuoted()) ? dto.getIgnoreQuoted() : "false");
     }
 
     @Override
@@ -49,7 +50,7 @@ public record CsvOption(
                         .replace("\r", "\\r")
                         .replace("\f", "\\f")
                         , DEFAULT_DELIMITER)
-                .put("-ignoreQuoted", this.ignoreQuoted);
+                .putFlag("-ignoreQuoted", this.ignoreQuoted);
     }
 
     /**
@@ -57,14 +58,15 @@ public record CsvOption(
      */
     @Override
     public List<Violation> validate() {
-        return this.validateSingleChar("-delimiter", this.delimiter);
+        return Option.concat(this.validateSingleChar("-delimiter", this.delimiter)
+                , this.validateBoolean("-ignoreQuoted", this.ignoreQuoted));
     }
 
     @Override
     public ComparableDataSetParam.Builder populate(final ComparableDataSetParam.Builder builder) {
         return builder
                 .setDelimiter(this.delimiter().charAt(0))
-                .setIgnoreQuoted(this.ignoreQuoted);
+                .setIgnoreQuoted(Boolean.parseBoolean(this.ignoreQuoted));
     }
 
 }

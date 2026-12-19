@@ -29,7 +29,7 @@ public record CompareOption(
         , String setting
         , String settingEncoding
         , Type targetType
-        , boolean createPatchSql
+        , String createPatchSql
         , ImageCompareOption imageOption
         , DataSetLoadOption newData
         , DataSetLoadOption oldData
@@ -105,7 +105,7 @@ public record CompareOption(
                 , dto.getSetting()
                 , dto.getSettingEncoding()
                 , CompareOption.getTargetType(dto)
-                , dto.getCreatePatchSql()
+                , Strings.isNotEmpty(dto.getCreatePatchSql()) ? dto.getCreatePatchSql() : "false"
                 , CompareOption.getTargetType(dto).isAny(Type.image, Type.pdf)
                         ? new ImageCompareOption("image", dto.getImageOption()) : new ImageCompareOption("image")
                 , new DataSetLoadOption("new", dto.getNewData()).withSettingBaseDir(BaseDir.COMPARE_DATASET_SETTING)
@@ -116,6 +116,7 @@ public record CompareOption(
     @Override
     public List<Violation> validate() {
         return Option.concat(this.validateFilesExist("-setting", this.setting, BaseDir.COMPARE_SETTING)
+                , this.validateBoolean("-createPatchSql", this.createPatchSql)
                 , this.validateEncoding("-settingEncoding", this.settingEncoding)
                 , this.newData.validate()
                 , this.oldData.validate()
@@ -133,7 +134,7 @@ public record CompareOption(
     public ParametersBuilder toParametersBuilder() {
         final ParametersBuilder result = new ParametersBuilder()
                 .put("-targetType", this.targetType, this.targetType.getDeclaringClass())
-                .put("-createPatchSql", this.createPatchSql);
+                .putFlag("-createPatchSql", this.createPatchSql);
         final ParametersBuilder newDataCommandLineArgs = this.newData.toParametersBuilder();
         final ParametersBuilder oldDataCommandLineArgs = this.oldData.toParametersBuilder();
         if (this.targetType.isAny(Type.pdf, Type.image)) {
@@ -256,7 +257,7 @@ public record CompareOption(
     public DataSetCompareBuilder getDataSetCompareBuilder() {
         if (this.targetType == Type.data) {
             return new DataSetCompareBuilder()
-                    .setCompareManagerFactory(() -> new DefaultCompareManager(this.createPatchSql));
+                    .setCompareManagerFactory(() -> new DefaultCompareManager(Boolean.parseBoolean(this.createPatchSql)));
         }
         return new DataSetCompareBuilder()
                 .setCompareManagerFactory(this.imageOption.createFactoryOf(this.targetType));

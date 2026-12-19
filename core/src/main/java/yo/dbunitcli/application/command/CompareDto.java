@@ -18,7 +18,7 @@ public class CompareDto extends CommandDto {
     private CompareOption.Type targetType = CompareOption.Type.data;
 
     @CommandLine.Option(names = "-createPatchSql", description = "generate patch sql when row diff found")
-    private boolean createPatchSql = false;
+    private String createPatchSql;
 
     private ImageCompareDto imageOption = new ImageCompareDto();
 
@@ -62,11 +62,11 @@ public class CompareDto extends CommandDto {
         this.targetType = targetType;
     }
 
-    public boolean getCreatePatchSql() {
+    public String getCreatePatchSql() {
         return this.createPatchSql;
     }
 
-    public void setCreatePatchSql(final boolean createPatchSql) {
+    public void setCreatePatchSql(final String createPatchSql) {
         this.createPatchSql = createPatchSql;
     }
 

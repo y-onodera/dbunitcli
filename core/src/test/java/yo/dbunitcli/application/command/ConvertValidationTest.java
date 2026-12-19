@@ -108,15 +108,11 @@ class ConvertValidationTest extends AbstractValidationTest {
         }
 
         @Test
-        void addFileInfoIsCheckedByParserBeforeValidation() {
-            ConvertValidationTest.this.assertViolation(notBoolean("-src.addFileInfo", "a")
-                    , "-src.srcType=csv", "-src.encoding=xxx", "-src.addFileInfo=a");
-        }
-
-        @Test
-        void ignoreQuoted() {
-            ConvertValidationTest.this.assertViolation(notBoolean("-src.ignoreQuoted", "a")
-                    , "-src.srcType=csv", "-src.encoding=xxx", "-src.ignoreQuoted=a");
+        void addFileInfoAndIgnoreQuotedNotBoolean() {
+            ConvertValidationTest.this.assertViolations(List.of(invalid("-src.encoding", "unsupported encoding: 'xxx'")
+                            , notBoolean("-src.addFileInfo", "a")
+                            , notBoolean("-src.ignoreQuoted", "b"))
+                    , "-src.srcType=csv", "-src.encoding=xxx", "-src.addFileInfo=a", "-src.ignoreQuoted=b");
         }
 
         @Test
