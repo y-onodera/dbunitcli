@@ -1,4 +1,4 @@
--src=src/test/resources/yo/dbunitcli/application/src/parameterize/$param.src$
+-src=src/test/resources/yo/dbunitcli/application/src/command/parameterize/$param.src$
 -srcType=$param.srcType$
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/param/setting.json
 -result=target/test-classes/yo/dbunitcli/application/command/param/result2

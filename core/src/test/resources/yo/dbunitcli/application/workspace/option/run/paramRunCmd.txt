@@ -1,3 +1,3 @@
 -scriptType=cmd
--src=src/test/resources/yo/dbunitcli/application/src/run/cmd
+-src=src/test/resources/yo/dbunitcli/application/src/command/run/cmd
 -PcopyTarget=テスト.txt

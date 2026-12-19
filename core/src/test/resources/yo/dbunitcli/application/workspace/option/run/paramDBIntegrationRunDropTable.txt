@@ -1,5 +1,5 @@
 -scriptType=sql
--src=src/test/resources/yo/dbunitcli/application/src/run/db/ddl
+-src=src/test/resources/yo/dbunitcli/application/src/command/run/db/ddl
 -regExclude=create*
 -jdbcUser=admin
 -jdbcPass=admin

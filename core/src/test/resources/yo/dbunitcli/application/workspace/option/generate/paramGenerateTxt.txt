@@ -1,5 +1,5 @@
 -srcType=csv
--src=src/test/resources/yo/dbunitcli/application/src/generate/row/source/csv
+-src=src/test/resources/yo/dbunitcli/application/src/command/generate/row/source/csv
 -encoding=UTF-8
 -includeMetaData=true
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/row/templateSettings.json

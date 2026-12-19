@@ -1,4 +1,4 @@
--src=src/test/resources/yo/dbunitcli/application/src/csv/quoted
+-src=src/test/resources/yo/dbunitcli/application/src/format/csv/quoted
 -srcType=csv
 -ignoreQuoted=true
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/csv2xlsx/setting.json

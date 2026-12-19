@@ -65,7 +65,7 @@ class ComparableJdbcMetaDataProducerVerifyTest {
     @Test
     void withoutJdbcConnection_metadataOnlyFromCsv() {
         final ComparableDataSetParam csvParam = ComparableDataSetParam.builder()
-                .setSrc(new File("src/test/resources/yo/dbunitcli/application/src/file/csv.csv"))
+                .setSrc(new File("src/test/resources/yo/dbunitcli/application/src/format/file/csv.csv"))
                 .setEncoding("UTF-8")
                 .build();
         final ComparableCsvDataSetProducer csvProducer = new ComparableCsvDataSetProducer(csvParam);

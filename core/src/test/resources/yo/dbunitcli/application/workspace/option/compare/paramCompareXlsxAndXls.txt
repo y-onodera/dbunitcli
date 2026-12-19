@@ -1,6 +1,6 @@
--old.src=src/test/resources/yo/dbunitcli/application/src/xlsx/multifile.xlsx
+-old.src=src/test/resources/yo/dbunitcli/application/src/format/xlsx/multifile.xlsx
 -old.srcType=xlsx
--new.src=src/test/resources/yo/dbunitcli/application/src/xls/multifile.xls
+-new.src=src/test/resources/yo/dbunitcli/application/src/format/xls/multifile.xls
 -new.srcType=xls
 -setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/csv2xlsx/setting.json
 -result=target/test-classes/yo/dbunitcli/application/command/xlsx2xls/result

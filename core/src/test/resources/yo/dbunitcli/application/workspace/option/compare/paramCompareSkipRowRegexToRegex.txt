@@ -1,5 +1,5 @@
--old.src=src/test/resources/yo/dbunitcli/application/src/regex
--new.src=src/test/resources/yo/dbunitcli/application/src/regex/skip_row
+-old.src=src/test/resources/yo/dbunitcli/application/src/format/regex
+-new.src=src/test/resources/yo/dbunitcli/application/src/format/regex/skip_row
 -new.startRow=3
 -srcType=reg
 -regHeaderSplit=,Time,

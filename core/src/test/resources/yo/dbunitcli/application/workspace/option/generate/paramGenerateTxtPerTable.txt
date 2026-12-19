@@ -1,5 +1,5 @@
 -srcType=csv
--src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv
+-src=src/test/resources/yo/dbunitcli/application/src/command/generate/table/source/csv
 -encoding=MS932
 -template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table/template.txt
 -templateGroup=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table/templateGroup.stg
