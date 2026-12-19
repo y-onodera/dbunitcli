@@ -38,7 +38,7 @@ public class ScaffoldTest {
     abstract static class TestCase {
 
         private static final String SRC_DIR =
-                "src/test/resources/yo/dbunitcli/application/command/scaffold/src";
+                "src/test/resources/yo/dbunitcli/application/src/command/scaffold";
 
         @AfterAll
         static void restore() {
@@ -268,7 +268,7 @@ public class ScaffoldTest {
                 assertFalse(lines.stream().anyMatch(l -> l.startsWith("-resultPath=")));
                 // 組み込みgenerateTypeは元ソースから記述子行を合成するため、元datasetの絶対パスを参照する
                 assertTrue(lines.stream().anyMatch(l -> l.startsWith("-src.src=")
-                        && l.replace('\\', '/').endsWith("scaffold/src")));
+                        && l.replace('\\', '/').endsWith("command/scaffold")));
                 assertTrue(lines.stream().anyMatch(l -> l.contains("-src.srcType=csv")));
             }
 
@@ -345,7 +345,7 @@ public class ScaffoldTest {
                 final List<String> lines = Files.readAllLines(paramFile.toPath(), StandardCharsets.UTF_8);
                 assertTrue(lines.stream().anyMatch(l -> l.contains("-generateType=fixedColumnDef")));
                 assertTrue(lines.stream().anyMatch(l -> l.startsWith("-src.src=")
-                        && l.replace('\\', '/').endsWith("scaffold/src")));
+                        && l.replace('\\', '/').endsWith("command/scaffold")));
             }
 
             @Test
@@ -415,7 +415,7 @@ public class ScaffoldTest {
                 final List<String> lines = Files.readAllLines(paramFile.toPath(), StandardCharsets.UTF_8);
                 // 組み込みgenerateTypeは元ソースから記述子行を合成するため、元datasetの絶対パスを参照する
                 assertTrue(lines.stream().anyMatch(l -> l.startsWith("-src.src=")
-                        && l.replace('\\', '/').endsWith("scaffold/src")));
+                        && l.replace('\\', '/').endsWith("command/scaffold")));
                 assertTrue(lines.stream().anyMatch(l -> l.contains("-src.srcType=csv")));
             }
 
@@ -724,7 +724,7 @@ public class ScaffoldTest {
     class TxtDrivenGenerateParamsTest {
 
         private static final String SRC_DIR =
-                "src/test/resources/yo/dbunitcli/application/command/scaffold/src";
+                "src/test/resources/yo/dbunitcli/application/src/command/scaffold";
 
         private List<String> txtDrivenParams(final String... args) {
             return new Scaffold().parseOption(args).txtDrivenGenerateParams().toList(false);
