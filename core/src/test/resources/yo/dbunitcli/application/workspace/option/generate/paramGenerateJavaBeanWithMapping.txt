@@ -1,0 +1,11 @@
+-srcType=csv
+-src=src/test/resources/yo/dbunitcli/application/src/generate/jdbc_metadata_mapped
+-encoding=UTF-8
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/javaBeanMappingSettings.json
+-unitSetting=src/main/resources/javabean/javaBeanSettings.json
+-settingEncoding=UTF-8
+-generateType=txt
+-unit=table
+-template=src/main/resources/javabean/javaBeanTemplate.txt
+-template.templateGroup=src/main/resources/javabean/javaBeanTemplate.stg
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/javabean/result/$param.tableName; format="snakeToUpperCamel"$.java

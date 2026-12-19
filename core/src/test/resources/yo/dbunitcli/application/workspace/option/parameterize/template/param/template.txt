@@ -1,0 +1,6 @@
+-src=src/test/resources/yo/dbunitcli/application/src/param/$src$
+-srcType=$srcType$
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/param/setting.json
+-result=target/test-classes/yo/dbunitcli/application/command/param/result
+-resultType=$resultType$
+-outputEncoding=$outputEncoding$

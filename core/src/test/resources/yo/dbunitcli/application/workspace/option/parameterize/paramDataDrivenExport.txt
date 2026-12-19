@@ -1,0 +1,6 @@
+-param.src=src/test/resources/yo/dbunitcli/application/src/param/csv/parameter.csv
+-param.srcType=csv
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/param/setting.json
+-template=src/test/resources/yo/dbunitcli/application/workspace/option/parameterize/template/param/template.txt
+-templateParameterAttribute=
+-cmd=convert

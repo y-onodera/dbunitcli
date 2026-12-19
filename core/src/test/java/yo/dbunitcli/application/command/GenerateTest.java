@@ -32,7 +32,7 @@ public class GenerateTest {
     private static final Project PROJECT = new Project();
     private static final Properties backup = new Properties();
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
-    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/command";
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String TEMP_DIR = "target/test-temp/generate";
     private static String testResourcesDir;
     private static String baseDir;
@@ -81,12 +81,12 @@ public class GenerateTest {
             String compareResultSuffix = formulaProcess ? "" : "WithoutFormulaProcess";
 
             if (formulaProcess) {
-                Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateXlsx.txt"
+                Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateXlsx.txt"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table/result/xlsx/$param.tableName$.xlsx"
                 });
             } else {
                 Generate.main(new String[]{
-                        "@" + GenerateTest.PARAMETER_DIR + "/paramGenerateXlsx.txt"
+                        "@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateXlsx.txt"
                         , "-formulaProcess=false"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table/result/xlsx/$param.tableName$_withoutFormulaProcess.xlsx"
                 });
@@ -102,7 +102,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateXls() throws IOException {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateXls.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateXls.txt"});
             Compare.main(new String[]{
                     "@" + GenerateTest.testResourcesDir + "/expect/generate/table/expect/xls/compareResult.txt"
                     , "-old.src=" + GenerateTest.testResourcesDir + "/expect/generate/table/expect/Test1"
@@ -114,7 +114,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateTxt() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateTxt.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateTxt.txt"});
             GenerateTest.subDirectory = "generate/row";
             this.assertGenerateFileEquals("SomeClassTest.txt", "MS932");
             this.assertGenerateFileEquals("OtherClassTest.txt", "MS932");
@@ -123,7 +123,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateTxtPerTable() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateTxtPerTable.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateTxtPerTable.txt"});
             GenerateTest.subDirectory = "generate/table";
             this.assertGenerateFileEquals("Test1.txt", "UTF-8");
             this.assertGenerateFileEquals("Test2.txt", "UTF-8");
@@ -136,10 +136,10 @@ public class GenerateTest {
                     "-srcType=csv"
                     , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                     , "-encoding=MS932"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table_with_separate.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                     , "-generateType=txt"
                     , "-unit=table"
-                    , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/table_dataset_shape/template.txt"
+                    , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table_dataset_shape/template.txt"
                     , "-templateParameterAttribute="
                     , "-outputEncoding=UTF-8"
                     , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table_dataset_shape/result/$tableName$.txt"
@@ -157,11 +157,11 @@ public class GenerateTest {
                     , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
                     , "-encoding=UTF-8"
                     , "-regTableInclude=Test1"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit/src.json"
-                    , "-unitSetting=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit/unit.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/table_src_unit/src.json"
+                    , "-unitSetting=src/test/resources/yo/dbunitcli/application/workspace/option/generate/setting/generate/table_src_unit/unit.json"
                     , "-generateType=txt"
                     , "-unit=table"
-                    , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit/template.txt"
+                    , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table_src_unit/template.txt"
                     , "-templateParameterAttribute="
                     , "-outputEncoding=UTF-8"
                     , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table_src_unit/result/$tableName$.txt"
@@ -178,11 +178,11 @@ public class GenerateTest {
                     "-srcType=csv"
                     , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table_src_unit_order/csv"
                     , "-encoding=UTF-8"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit_order/src.json"
-                    , "-unitSetting=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit_order/unit.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/table_src_unit_order/src.json"
+                    , "-unitSetting=src/test/resources/yo/dbunitcli/application/workspace/option/generate/setting/generate/table_src_unit_order/unit.json"
                     , "-generateType=txt"
                     , "-unit=table"
-                    , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit_order/template.txt"
+                    , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table_src_unit_order/template.txt"
                     , "-templateParameterAttribute="
                     , "-outputEncoding=UTF-8"
                     , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table_src_unit_order/result/$tableName$.txt"
@@ -198,11 +198,11 @@ public class GenerateTest {
                     "-srcType=csv"
                     , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table_src_unit_order/csv"
                     , "-encoding=UTF-8"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit_order/src_split.json"
-                    , "-unitSetting=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit_order/unit.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/table_src_unit_order/src_split.json"
+                    , "-unitSetting=src/test/resources/yo/dbunitcli/application/workspace/option/generate/setting/generate/table_src_unit_order/unit.json"
                     , "-generateType=txt"
                     , "-unit=table"
-                    , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/table_src_unit_order/template_split.txt"
+                    , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table_src_unit_order/template_split.txt"
                     , "-templateParameterAttribute="
                     , "-outputEncoding=UTF-8"
                     , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table_src_unit_split/result/$tableName$.txt"
@@ -214,7 +214,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateTxtWithMetaData() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateTxtWithMetaData.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateTxtWithMetaData.txt"});
             GenerateTest.subDirectory = "generate/with_metadata";
             this.assertGenerateFileEquals("Test1.txt", "UTF-8");
             this.assertGenerateFileEquals("Test2.txt", "UTF-8");
@@ -223,7 +223,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateSettings() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateSettings.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSettings.txt"});
             GenerateTest.subDirectory = "generate/settings";
             this.assertGenerateFileEquals("settings.json", "UTF-8");
         }
@@ -231,21 +231,21 @@ public class GenerateTest {
         @Test
         public void testGenerateSettingsWithIncludeAllColumns() throws Exception {
             Generate.main(
-                    new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateSettingsWithIncludeAllColumns.txt"});
+                    new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSettingsWithIncludeAllColumns.txt"});
             GenerateTest.subDirectory = "generate/settings";
             this.assertGenerateFileEquals("settings_with_include.json", "UTF-8");
         }
 
         @Test
         public void testGenerateSettingsIfNoKeyUseAllColumns() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateSettingsNoKeys.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSettingsNoKeys.txt"});
             GenerateTest.subDirectory = "generate/settings";
             this.assertGenerateFileEquals("settings_no_keys.json", "UTF-8");
         }
 
         @Test
         public void testGenerateXlsxSchema() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateXlsxSchema.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateXlsxSchema.txt"});
             GenerateTest.subDirectory = "generate/xlsxSchema";
             this.assertGenerateFileEquals("Test1.json", "UTF-8");
             this.assertGenerateFileEquals("Test2.json", "UTF-8");
@@ -259,7 +259,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateFixedColumnDef() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateFixedColumnDef.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateFixedColumnDef.txt"});
             GenerateTest.subDirectory = "generate/fixedColumnDef";
             this.assertGenerateFileEquals("Test1.json", "UTF-8");
             this.assertGenerateFileEquals("Test2.json", "UTF-8");
@@ -268,21 +268,21 @@ public class GenerateTest {
 
         @Test
         public void testGenerateDdl() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateDdl.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateDdl.txt"});
             GenerateTest.subDirectory = "generate/ddl";
             this.assertGenerateFileEquals("EMPLOYEE.sql", "UTF-8");
         }
 
         @Test
         public void testGenerateJavaBean() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateJavaBean.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateJavaBean.txt"});
             GenerateTest.subDirectory = "generate/javabean";
             this.assertGenerateFileEquals("Employee.java", "UTF-8");
         }
 
         @Test
         public void testGenerateDdlFromSourceMetaData() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateDdlFromSource.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateDdlFromSource.txt"});
             GenerateTest.subDirectory = "generate/ddl";
             this.assertGenerateFileEquals("Test1.sql", "UTF-8");
             this.assertGenerateFileEquals("Test3.sql", "UTF-8");
@@ -290,7 +290,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateJavaBeanFromSourceMetaData() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateJavaBeanFromSource.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateJavaBeanFromSource.txt"});
             GenerateTest.subDirectory = "generate/javabean";
             this.assertGenerateFileEquals("Test1.java", "UTF-8");
         }
@@ -357,21 +357,21 @@ public class GenerateTest {
 
         @Test
         public void testGenerateDdlWithMapping() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateDdlWithMapping.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateDdlWithMapping.txt"});
             GenerateTest.subDirectory = "generate/ddl";
             this.assertGenerateFileEquals("EMPLOYEE.sql", "UTF-8");
         }
 
         @Test
         public void testGenerateJavaBeanWithMapping() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateJavaBeanWithMapping.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateJavaBeanWithMapping.txt"});
             GenerateTest.subDirectory = "generate/javabean";
             this.assertGenerateFileEquals("Employee.java", "UTF-8");
         }
 
         @Test
         public void testGenerateInsert() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateInsert.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateInsert.txt"});
             GenerateTest.subDirectory = "generate/sql/insert";
             this.assertGenerateFileEquals("Test1.sql", "UTF-8");
             this.assertGenerateFileEquals("Test2.sql", "UTF-8");
@@ -380,7 +380,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateInsertNoCommit() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateInsertNoCommit.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateInsertNoCommit.txt"});
             GenerateTest.subDirectory = "generate/sql/no-commit";
             this.assertGenerateFileEquals("Insert_Test1_NoCommit.sql", "UTF-8");
             this.assertGenerateFileEquals("Insert_Test2_NoCommit.sql", "UTF-8");
@@ -389,7 +389,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateDelete() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateDelete.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateDelete.txt"});
             GenerateTest.subDirectory = "generate/sql/delete";
             this.assertGenerateFileEquals("Test1.sql", "UTF-8");
             this.assertGenerateFileEquals("Test2.sql", "UTF-8");
@@ -398,7 +398,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateDeleteNoCommit() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateDeleteNoCommit.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateDeleteNoCommit.txt"});
             GenerateTest.subDirectory = "generate/sql/no-commit";
             this.assertGenerateFileEquals("Delete_Test1_NoCommit.sql", "UTF-8");
             this.assertGenerateFileEquals("Delete_Test2_NoCommit.sql", "UTF-8");
@@ -407,7 +407,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateCleanInsert() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateCleanInsert.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateCleanInsert.txt"});
             GenerateTest.subDirectory = "generate/sql/clean-insert";
             this.assertGenerateFileEquals("Test1.sql", "UTF-8");
             this.assertGenerateFileEquals("Test2.sql", "UTF-8");
@@ -416,7 +416,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateRefresh() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateRefresh.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateRefresh.txt"});
             GenerateTest.subDirectory = "generate/sql/refresh";
             this.assertGenerateFileEquals("Test1.sql", "UTF-8");
             this.assertGenerateFileEquals("Test2.sql", "UTF-8");
@@ -425,7 +425,7 @@ public class GenerateTest {
 
         @Test
         public void testGenerateUpdate() throws Exception {
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateUpdate.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateUpdate.txt"});
             GenerateTest.subDirectory = "generate/sql/update";
             this.assertGenerateFileEquals("Test1.sql", "UTF-8");
             this.assertGenerateFileEquals("Test2.sql", "UTF-8");
@@ -444,7 +444,7 @@ public class GenerateTest {
                         , "-encoding=UTF-8"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata"
                                 + "/user_formula.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/" + resultPath
                 });
@@ -457,7 +457,7 @@ public class GenerateTest {
                         , "-forceFormulaRecalc=true"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata"
                                 + "/user_formula.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/" + resultPath
                 });
@@ -467,7 +467,7 @@ public class GenerateTest {
                     , "-old.srcType=xlsx"
                     , "-new.src=" + this.getBaseDir() + resultPath
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/table/compare_user_formula.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/table/compare_user_formula.json"
                     , "-settingEncoding=UTF-8"
                     ,
                     "-result=target/test-classes/yo/dbunitcli/application/command/generate/result" +
@@ -484,27 +484,27 @@ public class GenerateTest {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
-                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/ComplexSchemaAddFileInfo.json"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/setting_fileInfo_join.json"
+                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/join_table.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/join_table.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_join_table.xlsx"
                 });
             } else {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
-                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/ComplexSchemaAddFileInfo.json"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/setting_fileInfo_join.json"
+                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/join_table.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/join_table.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_join_table_withoutFormulaProcess.xlsx"
                 });
             }
@@ -513,7 +513,7 @@ public class GenerateTest {
                     , "-old.srcType=xlsx"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_join_table" + resultSuffix + ".xlsx"
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_merge.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_merge.json"
                     , "-settingEncoding=UTF-8"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_join" + resultSuffix
@@ -529,27 +529,27 @@ public class GenerateTest {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
-                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/ComplexSchemaAddFileInfo.json"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/setting_fileInfo_join.json"
+                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/join_table_direction_right.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/join_table_direction_right.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_join_table_direction_right.xlsx"
                 });
             } else {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
-                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/ComplexSchemaAddFileInfo.json"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/setting_fileInfo_join.json"
+                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/xlsxwithschema/setting_fileInfo_join.json"
                         , "-settingEncoding=MS932"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/join_table_direction_right.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/join_table_direction_right.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_join_table_direction_right_withoutFormulaProcess.xlsx"
                 });
             }
@@ -561,7 +561,7 @@ public class GenerateTest {
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_join_table_direction_right" + resultSuffix + ".xlsx"
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_direction_right.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_direction_right.json"
                     , "-settingEncoding=UTF-8"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_direction_right" + resultSuffix
@@ -578,11 +578,11 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table_with_separate.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/merge_table.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_merge_table.xlsx"
                 });
             } else {
@@ -590,12 +590,12 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table_with_separate.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/merge_table.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_merge_table_withoutFormulaProcess.xlsx"
                 });
             }
@@ -605,7 +605,7 @@ public class GenerateTest {
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_merge_table" + resultSuffix + ".xlsx"
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_merge.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_merge.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/merge_compare" + resultSuffix
             });
@@ -621,11 +621,11 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table.json"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table_unit_table.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/merge_table_unit_table.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_merge_table_unit_table.xlsx"
                 });
             } else {
@@ -633,12 +633,12 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table.json"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table_unit_table.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/merge_table_unit_table.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_merge_table_unit_table_withoutFormulaProcess.xlsx"
                 });
             }
@@ -648,7 +648,7 @@ public class GenerateTest {
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_merge_table_unit_table" + resultSuffix + ".xlsx"
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_merge.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_merge.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_unit_table" + resultSuffix
             });
@@ -664,11 +664,11 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_after_join.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_after_join.json"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_after_join.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/merge_after_join.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_merge_after_join.xlsx"
                 });
             } else {
@@ -676,12 +676,12 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_after_join.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_after_join.json"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_after_join.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/merge_after_join.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_merge_after_join_withoutFormulaProcess.xlsx"
                 });
             }
@@ -691,7 +691,7 @@ public class GenerateTest {
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_merge_after_join" + resultSuffix + ".xlsx"
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_merge_after_join.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_merge_after_join.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_merge_after_join" + resultSuffix
             });
@@ -707,12 +707,12 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/split_after_join.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/split_after_join.json"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=table"
                         , "-lazyLoad=false"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/split_after_join.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/split_after_join.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_split_after_join/$param.tableName$.xlsx"
                 });
             } else {
@@ -720,13 +720,13 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/split_after_join.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/split_after_join.json"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=table"
                         , "-lazyLoad=false"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/split_after_join.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/split_after_join.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_split_after_join_withoutFormulaProcess/$param.tableName$.xlsx"
                 });
             }
@@ -734,7 +734,7 @@ public class GenerateTest {
                     "-old.src=src/test/resources/yo/dbunitcli/application/expect/generate/with_metadata/split_after_join"
                     , "-srcType=xlsx"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_split_after_join" + resultSuffix
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_split_after_join.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_split_after_join.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_split_after_join" + resultSuffix
             });
@@ -749,19 +749,19 @@ public class GenerateTest {
                     "-srcType=csv"
                     , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                     , "-encoding=MS932"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/split_after_join.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/split_after_join.json"
                     , "-addFileInfo=true"
                     , "-generateType=xlsx"
                     , "-unit=table"
                     , "-lazyLoad=true"
-                    , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/split_after_join.xlsx"
+                    , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/split_after_join.xlsx"
                     , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_split_after_join_lazyLoad/$param.tableName$.xlsx"
             });
             Compare.main(new String[]{
                     "-old.src=src/test/resources/yo/dbunitcli/application/expect/generate/with_metadata/split_after_join"
                     , "-srcType=xlsx"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_split_after_join_lazyLoad"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_split_after_join.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_split_after_join.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_split_after_join_lazyLoad"
             });
@@ -777,11 +777,11 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table_with_separate.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/metadata.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/metadata.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_from_metadata/$param.tableName$.xlsx"
                 });
             } else {
@@ -789,12 +789,12 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv"
                         , "-encoding=MS932"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/merge_table_with_separate.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/merge_table_with_separate.json"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/metadata.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/metadata.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/generated_from_metadata_withoutFormulaProcess/$param.tableName$.xlsx"
                 });
             }
@@ -804,8 +804,8 @@ public class GenerateTest {
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_from_metadata" + resultSuffix
                     , "-new.srcType=xlsx"
-                    , "-new.xlsxSchema=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/FromMedadataSchema.json"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_from_metadata.json"
+                    , "-new.xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/generate/with_metadata/FromMedadataSchema.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_from_metadata.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_generated_from_metadata" + resultSuffix + "_1"
             });
@@ -817,8 +817,8 @@ public class GenerateTest {
                     , "-new.src=" + this.getBaseDir() + "generate/with_metadata/result/generated_from_metadata" + resultSuffix
                     , "-new.srcType=xlsx"
                     , "-new.startRow=2"
-                    , "-new.setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_from_metadata_target.json"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_from_metadata.json"
+                    , "-new.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/compare_from_metadata_target.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_from_metadata.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/compare_generated_from_metadata" + resultSuffix + "_2"
             });
@@ -833,27 +833,27 @@ public class GenerateTest {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
-                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/ComplexSchemaAddFileInfo.json"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/separate_after_join.json"
+                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/separate_after_join.json"
                         , "-settingEncoding=MS932"
                         , "-addFileInfo=true"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/separate_after_join.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/separate_after_join.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/separate_after_join.xlsx"
                 });
             } else {
                 Generate.main(new String[]{
                         "-srcType=xlsx"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/xlsxwithschema/ComplexLayout.xlsx"
-                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/settings/xlsxwithschema/ComplexSchemaAddFileInfo.json"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/separate_after_join.json"
+                        , "-xlsxSchema=src/test/resources/yo/dbunitcli/application/workspace/resources/xlsx-schema/xlsxwithschema/ComplexSchemaAddFileInfo.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/separate_after_join.json"
                         , "-settingEncoding=MS932"
                         , "-addFileInfo=true"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/separate_after_join.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/separate_after_join.xlsx"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/with_metadata/result/separate_after_join_withoutFormulaProcess.xlsx"
                 });
             }
@@ -863,7 +863,7 @@ public class GenerateTest {
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "/generate/with_metadata/result/separate_after_join" + resultSuffix + ".xlsx"
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/compare_separate_after_join.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/generate/with_metadata/compare_separate_after_join.json"
                     , "-result=target/test-classes/yo/dbunitcli/application/command/generate/with_metadata/result" +
                             "/separate_after_join" + resultSuffix
             });
@@ -881,7 +881,7 @@ public class GenerateTest {
                         , "-encoding=UTF-8"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/template.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/template.xlsx"
                         , "-deleteBlankCells=false"
                         ,
                         "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table/NotDeleteBlankCell" +
@@ -895,7 +895,7 @@ public class GenerateTest {
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/template.xlsx"
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata/template.xlsx"
                         , "-deleteBlankCells=false"
                         ,
                         "-resultPath=target/test-classes/yo/dbunitcli/application/generate/table" +
@@ -928,7 +928,7 @@ public class GenerateTest {
                         , "-generateType=xlsx"
                         , "-unit=table"
                         ,
-                        "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata" +
+                        "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata" +
                                 "/template.xlsx"
                         , "-deleteBlankCells=true"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/" + resultPath
@@ -941,7 +941,7 @@ public class GenerateTest {
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=table"
-                        , "-template=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata" +
+                        , "-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/with_metadata" +
                                 "/template.xlsx"
                         , "-deleteBlankCells=true"
                         , "-resultPath=target/test-classes/yo/dbunitcli/application/" + resultPath
@@ -964,13 +964,13 @@ public class GenerateTest {
             String resultSuffix = formulaProcess ? "" : "_withoutFormulaProcess";
             String compareResultSuffix = formulaProcess ? "" : "WithoutFormulaProcess";
 
-            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/paramGenerateXlsxTemplate.txt"});
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateXlsxTemplate.txt"});
             if (formulaProcess) {
                 Generate.main(new String[]{
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
                         , "-encoding=UTF-8"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/settings.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/settings.json"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
                         , "-template=" + this.getBaseDir() + "/generate/xlsxTemplate/result/template.xlsx"
@@ -981,7 +981,7 @@ public class GenerateTest {
                         "-srcType=csv"
                         , "-src=src/test/resources/yo/dbunitcli/application/src/generate/with_metadata/source/csv"
                         , "-encoding=UTF-8"
-                        , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/settings.json"
+                        , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/settings.json"
                         , "-formulaProcess=false"
                         , "-generateType=xlsx"
                         , "-unit=dataset"
@@ -995,7 +995,7 @@ public class GenerateTest {
                     , "-old.encoding=UTF-8"
                     , "-new.src=" + this.getBaseDir() + "/generate/xlsxTemplate/result/generated" + resultSuffix + ".xlsx"
                     , "-new.srcType=xlsx"
-                    , "-setting=src/test/resources/yo/dbunitcli/application/settings/generate/with_metadata/settings.json"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/with_metadata/settings.json"
                     ,
                     "-result=target/test-classes/yo/dbunitcli/application/command/generate/xlsxTemplate/result" +
                             "/compare" + compareResultSuffix
@@ -1190,7 +1190,7 @@ public class GenerateTest {
             newProperty.put(FileResources.PROPERTY_DATASET_BASE, TOP_DIR + "dataset");
             System.setProperties(newProperty);
             GenerateTest.clean(TOP_DIR);
-            GenerateTest.copy(RESOURCES_DIR + "/settings", TOP_DIR + "base/" + RESOURCES_DIR + "/settings");
+            GenerateTest.copy(RESOURCES_DIR + "/workspace", TOP_DIR + "base/" + RESOURCES_DIR + "/workspace");
             GenerateTest.copy(RESOURCES_DIR + "/src", TOP_DIR + "dataset/" + RESOURCES_DIR + "/src");
             GenerateTest.copy(RESOURCES_DIR + "/expect", TOP_DIR + "dataset/" + RESOURCES_DIR + "/expect");
         }

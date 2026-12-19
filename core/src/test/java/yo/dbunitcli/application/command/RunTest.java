@@ -25,7 +25,7 @@ public class RunTest {
     private static final Properties backup = new Properties();
     private static final String TEMP_DIR = "target/test-temp/run";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
-    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/command";
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static String testResourcesDir;
 
     private static String baseDir;
@@ -70,7 +70,7 @@ public class RunTest {
         @EnabledOnOs(OS.WINDOWS)
         public void testCmd() throws Exception {
             RunTest.cmd = "cmd";
-            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/paramRunCmd.txt"});
+            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunCmd.txt"});
             this.assertGenerateFileEquals("テスト.txt");
         }
 
@@ -78,21 +78,21 @@ public class RunTest {
         @EnabledOnOs(OS.WINDOWS)
         public void testBat() throws Exception {
             RunTest.cmd = "bat";
-            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/paramRunBat.txt"});
+            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunBat.txt"});
             this.assertGenerateFileEquals("テスト.txt");
         }
 
         @Test
         public void testAntRun() throws Exception {
             RunTest.cmd = "ant";
-            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/paramRunAntNoProperty.txt"});
+            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunAntNoProperty.txt"});
             this.assertGenerateFileEquals("copy/no-property.txt");
         }
 
         @Test
         public void testAntRunWithProperty() throws Exception {
             RunTest.cmd = "ant";
-            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/paramRunAntWithProperty.txt"});
+            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunAntWithProperty.txt"});
             this.assertGenerateFileEquals("replace/replace-property.txt");
         }
 
@@ -129,7 +129,7 @@ public class RunTest {
             newProperty.put(FileResources.PROPERTY_DATASET_BASE, TOP_DIR + "dataset");
             System.setProperties(newProperty);
             RunTest.clean(TOP_DIR);
-            RunTest.copy(RESOURCES_DIR + "/settings", TOP_DIR + "base/" + RESOURCES_DIR + "/settings");
+            RunTest.copy(RESOURCES_DIR + "/workspace", TOP_DIR + "base/" + RESOURCES_DIR + "/workspace");
             RunTest.copy(RESOURCES_DIR + "/src", TOP_DIR + "dataset/" + RESOURCES_DIR + "/src");
             RunTest.copy(RESOURCES_DIR + "/expect", TOP_DIR + "dataset/" + RESOURCES_DIR + "/expect");
             getReplace().execute();

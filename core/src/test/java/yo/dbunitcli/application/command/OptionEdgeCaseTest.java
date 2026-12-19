@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OptionEdgeCaseTest {
 
-    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/command";
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
 
     private final Properties backup = new Properties();
 
@@ -51,7 +51,7 @@ class OptionEdgeCaseTest {
     void expectedDiffIsWrittenUnderResultBase() {
         System.setProperty(FileResources.PROPERTY_RESULT_BASE, this.temp.toString());
         final CompareOption option = new Compare().parseOption(new String[]{
-                "@" + PARAMETER_DIR + "/paramCompareWithRow.txt"
+                "@" + PARAMETER_DIR + "/compare/paramCompareWithRow.txt"
                 , "-result=out"
         });
         option.compare();
@@ -184,7 +184,7 @@ class OptionEdgeCaseTest {
 
     @Test
     void settingFilesSeparatedByCommaAndSpaceAreLoaded() {
-        final String setting = new File("src/test/resources/yo/dbunitcli/application/settings/filter/setting.json")
+        final String setting = new File("src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/filter/setting.json")
                 .getAbsolutePath();
         final CompareOption option = new Compare().parseOption(new String[]{"-setting=" + setting + ", " + setting});
         assertTrue(option.validate().stream().noneMatch(it -> it.options().contains("-setting")));

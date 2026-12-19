@@ -1,0 +1,6 @@
+-srcType=csv
+-src=src/test/resources/yo/dbunitcli/application/src/generate/table/source/csv
+-encoding=MS932
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table/template.xlsx
+-unit=table
+-generateType=xlsx
