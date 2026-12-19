@@ -109,7 +109,7 @@ public class ConvertTest {
         @Test
         public void testFromRegexToXlsx() {
             Convert.main(this.getArgs("/convert/paramConvertRegexToXlsx.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/regex2xlsx/result/paramConvertRegexToXlsx.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/regex2xlsx/result/regexToXlsx/paramConvertRegexToXlsx.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -121,7 +121,7 @@ public class ConvertTest {
         @Test
         public void testNoSetting() {
             Convert.main(this.getArgs("/convert/paramConvertRegexToXlsxNoSetting.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/regex2xlsx/result/paramConvertRegexToXlsxNoSetting.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/regex2xlsx/result/regexToXlsxNoSetting/paramConvertRegexToXlsxNoSetting.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -146,7 +146,7 @@ public class ConvertTest {
         @Test
         public void testFromCsvToCsvWithoutHeader() {
             Convert.main(this.getArgs("/convert/paramConvertCsvToCsvWithoutHeader.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/multi1.csv");
+            final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/csvToCsvWithoutHeader/multi1.csv");
             final ComparableDataSet actual = new ComparableCsvDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -162,7 +162,7 @@ public class ConvertTest {
         @Test
         public void testFromCsvToXlsxWithoutHeader() {
             Convert.main(this.getArgs("/convert/paramConvertCsvToXlsxWithoutHeader.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/paramConvertCsvToXlsxWithoutHeader.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/csvToXlsxWithoutHeader/paramConvertCsvToXlsxWithoutHeader.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -199,7 +199,7 @@ public class ConvertTest {
         @Test
         public void testFromCsvToXlsWithoutHeader() {
             Convert.main(this.getArgs("/convert/paramConvertCsvToXlsWithoutHeader.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/paramConvertCsvToXlsWithoutHeader.xls");
+            final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/csvToXlsWithoutHeader/paramConvertCsvToXlsWithoutHeader.xls");
             final ComparableDataSet actual = new ComparableXlsDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -912,7 +912,7 @@ public class ConvertTest {
         @Test
         public void testOuterJoin() {
             Convert.main(this.getArgs("/convert/paramConvertOuterJoin.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertOuterJoin.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/outerJoin/paramConvertOuterJoin.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -950,7 +950,7 @@ public class ConvertTest {
         @Test
         public void testFullJoin() {
             Convert.main(this.getArgs("/convert/paramConvertFullJoin.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertFullJoin.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/fullJoin/paramConvertFullJoin.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -996,7 +996,7 @@ public class ConvertTest {
         @Test
         public void testInnerJoin() {
             Convert.main(this.getArgs("/convert/paramConvertInnerJoin.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoin.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/innerJoin/paramConvertInnerJoin.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -1026,7 +1026,7 @@ public class ConvertTest {
         @Test
         public void testInnerJoinByExpression() {
             Convert.main(this.getArgs("/convert/paramConvertInnerJoinByExpression.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinByExpression.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/innerJoinByExpression/paramConvertInnerJoinByExpression.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -1080,7 +1080,7 @@ public class ConvertTest {
         @Test
         public void testInnerJoinWithSplit() {
             Convert.main(this.getArgs("/convert/paramConvertInnerJoinWithSplit.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinWithSplit.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/innerJoinWithSplit/paramConvertInnerJoinWithSplit.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -1105,7 +1105,7 @@ public class ConvertTest {
         @Test
         public void testInnerJoinWithSeparate() {
             Convert.main(this.getArgs("/convert/paramConvertInnerJoinWithSeparate.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinWithSeparate.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/innerJoinWithSeparate/paramConvertInnerJoinWithSeparate.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -1149,7 +1149,7 @@ public class ConvertTest {
         @Test
         public void testInnerJoinWithRename() {
             Convert.main(this.getArgs("/convert/paramConvertInnerJoinWithRename.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertInnerJoinWithRename.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/innerJoinWithRename/paramConvertInnerJoinWithRename.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)
@@ -1178,7 +1178,7 @@ public class ConvertTest {
         @Test
         public void testJoinMultiple() {
             Convert.main(this.getArgs("/convert/paramConvertJoinMultiple.txt"));
-            final File src = new File(this.getBaseDir() + "/convert/join/result/paramConvertJoinMultiple.xlsx");
+            final File src = new File(this.getBaseDir() + "/convert/join/result/joinMultiple/paramConvertJoinMultiple.xlsx");
             final ComparableDataSet actual = new ComparableXlsxDataSetProducer(
                     ComparableDataSetParam.builder()
                             .setSrc(src)

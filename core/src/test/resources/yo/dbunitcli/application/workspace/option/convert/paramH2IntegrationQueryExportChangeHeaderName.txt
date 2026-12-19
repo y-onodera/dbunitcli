@@ -5,6 +5,6 @@
 -jdbcUser=admin
 -jdbcPass=admin
 -jdbcUrl=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
--result=target/test-classes/yo/dbunitcli/application/command/db/h2/sql/result
+-result=target/test-classes/yo/dbunitcli/application/command/db/h2/sql/result/h2IntegrationQueryExportChangeHeaderName
 -resultType=xlsx
 -exportEmptyTable=true
