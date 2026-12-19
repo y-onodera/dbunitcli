@@ -199,8 +199,10 @@ public class ConvertTest {
                     """, this.readCsvInputResult("values/values.csv"));
         }
 
+        // 出力の行区切りはOSの改行コードになるため、CRLFだけLFにそろえて比較する（単独のCRは残して入力のCRが分割されたことを確かめる）
         private String readCsvInputResult(final String path) throws Exception {
-            return Files.readString(new File(this.getBaseDir() + "/convert/csv_input", path).toPath(), StandardCharsets.UTF_8);
+            return Files.readString(new File(this.getBaseDir() + "/convert/csv_input", path).toPath(), StandardCharsets.UTF_8)
+                    .replace("\r\n", "\n");
         }
 
         @Test
