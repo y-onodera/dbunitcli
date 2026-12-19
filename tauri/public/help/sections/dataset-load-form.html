@@ -55,7 +55,7 @@
   <table>
     <tr><th>項目</th><th>説明</th></tr>
     <tr><td>src</td><td>入力元のパス。<code>srcType</code> によって指すものが異なる（ファイル・ディレクトリ、SQL ファイル、テーブル名の一覧ファイル）</td></tr>
-    <tr><td>encoding</td><td>テキストの入力ファイルの文字コード</td></tr>
+    <tr><td>encoding</td><td>テキストの入力ファイルの文字コード。csv では <code>UTF-8-BOM</code> を指定すると、UTF-8 として読み先頭の BOM を読み飛ばす</td></tr>
     <tr><td>jdbcProperties</td><td><code>srcType</code> が <code>table</code> / <code>sql</code> のときの接続先（<a href="jdbc.html">JDBC</a>）</td></tr>
     <tr><td>templateGroup</td><td>SQL をテンプレートとして処理するときの共通マクロ（<a href="template.html">Template</a>）</td></tr>
   </table>

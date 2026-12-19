@@ -9,6 +9,7 @@ import yo.dbunitcli.dataset.*;
 
 import java.io.*;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.text.CharacterIterator;
 import java.text.StringCharacterIterator;
 import java.util.List;
@@ -17,6 +18,8 @@ import java.util.regex.Pattern;
 public record ComparableCsvDataSetProducer(ComparableDataSetParam param) implements ComparableDataSetProducer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ComparableCsvDataSetProducer.class);
     private static final Pattern BACKSLASH = Pattern.compile("(?!<\\\\)\\\\(?![\\\\\"])");
+    // Javaの文字セット名にはないため、UTF-8として読み先頭のBOMを読み飛ばす指定として扱う
+    public static final String UTF8_BOM = "UTF-8-BOM";
 
     @Override
     public boolean isParallelizableSource() {
@@ -53,8 +56,12 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
         public void run(final ComparableTableMappingContext context) {
             ComparableCsvDataSetProducer.LOGGER.info("produce - start filePath={}", this.source.filePath());
             try (final FileInputStream fi = new FileInputStream(this.source.filePath())) {
-                final Reader reader = new BufferedReader(new InputStreamReader(fi, this.param.encoding()));
+                final boolean withBom = ComparableCsvDataSetProducer.UTF8_BOM.equalsIgnoreCase(this.param.encoding());
+                final Reader reader = new BufferedReader(new InputStreamReader(fi, withBom ? StandardCharsets.UTF_8.name() : this.param.encoding()));
                 final LineNumberReader lineNumberReader = new LineNumberReader(reader);
+                if (withBom) {
+                    this.skipBom(lineNumberReader);
+                }
 
                 this.skipToStartRow(lineNumberReader);
                 String[] headerName = this.param.headerNames();
@@ -100,7 +107,7 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
 
         private List<Object> parse(final String csv) throws PipelineException, IllegalInputCharacterException {
             this.pipeline.resetProducts();
-            final CharacterIterator iterator = new StringCharacterIterator(csv);
+            final CharacterIterator iterator = new StringCharacterIterator(this.param.ignoreQuoted() ? csv : this.trimAroundQuoted(csv));
             for (char c = iterator.first(); c != '\uffff'; c = iterator.next()) {
                 this.pipeline.handle(c);
             }
@@ -140,6 +147,62 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
             return ComparableCsvDataSetProducer.BACKSLASH.matcher(line).replaceAll("\\\\\\\\");
         }
 
+        private void skipBom(final LineNumberReader reader) throws IOException {
+            reader.mark(1);
+            if (reader.read() != '\uFEFF') {
+                reader.reset();
+            }
+        }
+
+        // 値の空白は保持するが、引用符で囲んだ値の外側にある空白は値に含めない
+        private String trimAroundQuoted(final String csv) {
+            final char delimiter = this.param.delimiter();
+            final StringBuilder result = new StringBuilder(csv.length());
+            boolean inQuote = false;
+            boolean pieceStart = true;
+            boolean afterQuoted = false;
+            int i = 0;
+            while (i < csv.length()) {
+                final char c = csv.charAt(i);
+                if (inQuote) {
+                    result.append(c);
+                    if (c == '\\' && i + 1 < csv.length()) {
+                        result.append(csv.charAt(++i));
+                    } else if (c == '"') {
+                        inQuote = false;
+                        afterQuoted = true;
+                    }
+                    i++;
+                    continue;
+                }
+                if (c != delimiter && Character.isWhitespace(c) && (pieceStart || afterQuoted)) {
+                    int end = i;
+                    while (end < csv.length() && csv.charAt(end) != delimiter && Character.isWhitespace(csv.charAt(end))) {
+                        end++;
+                    }
+                    final boolean quoteFollows = end < csv.length() && csv.charAt(end) == '"';
+                    final boolean pieceEnds = end == csv.length() || csv.charAt(end) == delimiter;
+                    if ((pieceStart && quoteFollows) || (afterQuoted && pieceEnds)) {
+                        i = end;
+                        continue;
+                    }
+                }
+                result.append(c);
+                if (c == delimiter) {
+                    pieceStart = true;
+                    afterQuoted = false;
+                } else {
+                    if (c == '"' && pieceStart) {
+                        inQuote = true;
+                    }
+                    pieceStart = false;
+                    afterQuoted = false;
+                }
+                i++;
+            }
+            return result.toString();
+        }
+
         private void skipToStartRow(final LineNumberReader reader) throws IOException {
             for (int i = 1; i < this.param.startRow(); i++) {
                 final String line = reader.readLine();
@@ -172,7 +235,7 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
                 this.pipeline.putFront(QuoteHandler.QUOTE());
             }
             this.pipeline.putFront(EscapeHandler.ESCAPE());
-            this.pipeline.putFront(WhitespacesHandler.IGNORE());
+            this.pipeline.putFront(WhitespacesHandler.ACCEPT());
             this.pipeline.putFront(TransparentHandler.IGNORE());
         }
     }

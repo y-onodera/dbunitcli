@@ -199,6 +199,39 @@ public class ConvertTest {
                     """, this.readCsvInputResult("values/values.csv"));
         }
 
+        @Test
+        public void testFromCsvInputBomToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputBomToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1"
+                    "1","あ"
+                    """, this.readCsvInputResult("bom/bom.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputSpaceToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputSpaceToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2","col3","col4"
+                    "1"," a b ","  ","x","  "
+                    "2","\t","q","c\t"," y "
+                    """, this.readCsvInputResult("space/space.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputEmptyWithHeaderToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputEmptyWithHeaderToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, this.readCsvInputResult("emptyWithHeader/empty.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputEmptyToCsv() {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputEmptyToCsv.txt"));
+            Assertions.assertFalse(new File(this.getBaseDir() + "/convert/csv_input/empty/empty.csv").exists());
+        }
+
         // 出力の行区切りはOSの改行コードになるため、CRLFだけLFにそろえて比較する（単独のCRは残して入力のCRが分割されたことを確かめる）
         private String readCsvInputResult(final String path) throws Exception {
             return Files.readString(new File(this.getBaseDir() + "/convert/csv_input", path).toPath(), StandardCharsets.UTF_8)

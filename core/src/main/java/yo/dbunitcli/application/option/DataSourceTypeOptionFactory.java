@@ -15,7 +15,7 @@ public class DataSourceTypeOptionFactory {
                     , new ExcelOption(prefix, dto)
             );
             case csv -> ComparableDataSetParamOption.join(
-                    new EncodingOption(prefix, dto)
+                    EncodingOption.withBom(prefix, dto)
                     , new FileTraverseOption(prefix, type, dto)
                     , new HeaderNameOption(prefix, dto)
                     , new StartRowOption(prefix, dto)
