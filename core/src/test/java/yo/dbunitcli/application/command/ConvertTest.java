@@ -160,6 +160,110 @@ public class ConvertTest {
         }
 
         @Test
+        public void testFromCsvInputCrlfToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputCrlfToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    "1","a","b"
+                    "2","multi
+                    line","c"
+                    """, this.readResult("csv_input/crlf/crlf.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputCrToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputCrToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    "1","a","b"
+                    "2","multi
+                    line","c"
+                    """, this.readResult("csv_input/cr/cr.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputHeaderOnlyToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputHeaderOnlyToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, this.readResult("csv_input/header_only/header_only.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputValuesToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputValuesToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","decimal","negative","zero","date"
+                    "1","1.50","-3","007","2026/01/02"
+                    "2","0.0","-0.5","000","2026-12-31"
+                    """, this.readResult("csv_input/values/values.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputBomToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputBomToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1"
+                    "1","あ"
+                    """, this.readResult("csv_input/bom/bom.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputUtf16ToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputUtf16ToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1"
+                    "1","あ"
+                    """, this.readResult("csv_input/utf16/utf16.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputSpaceToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputSpaceToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2","col3","col4"
+                    "1"," a b ","  ","x","  "
+                    "2","\t","q","c\t"," y "
+                    """, this.readResult("csv_input/space/space.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputEmptyWithHeaderToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputEmptyWithHeaderToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, this.readResult("csv_input/emptyWithHeader/empty.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputEmptyToCsv() {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputEmptyToCsv.txt"));
+            Assertions.assertFalse(new File(this.getBaseDir() + "/convert/csv_input/empty/empty.csv").exists());
+        }
+
+        @Test
+        public void testFromRegexEmptyWithHeaderToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertRegexEmptyWithHeaderToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, this.readResult("regex2csv/emptyWithHeader/empty.csv"));
+        }
+
+        @Test
+        public void testFromFixedEmptyToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertFixedEmptyToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, this.readResult("fixed2csv/empty/empty.csv"));
+        }
+
+        // 出力の行区切りはOSの改行コードになるため、CRLFだけLFにそろえて比較する（単独のCRは残して入力のCRが分割されたことを確かめる）
+        private String readResult(final String path) throws Exception {
+            return Files.readString(new File(this.getBaseDir() + "/convert", path).toPath(), StandardCharsets.UTF_8)
+                    .replace("\r\n", "\n");
+        }
+
+        @Test
         public void testFromCsvToXlsxWithoutHeader() {
             Convert.main(this.getArgs("/convert/paramConvertCsvToXlsxWithoutHeader.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/csvToXlsxWithoutHeader/paramConvertCsvToXlsxWithoutHeader.xlsx");

@@ -9,14 +9,19 @@ import yo.dbunitcli.dataset.*;
 
 import java.io.*;
 import java.lang.reflect.Field;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.text.CharacterIterator;
 import java.text.StringCharacterIterator;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 public record ComparableCsvDataSetProducer(ComparableDataSetParam param) implements ComparableDataSetProducer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ComparableCsvDataSetProducer.class);
     private static final Pattern BACKSLASH = Pattern.compile("(?!<\\\\)\\\\(?![\\\\\"])");
+    private static final Set<Charset> UNICODE = Set.of(StandardCharsets.UTF_8, StandardCharsets.UTF_16
+            , StandardCharsets.UTF_16LE, StandardCharsets.UTF_16BE);
 
     @Override
     public boolean isParallelizableSource() {
@@ -52,8 +57,8 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
         @Override
         public void run(final ComparableTableMappingContext context) {
             ComparableCsvDataSetProducer.LOGGER.info("produce - start filePath={}", this.source.filePath());
-            try (final FileInputStream fi = new FileInputStream(this.source.filePath())) {
-                final Reader reader = new BufferedReader(new InputStreamReader(fi, this.param.encoding()));
+            try (final PushbackInputStream in = new PushbackInputStream(new FileInputStream(this.source.filePath()), 3)) {
+                final Reader reader = new BufferedReader(new InputStreamReader(in, this.charset(in)));
                 final LineNumberReader lineNumberReader = new LineNumberReader(reader);
 
                 this.skipToStartRow(lineNumberReader);
@@ -100,7 +105,7 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
 
         private List<Object> parse(final String csv) throws PipelineException, IllegalInputCharacterException {
             this.pipeline.resetProducts();
-            final CharacterIterator iterator = new StringCharacterIterator(csv);
+            final CharacterIterator iterator = new StringCharacterIterator(this.param.ignoreQuoted() ? csv : this.trimAroundQuoted(csv));
             for (char c = iterator.first(); c != '\uffff'; c = iterator.next()) {
                 this.pipeline.handle(c);
             }
@@ -140,6 +145,81 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
             return ComparableCsvDataSetProducer.BACKSLASH.matcher(line).replaceAll("\\\\\\\\");
         }
 
+        // UTF-8・UTF-16系の指定のときは、先頭のBOMで文字コードを決めてBOMを読み飛ばす
+        private Charset charset(final PushbackInputStream in) throws IOException {
+            final Charset specified = Charset.forName(this.param.encoding());
+            if (!ComparableCsvDataSetProducer.UNICODE.contains(specified)) {
+                return specified;
+            }
+            final byte[] head = new byte[3];
+            final int read = in.readNBytes(head, 0, 3);
+            if (read == 3 && (head[0] & 0xFF) == 0xEF && (head[1] & 0xFF) == 0xBB && (head[2] & 0xFF) == 0xBF) {
+                return StandardCharsets.UTF_8;
+            }
+            if (read >= 2 && (head[0] & 0xFF) == 0xFE && (head[1] & 0xFF) == 0xFF) {
+                in.unread(head, 2, read - 2);
+                return StandardCharsets.UTF_16BE;
+            }
+            if (read >= 2 && (head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xFE) {
+                in.unread(head, 2, read - 2);
+                return StandardCharsets.UTF_16LE;
+            }
+            in.unread(head, 0, read);
+            return specified;
+        }
+
+        // 値の空白は保持するが、引用符で囲んだ値の外側にある空白は値に含めない
+        private String trimAroundQuoted(final String csv) {
+            if (csv.indexOf('"') < 0) {
+                return csv;
+            }
+            final char delimiter = this.param.delimiter();
+            final StringBuilder result = new StringBuilder(csv.length());
+            boolean inQuote = false;
+            boolean pieceStart = true;
+            boolean afterQuoted = false;
+            int i = 0;
+            while (i < csv.length()) {
+                final char c = csv.charAt(i);
+                if (inQuote) {
+                    result.append(c);
+                    if (c == '\\' && i + 1 < csv.length()) {
+                        result.append(csv.charAt(++i));
+                    } else if (c == '"') {
+                        inQuote = false;
+                        afterQuoted = true;
+                    }
+                    i++;
+                    continue;
+                }
+                if (c != delimiter && Character.isWhitespace(c) && (pieceStart || afterQuoted)) {
+                    int end = i;
+                    while (end < csv.length() && csv.charAt(end) != delimiter && Character.isWhitespace(csv.charAt(end))) {
+                        end++;
+                    }
+                    final boolean quoteFollows = end < csv.length() && csv.charAt(end) == '"';
+                    final boolean pieceEnds = end == csv.length() || csv.charAt(end) == delimiter;
+                    if ((pieceStart && quoteFollows) || (afterQuoted && pieceEnds)) {
+                        i = end;
+                        continue;
+                    }
+                }
+                result.append(c);
+                if (c == delimiter) {
+                    pieceStart = true;
+                    afterQuoted = false;
+                } else {
+                    if (c == '"' && pieceStart) {
+                        inQuote = true;
+                    }
+                    pieceStart = false;
+                    afterQuoted = false;
+                }
+                i++;
+            }
+            return result.toString();
+        }
+
         private void skipToStartRow(final LineNumberReader reader) throws IOException {
             for (int i = 1; i < this.param.startRow(); i++) {
                 final String line = reader.readLine();
@@ -172,7 +252,7 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
                 this.pipeline.putFront(QuoteHandler.QUOTE());
             }
             this.pipeline.putFront(EscapeHandler.ESCAPE());
-            this.pipeline.putFront(WhitespacesHandler.IGNORE());
+            this.pipeline.putFront(WhitespacesHandler.ACCEPT());
             this.pipeline.putFront(TransparentHandler.IGNORE());
         }
     }

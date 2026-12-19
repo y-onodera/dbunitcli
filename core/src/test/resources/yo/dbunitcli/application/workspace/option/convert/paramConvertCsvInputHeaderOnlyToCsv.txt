@@ -1,0 +1,6 @@
+-src=src/test/resources/yo/dbunitcli/application/src/format/csv/header_only
+-srcType=csv
+-encoding=UTF-8
+-result=target/test-classes/yo/dbunitcli/application/command/convert/csv_input/header_only
+-resultType=csv
+-outputEncoding=UTF-8

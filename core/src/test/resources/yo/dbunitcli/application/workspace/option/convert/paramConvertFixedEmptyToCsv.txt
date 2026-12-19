@@ -1,0 +1,8 @@
+-src=src/test/resources/yo/dbunitcli/application/src/format/fixed/empty
+-srcType=fixed
+-headerName=key,col1,col2
+-fixedLength=3,5,5
+-encoding=UTF-8
+-result=target/test-classes/yo/dbunitcli/application/command/convert/fixed2csv/empty
+-resultType=csv
+-outputEncoding=UTF-8

@@ -33,6 +33,13 @@ public enum DataSourceType {
     }
 
     /**
+     * -headerNameで列名を与えれば、0バイトのファイルも0件のテーブルとして読めるか
+     */
+    public boolean readsEmptyFileWithHeader() {
+        return this == csv || this == reg || this == fixed;
+    }
+
+    /**
      * srcのファイルの代わりに未保存の内容（{@link InlineSource}）を読めるか（{@link yo.dbunitcli.dataset.producer.InlineSourceDataSetProducer}を使う形式）
      */
     public boolean supportsInlineSource() {

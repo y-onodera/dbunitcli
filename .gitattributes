@@ -4,3 +4,8 @@
 # テストリソースファイルは改行をLF固定にする（プラットフォーム依存を避けるため）
 core/src/test/resources/**/*.txt text eol=lf
 sidecar/src/test/resources/**/* text eol=lf
+
+# 改行コード・文字コードの違いを検証するテストデータは変換しない
+core/src/test/resources/yo/dbunitcli/application/src/format/csv/crlf/** -text
+core/src/test/resources/yo/dbunitcli/application/src/format/csv/cr/** -text
+core/src/test/resources/yo/dbunitcli/application/src/format/csv/utf16/** -text
