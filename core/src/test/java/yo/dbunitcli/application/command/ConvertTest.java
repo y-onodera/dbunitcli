@@ -232,6 +232,24 @@ public class ConvertTest {
             Assertions.assertFalse(new File(this.getBaseDir() + "/convert/csv_input/empty/empty.csv").exists());
         }
 
+        @Test
+        public void testFromRegexEmptyWithHeaderToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertRegexEmptyWithHeaderToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, Files.readString(new File(this.getBaseDir() + "/convert/regex2csv/emptyWithHeader/empty.csv").toPath(), StandardCharsets.UTF_8)
+                    .replace("\r\n", "\n"));
+        }
+
+        @Test
+        public void testFromFixedEmptyToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertFixedEmptyToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, Files.readString(new File(this.getBaseDir() + "/convert/fixed2csv/empty/empty.csv").toPath(), StandardCharsets.UTF_8)
+                    .replace("\r\n", "\n"));
+        }
+
         // 出力の行区切りはOSの改行コードになるため、CRLFだけLFにそろえて比較する（単独のCRは残して入力のCRが分割されたことを確かめる）
         private String readCsvInputResult(final String path) throws Exception {
             return Files.readString(new File(this.getBaseDir() + "/convert/csv_input", path).toPath(), StandardCharsets.UTF_8)
