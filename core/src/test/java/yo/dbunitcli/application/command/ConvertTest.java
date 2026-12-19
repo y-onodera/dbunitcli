@@ -167,7 +167,7 @@ public class ConvertTest {
                     "1","a","b"
                     "2","multi
                     line","c"
-                    """, this.readCsvInputResult("crlf/crlf.csv"));
+                    """, this.readResult("csv_input/crlf/crlf.csv"));
         }
 
         @Test
@@ -178,7 +178,7 @@ public class ConvertTest {
                     "1","a","b"
                     "2","multi
                     line","c"
-                    """, this.readCsvInputResult("cr/cr.csv"));
+                    """, this.readResult("csv_input/cr/cr.csv"));
         }
 
         @Test
@@ -186,7 +186,7 @@ public class ConvertTest {
             Convert.main(this.getArgs("/convert/paramConvertCsvInputHeaderOnlyToCsv.txt"));
             Assertions.assertEquals("""
                     "key","col1","col2"
-                    """, this.readCsvInputResult("header_only/header_only.csv"));
+                    """, this.readResult("csv_input/header_only/header_only.csv"));
         }
 
         @Test
@@ -196,7 +196,7 @@ public class ConvertTest {
                     "key","decimal","negative","zero","date"
                     "1","1.50","-3","007","2026/01/02"
                     "2","0.0","-0.5","000","2026-12-31"
-                    """, this.readCsvInputResult("values/values.csv"));
+                    """, this.readResult("csv_input/values/values.csv"));
         }
 
         @Test
@@ -205,7 +205,7 @@ public class ConvertTest {
             Assertions.assertEquals("""
                     "key","col1"
                     "1","あ"
-                    """, this.readCsvInputResult("bom/bom.csv"));
+                    """, this.readResult("csv_input/bom/bom.csv"));
         }
 
         @Test
@@ -215,7 +215,7 @@ public class ConvertTest {
                     "key","col1","col2","col3","col4"
                     "1"," a b ","  ","x","  "
                     "2","\t","q","c\t"," y "
-                    """, this.readCsvInputResult("space/space.csv"));
+                    """, this.readResult("csv_input/space/space.csv"));
         }
 
         @Test
@@ -223,7 +223,7 @@ public class ConvertTest {
             Convert.main(this.getArgs("/convert/paramConvertCsvInputEmptyWithHeaderToCsv.txt"));
             Assertions.assertEquals("""
                     "key","col1","col2"
-                    """, this.readCsvInputResult("emptyWithHeader/empty.csv"));
+                    """, this.readResult("csv_input/emptyWithHeader/empty.csv"));
         }
 
         @Test
@@ -237,8 +237,7 @@ public class ConvertTest {
             Convert.main(this.getArgs("/convert/paramConvertRegexEmptyWithHeaderToCsv.txt"));
             Assertions.assertEquals("""
                     "key","col1","col2"
-                    """, Files.readString(new File(this.getBaseDir() + "/convert/regex2csv/emptyWithHeader/empty.csv").toPath(), StandardCharsets.UTF_8)
-                    .replace("\r\n", "\n"));
+                    """, this.readResult("regex2csv/emptyWithHeader/empty.csv"));
         }
 
         @Test
@@ -246,13 +245,12 @@ public class ConvertTest {
             Convert.main(this.getArgs("/convert/paramConvertFixedEmptyToCsv.txt"));
             Assertions.assertEquals("""
                     "key","col1","col2"
-                    """, Files.readString(new File(this.getBaseDir() + "/convert/fixed2csv/empty/empty.csv").toPath(), StandardCharsets.UTF_8)
-                    .replace("\r\n", "\n"));
+                    """, this.readResult("fixed2csv/empty/empty.csv"));
         }
 
         // 出力の行区切りはOSの改行コードになるため、CRLFだけLFにそろえて比較する（単独のCRは残して入力のCRが分割されたことを確かめる）
-        private String readCsvInputResult(final String path) throws Exception {
-            return Files.readString(new File(this.getBaseDir() + "/convert/csv_input", path).toPath(), StandardCharsets.UTF_8)
+        private String readResult(final String path) throws Exception {
+            return Files.readString(new File(this.getBaseDir() + "/convert", path).toPath(), StandardCharsets.UTF_8)
                     .replace("\r\n", "\n");
         }
 

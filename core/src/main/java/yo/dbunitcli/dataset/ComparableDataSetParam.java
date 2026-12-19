@@ -84,9 +84,7 @@ public record ComparableDataSetParam(
         final Stream<File> result = this.src().isDirectory()
                 ? this.getWalk().map(Path::toFile)
                 : Stream.of(this.src());
-        // 空ファイルは列名を決められないため、テキスト形式で-headerNameを指定したときだけ0件のテーブルとして読む
-        final boolean readEmpty = this.headerNames() != null
-                && (this.source() == DataSourceType.csv || this.source() == DataSourceType.reg || this.source() == DataSourceType.fixed);
+        final boolean readEmpty = this.headerNames() != null && this.source() != null && this.source().readsEmptyFileWithHeader();
         return result.filter(it -> it.isFile() && (it.length() > 0 || readEmpty)
                 && (Strings.isEmpty(this.extension) || it.getName().toUpperCase().endsWith("." + this.extension().toUpperCase())));
     }

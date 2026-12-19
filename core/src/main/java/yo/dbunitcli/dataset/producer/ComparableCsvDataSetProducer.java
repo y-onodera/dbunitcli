@@ -156,6 +156,9 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
 
         // 値の空白は保持するが、引用符で囲んだ値の外側にある空白は値に含めない
         private String trimAroundQuoted(final String csv) {
+            if (csv.indexOf('"') < 0) {
+                return csv;
+            }
             final char delimiter = this.param.delimiter();
             final StringBuilder result = new StringBuilder(csv.length());
             boolean inQuote = false;
