@@ -39,6 +39,11 @@ public record DataSetLoadOption(
     }
 
     public DataSetLoadOption(final String prefix, final DataSetLoadDto dto, final boolean enableSrcTypeNone) {
+        this(prefix, dto, enableSrcTypeNone, BaseDir.SETTING);
+    }
+
+    public DataSetLoadOption(final String prefix, final DataSetLoadDto dto, final boolean enableSrcTypeNone
+            , final BaseDir settingBaseDir) {
         this(prefix
                 , enableSrcTypeNone
                 , DataSetLoadOption.getSrcType(dto)
@@ -54,17 +59,8 @@ public record DataSetLoadOption(
                 , Strings.isNotEmpty(dto.getLoadMetaData()) ? dto.getLoadMetaData() : "false"
                 , Strings.isNotEmpty(dto.getIncludeMetaData()) ? dto.getIncludeMetaData() : "false"
                 , new DataSourceTypeOptionFactory().create(prefix, DataSetLoadOption.getSrcType(dto), dto)
-                , BaseDir.SETTING
+                , settingBaseDir
         );
-    }
-
-    /**
-     * -settingを探すディレクトリを変える。画面に返すパラメータの基準ディレクトリは変えない
-     */
-    public DataSetLoadOption withSettingBaseDir(final BaseDir settingBaseDir) {
-        return new DataSetLoadOption(this.prefix, this.enableSrcTypeNone, this.srcType, this.src, this.setting
-                , this.settingEncoding, this.settingTargetOnly, this.regTableInclude, this.regTableExclude
-                , this.loadData, this.loadMetaData, this.includeMetaData, this.dataSetParam, settingBaseDir);
     }
 
     @Override

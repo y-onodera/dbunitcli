@@ -12,7 +12,7 @@ public record AddFileInfoOption(
 ) implements ComparableDataSetParamOption {
 
     public AddFileInfoOption(final String prefix, final DataSetLoadDto dto) {
-        this(prefix, Strings.isNotEmpty(dto.getAddFileInfo()) ? dto.getAddFileInfo() : "false");
+        this(prefix, Strings.orDefault(dto.getAddFileInfo(), "false"));
     }
 
     @Override

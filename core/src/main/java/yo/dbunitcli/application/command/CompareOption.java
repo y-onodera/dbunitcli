@@ -105,12 +105,12 @@ public record CompareOption(
                 , dto.getSetting()
                 , dto.getSettingEncoding()
                 , CompareOption.getTargetType(dto)
-                , Strings.isNotEmpty(dto.getCreatePatchSql()) ? dto.getCreatePatchSql() : "false"
+                , Strings.orDefault(dto.getCreatePatchSql(), "false")
                 , CompareOption.getTargetType(dto).isAny(Type.image, Type.pdf)
                         ? new ImageCompareOption("image", dto.getImageOption()) : new ImageCompareOption("image")
-                , new DataSetLoadOption("new", dto.getNewData()).withSettingBaseDir(BaseDir.COMPARE_DATASET_SETTING)
-                , new DataSetLoadOption("old", dto.getOldData()).withSettingBaseDir(BaseDir.COMPARE_DATASET_SETTING)
-                , new DataSetLoadOption("expect", dto.getExpectData(), true).withSettingBaseDir(BaseDir.COMPARE_DATASET_SETTING));
+                , new DataSetLoadOption("new", dto.getNewData(), false, BaseDir.COMPARE_DATASET_SETTING)
+                , new DataSetLoadOption("old", dto.getOldData(), false, BaseDir.COMPARE_DATASET_SETTING)
+                , new DataSetLoadOption("expect", dto.getExpectData(), true, BaseDir.COMPARE_DATASET_SETTING));
     }
 
     @Override

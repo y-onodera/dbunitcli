@@ -102,8 +102,7 @@ public record ImageCompareOption(
      */
     @Override
     public List<Violation> validate() {
-        return Option.concat(Strings.isEmpty(this.excludedAreas) || this.isCheckedElsewhere("-excludedAreas")
-                        || AREAS_FORMAT.matcher(this.excludedAreas).matches()
+        return Option.concat(Strings.isEmpty(this.excludedAreas) || AREAS_FORMAT.matcher(this.excludedAreas).matches()
                         ? List.of()
                         : this.invalidValue("-excludedAreas", "expected [x1,y1,x2,y2] repeated but was '" + this.excludedAreas + "'")
                 , this.validateInteger("-threshold", this.threshold)
@@ -187,7 +186,7 @@ public record ImageCompareOption(
     }
 
     private List<Violation> validateColor(final String key, final String value) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || ImageCompareOption.parseColor(value).isPresent()) {
+        if (Strings.isEmpty(value) || ImageCompareOption.parseColor(value).isPresent()) {
             return List.of();
         }
         return this.invalidValue(key, "expected a color name " + NAMED_COLORS.keySet()

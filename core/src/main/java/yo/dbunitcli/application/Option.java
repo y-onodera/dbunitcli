@@ -493,10 +493,6 @@ public interface Option {
             return this.put(key, value, false);
         }
 
-        public ParametersBuilder put(final String key, final boolean value) {
-            return this.putFlag(key, Boolean.toString(value));
-        }
-
         /**
          * 真偽値を文字列のまま持つオプション用。不正な値もそのまま出し、検証は{@link Option#validate()}で行う
          */

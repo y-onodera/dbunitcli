@@ -27,7 +27,7 @@ public record CsvOption(
                                 .replace("\\r", "\r")
                                 .replace("\\f", "\f")
                         ).orElse("")
-                , Strings.isNotEmpty(dto.getIgnoreQuoted()) ? dto.getIgnoreQuoted() : "false");
+                , Strings.orDefault(dto.getIgnoreQuoted(), "false"));
     }
 
     @Override
