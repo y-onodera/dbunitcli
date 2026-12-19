@@ -9,17 +9,19 @@ import yo.dbunitcli.dataset.*;
 
 import java.io.*;
 import java.lang.reflect.Field;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.text.CharacterIterator;
 import java.text.StringCharacterIterator;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 public record ComparableCsvDataSetProducer(ComparableDataSetParam param) implements ComparableDataSetProducer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ComparableCsvDataSetProducer.class);
     private static final Pattern BACKSLASH = Pattern.compile("(?!<\\\\)\\\\(?![\\\\\"])");
-    // Javaの文字セット名にはないため、UTF-8として読み先頭のBOMを読み飛ばす指定として扱う
-    public static final String UTF8_BOM = "UTF-8-BOM";
+    private static final Set<Charset> UNICODE = Set.of(StandardCharsets.UTF_8, StandardCharsets.UTF_16
+            , StandardCharsets.UTF_16LE, StandardCharsets.UTF_16BE);
 
     @Override
     public boolean isParallelizableSource() {
@@ -55,13 +57,9 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
         @Override
         public void run(final ComparableTableMappingContext context) {
             ComparableCsvDataSetProducer.LOGGER.info("produce - start filePath={}", this.source.filePath());
-            try (final FileInputStream fi = new FileInputStream(this.source.filePath())) {
-                final boolean withBom = ComparableCsvDataSetProducer.UTF8_BOM.equalsIgnoreCase(this.param.encoding());
-                final Reader reader = new BufferedReader(new InputStreamReader(fi, withBom ? StandardCharsets.UTF_8.name() : this.param.encoding()));
+            try (final PushbackInputStream in = new PushbackInputStream(new FileInputStream(this.source.filePath()), 3)) {
+                final Reader reader = new BufferedReader(new InputStreamReader(in, this.charset(in)));
                 final LineNumberReader lineNumberReader = new LineNumberReader(reader);
-                if (withBom) {
-                    this.skipBom(lineNumberReader);
-                }
 
                 this.skipToStartRow(lineNumberReader);
                 String[] headerName = this.param.headerNames();
@@ -147,11 +145,27 @@ public record ComparableCsvDataSetProducer(ComparableDataSetParam param) impleme
             return ComparableCsvDataSetProducer.BACKSLASH.matcher(line).replaceAll("\\\\\\\\");
         }
 
-        private void skipBom(final LineNumberReader reader) throws IOException {
-            reader.mark(1);
-            if (reader.read() != '\uFEFF') {
-                reader.reset();
+        // UTF-8・UTF-16系の指定のときは、先頭のBOMで文字コードを決めてBOMを読み飛ばす
+        private Charset charset(final PushbackInputStream in) throws IOException {
+            final Charset specified = Charset.forName(this.param.encoding());
+            if (!ComparableCsvDataSetProducer.UNICODE.contains(specified)) {
+                return specified;
             }
+            final byte[] head = new byte[3];
+            final int read = in.readNBytes(head, 0, 3);
+            if (read == 3 && (head[0] & 0xFF) == 0xEF && (head[1] & 0xFF) == 0xBB && (head[2] & 0xFF) == 0xBF) {
+                return StandardCharsets.UTF_8;
+            }
+            if (read >= 2 && (head[0] & 0xFF) == 0xFE && (head[1] & 0xFF) == 0xFF) {
+                in.unread(head, 2, read - 2);
+                return StandardCharsets.UTF_16BE;
+            }
+            if (read >= 2 && (head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xFE) {
+                in.unread(head, 2, read - 2);
+                return StandardCharsets.UTF_16LE;
+            }
+            in.unread(head, 0, read);
+            return specified;
         }
 
         // 値の空白は保持するが、引用符で囲んだ値の外側にある空白は値に含めない

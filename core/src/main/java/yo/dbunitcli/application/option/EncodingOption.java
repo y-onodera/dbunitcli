@@ -3,22 +3,14 @@ package yo.dbunitcli.application.option;
 import yo.dbunitcli.Strings;
 import yo.dbunitcli.application.dto.DataSetLoadDto;
 import yo.dbunitcli.dataset.ComparableDataSetParam;
-import yo.dbunitcli.dataset.producer.ComparableCsvDataSetProducer;
 
 import java.nio.charset.Charset;
 import java.util.List;
 
-public record EncodingOption(String prefix, String encoding, boolean allowBom) implements ComparableDataSetParamOption {
+public record EncodingOption(String prefix, String encoding) implements ComparableDataSetParamOption {
 
     public EncodingOption(final String prefix, final DataSetLoadDto dto) {
-        this(prefix, dto.getEncoding(), false);
-    }
-
-    /**
-     * 文字コードに加えて、BOMを読み飛ばす指定（{@link ComparableCsvDataSetProducer#UTF8_BOM}）を受け付ける
-     */
-    public static EncodingOption withBom(final String prefix, final DataSetLoadDto dto) {
-        return new EncodingOption(prefix, dto.getEncoding(), true);
+        this(prefix, dto.getEncoding());
     }
 
     /**
@@ -57,9 +49,6 @@ public record EncodingOption(String prefix, String encoding, boolean allowBom) i
 
     @Override
     public List<Violation> validate() {
-        if (this.allowBom && ComparableCsvDataSetProducer.UTF8_BOM.equalsIgnoreCase(this.encoding)) {
-            return List.of();
-        }
         return this.validateEncoding("-encoding", this.encoding);
     }
 

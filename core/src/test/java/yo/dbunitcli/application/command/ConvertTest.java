@@ -209,6 +209,15 @@ public class ConvertTest {
         }
 
         @Test
+        public void testFromCsvInputUtf16ToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputUtf16ToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1"
+                    "1","あ"
+                    """, this.readResult("csv_input/utf16/utf16.csv"));
+        }
+
+        @Test
         public void testFromCsvInputSpaceToCsv() throws Exception {
             Convert.main(this.getArgs("/convert/paramConvertCsvInputSpaceToCsv.txt"));
             Assertions.assertEquals("""
