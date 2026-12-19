@@ -1,6 +1,6 @@
 -generateType=settings
 -srcType=table
--src=src/test/resources/yo/dbunitcli/application/src/db/table
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
 -jdbcUser=admin
 -jdbcPass=admin
 -jdbcUrl=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1

@@ -301,6 +301,10 @@ public class CompareTest {
             final Replace.Replacefilter filter2 = replace.createReplacefilter();
             filter2.setToken("src\\\\test\\\\resources");
             filter2.setValue("target\\\\test-temp\\\\compare\\\\all\\\\dataset\\\\src\\\\test\\\\resources");
+            // workspaceのresources配下（csvqのクエリ等）はdatasetではなくworkspaceにコピーされる
+            final Replace.Replacefilter filter3 = replace.createReplacefilter();
+            filter3.setToken("all\\\\dataset\\\\src\\\\test\\\\resources\\\\yo\\\\dbunitcli\\\\application\\\\workspace");
+            filter3.setValue("all\\\\base\\\\src\\\\test\\\\resources\\\\yo\\\\dbunitcli\\\\application\\\\workspace");
             replace.setProject(CompareTest.PROJECT);
             return replace;
         }
@@ -374,6 +378,10 @@ public class CompareTest {
             final Replace.Replacefilter filter2 = replace.createReplacefilter();
             filter2.setToken("src\\\\test\\\\resources");
             filter2.setValue("target\\\\test-temp\\\\compare\\\\dataset\\\\src\\\\test\\\\resources");
+            // workspaceのresources配下（csvqのクエリ等）はdatasetにコピーされず、カレントディレクトリから解決される
+            final Replace.Replacefilter filter3 = replace.createReplacefilter();
+            filter3.setToken("target\\\\test-temp\\\\compare\\\\dataset\\\\src\\\\test\\\\resources\\\\yo\\\\dbunitcli\\\\application\\\\workspace");
+            filter3.setValue("src\\\\test\\\\resources\\\\yo\\\\dbunitcli\\\\application\\\\workspace");
             replace.setProject(CompareTest.PROJECT);
             return replace;
         }

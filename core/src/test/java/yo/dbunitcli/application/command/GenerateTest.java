@@ -303,7 +303,7 @@ public class GenerateTest {
                 Generate.main(new String[]{
                         "-generateType=ddl"
                         , "-srcType=table"
-                        , "-src=" + GenerateTest.RESOURCES_DIR + "/src/generate/db/table"
+                        , "-src=" + GenerateTest.RESOURCES_DIR + "/workspace/resources/table/generate"
                         , "-jdbcUrl=" + url
                         , "-jdbcUser=sa"
                         , "-jdbcPass=sa"
@@ -329,7 +329,7 @@ public class GenerateTest {
                 GenerateTest.createPersonTable(conn);
                 final java.util.List<String> src = java.util.List.of(
                         "-srcType=table"
-                        , "-src=" + GenerateTest.RESOURCES_DIR + "/src/generate/db/table"
+                        , "-src=" + GenerateTest.RESOURCES_DIR + "/workspace/resources/table/generate"
                         , "-jdbcUrl=" + url
                         , "-jdbcUser=sa"
                         , "-jdbcPass=sa");
@@ -1065,7 +1065,7 @@ public class GenerateTest {
                             , "-lazyLoad=" + lazyLoad
                             , "-template=" + this.getBaseDir() + "/generate/xlsxTemplate/result/metadata/metadataTemplate.xlsx"
                             , "-srcType=table"
-                            , "-src=" + GenerateTest.RESOURCES_DIR + "/src/generate/db/table"
+                            , "-src=" + GenerateTest.RESOURCES_DIR + "/workspace/resources/table/generate"
                             , "-jdbcUrl=" + url
                             , "-jdbcUser=sa"
                             , "-jdbcPass=sa"

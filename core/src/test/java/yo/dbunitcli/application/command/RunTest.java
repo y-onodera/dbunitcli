@@ -97,7 +97,7 @@ public class RunTest {
         }
 
         private void assertGenerateFileEquals(final String target) throws IOException {
-            final String expect = Files.readString(new File(RunTest.testResourcesDir + "/expect/" + RunTest.cmd + "/expect", target).toPath(), StandardCharsets.UTF_8);
+            final String expect = Files.readString(new File(RunTest.testResourcesDir + "/expect/run/" + RunTest.cmd + "/expect", target).toPath(), StandardCharsets.UTF_8);
             final String actual = Files.readString(new File(this.getResult(), target).toPath(), StandardCharsets.UTF_8);
             Assertions.assertEquals(expect, actual);
         }

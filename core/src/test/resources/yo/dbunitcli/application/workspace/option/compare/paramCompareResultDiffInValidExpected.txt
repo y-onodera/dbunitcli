@@ -2,5 +2,5 @@
 -new.src=src/test/resources/yo/dbunitcli/application/src/compare/multidiff/new
 -setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/multidiff/setting.json
 -result=target/test-classes/yo/dbunitcli/application/command/multidiff/result_differ
--expect.src=src/test/resources/yo/dbunitcli/application/expect/multidiff/expect_differ
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/multidiff/expect_differ
 -expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/expectsetting.json

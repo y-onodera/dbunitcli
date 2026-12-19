@@ -1,5 +1,5 @@
 -srcType=sql
--src=src/test/resources/yo/dbunitcli/application/src/db/sql/select
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/sql/db/select
 -headerName=col1,col2,col3,col4,col5
 -Pid=1
 -jdbcUser=admin
