@@ -6,6 +6,7 @@ import org.apache.poi.hssf.eventusermodel.dummyrecord.MissingCellDummyRecord;
 import org.apache.poi.hssf.record.*;
 import org.apache.poi.hssf.record.Record;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
+import org.apache.poi.ss.usermodel.FormulaError;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellReference;
 import org.slf4j.Logger;
@@ -195,7 +196,10 @@ public record ComparableXlsDataSetProducer(ComparableDataSetParam param) impleme
 
                     thisRow = boolErrorRec.getRow();
                     thisColumn = boolErrorRec.getColumn();
-                    thisStr = "";
+                    // Excelの表示どおり、真偽値はTRUE/FALSE、エラー値は#DIV/0!などにする
+                    thisStr = boolErrorRec.isBoolean()
+                            ? String.valueOf(boolErrorRec.getBooleanValue()).toUpperCase()
+                            : FormulaError.forInt(boolErrorRec.getErrorValue()).getString();
                     break;
 
                 case FormulaRecord.sid:
