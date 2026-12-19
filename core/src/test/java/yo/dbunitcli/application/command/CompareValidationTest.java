@@ -15,7 +15,7 @@ class CompareValidationTest extends AbstractValidationTest {
     }
 
     /**
-     * 接頭辞なしの-settingは-new.setting・-old.settingにも渡り、データセットの設定ディレクトリに無ければcompareの設定ディレクトリを探す
+     * 接頭辞なしの-settingは-new・-old・-expectのsettingにも渡り、データセットの設定ディレクトリに無ければcompareの設定ディレクトリを探す
      */
     @Test
     void settingIsAlsoValidatedAsNewAndOldSetting() throws IOException {
@@ -27,12 +27,14 @@ class CompareValidationTest extends AbstractValidationTest {
     }
 
     @Test
-    void settingIsNotInheritedByExpect() {
+    void settingIsAlsoValidatedAsExpectSetting() throws IOException {
+        this.createFile("option/compare/setting/exists.json", "{}");
         this.assertViolations(List.of(notFound("-setting", "nothing.json")
                         , notFound("-new.setting", "nothing.json")
                         , notFound("-old.setting", "nothing.json")
-                        , notFound("-expect.src", "expect.csv"))
-                , "-setting=nothing.json", "-expect.srcType=csv", "-expect.src=expect.csv");
+                        , notFound("-expect.src", "expect.csv")
+                        , notFound("-expect.setting", "nothing.json"))
+                , "-setting=exists.json,nothing.json", "-expect.srcType=csv", "-expect.src=expect.csv");
     }
 
     @Test

@@ -124,7 +124,7 @@ public record FileResources() {
     }
 
     /**
-     * compareの-new.setting・-old.settingは-settingから値を引き継ぐため、compareの設定ディレクトリも探す
+     * compareの-new・-old・-expectのsettingは-settingから値を引き継ぐため、compareの設定ディレクトリも探す
      */
     public static File searchCompareDatasetSetting(final String settingPath) {
         return FileResources.searchInOrder(settingPath, settingDir().toPath().normalize().toString()

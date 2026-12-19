@@ -36,18 +36,6 @@ public record CompareOption(
         , DataSetLoadOption expectData
 ) implements CommandLineOption<CompareDto> {
 
-    /**
-     * 接頭辞なしの-settingは比較の設定なので、期待値の読み込みには引き継がない
-     */
-    private static final DefaultArgumentFunction EXPECT_PARAM_MAPPER = new DefaultArgumentFunction() {
-        @Override
-        public String[] apply(final String[] arguments, final String prefix) {
-            return Arrays.stream(arguments)
-                         .filter(it -> !it.startsWith("-setting="))
-                         .toArray(String[]::new);
-        }
-    };
-
     private static final DefaultArgumentFunction IMAGE_TYPE_PARAM_MAPPER = new DefaultArgumentFunction() {
         @Override
         public String[] apply(final String[] arguments, final String prefix) {
@@ -94,7 +82,7 @@ public record CompareOption(
             new ArgumentMapper("old").populate(args, dto.getOldData());
         }
         if (Arrays.stream(args).anyMatch(it -> it.startsWith("-expect.srcType") || it.startsWith("-expect.src="))) {
-            new ArgumentMapper("expect", CompareOption.EXPECT_PARAM_MAPPER).populate(args, dto.getExpectData());
+            new ArgumentMapper("expect").populate(args, dto.getExpectData());
         } else {
             dto.getExpectData().setSrcType(DataSourceType.none);
         }
@@ -122,7 +110,7 @@ public record CompareOption(
                         ? new ImageCompareOption("image", dto.getImageOption()) : new ImageCompareOption("image")
                 , new DataSetLoadOption("new", dto.getNewData()).withSettingBaseDir(BaseDir.COMPARE_DATASET_SETTING)
                 , new DataSetLoadOption("old", dto.getOldData()).withSettingBaseDir(BaseDir.COMPARE_DATASET_SETTING)
-                , new DataSetLoadOption("expect", dto.getExpectData(), true));
+                , new DataSetLoadOption("expect", dto.getExpectData(), true).withSettingBaseDir(BaseDir.COMPARE_DATASET_SETTING));
     }
 
     @Override
