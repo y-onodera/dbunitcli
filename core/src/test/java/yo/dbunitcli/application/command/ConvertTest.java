@@ -160,6 +160,50 @@ public class ConvertTest {
         }
 
         @Test
+        public void testFromCsvInputCrlfToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputCrlfToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    "1","a","b"
+                    "2","multi
+                    line","c"
+                    """, this.readCsvInputResult("crlf/crlf.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputCrToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputCrToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    "1","a","b"
+                    "2","multi
+                    line","c"
+                    """, this.readCsvInputResult("cr/cr.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputHeaderOnlyToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputHeaderOnlyToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","col1","col2"
+                    """, this.readCsvInputResult("header_only/header_only.csv"));
+        }
+
+        @Test
+        public void testFromCsvInputValuesToCsv() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertCsvInputValuesToCsv.txt"));
+            Assertions.assertEquals("""
+                    "key","decimal","negative","zero","date"
+                    "1","1.50","-3","007","2026/01/02"
+                    "2","0.0","-0.5","000","2026-12-31"
+                    """, this.readCsvInputResult("values/values.csv"));
+        }
+
+        private String readCsvInputResult(final String path) throws Exception {
+            return Files.readString(new File(this.getBaseDir() + "/convert/csv_input", path).toPath(), StandardCharsets.UTF_8);
+        }
+
+        @Test
         public void testFromCsvToXlsxWithoutHeader() {
             Convert.main(this.getArgs("/convert/paramConvertCsvToXlsxWithoutHeader.txt"));
             final File src = new File(this.getBaseDir() + "/convert/csv2xlsx/result_without_header/csvToXlsxWithoutHeader/paramConvertCsvToXlsxWithoutHeader.xlsx");
