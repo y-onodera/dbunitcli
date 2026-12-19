@@ -3,7 +3,7 @@
 -jdbcUser=admin
 -jdbcPass=admin
 -jdbcUrl=jdbc:postgresql://localhost:5433/test
--templateEncoding=MS932
+-template.encoding=UTF-8
 -templateVarStart=$
 -templateVarStop=$
 -templateParameterAttribute=param

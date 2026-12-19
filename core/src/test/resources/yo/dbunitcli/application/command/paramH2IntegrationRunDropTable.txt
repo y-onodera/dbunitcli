@@ -4,7 +4,7 @@
 -jdbcUser=admin
 -jdbcPass=admin
 -jdbcUrl=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
--templateEncoding=MS932
+-template.encoding=UTF-8
 -templateVarStart=$
 -templateVarStop=$
 -templateParameterAttribute=param
