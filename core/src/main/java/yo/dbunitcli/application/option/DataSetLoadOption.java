@@ -27,6 +27,7 @@ public record DataSetLoadOption(
         , String loadMetaData
         , String includeMetaData
         , ComparableDataSetParamOption dataSetParam
+        , BaseDir settingBaseDir
 ) implements Option {
 
     private static DataSourceType getSrcType(final DataSetLoadDto dto) {
@@ -53,7 +54,17 @@ public record DataSetLoadOption(
                 , Strings.isNotEmpty(dto.getLoadMetaData()) ? dto.getLoadMetaData() : "false"
                 , Strings.isNotEmpty(dto.getIncludeMetaData()) ? dto.getIncludeMetaData() : "false"
                 , new DataSourceTypeOptionFactory().create(prefix, DataSetLoadOption.getSrcType(dto), dto)
+                , BaseDir.SETTING
         );
+    }
+
+    /**
+     * -settingを探すディレクトリを変える。画面に返すパラメータの基準ディレクトリは変えない
+     */
+    public DataSetLoadOption withSettingBaseDir(final BaseDir settingBaseDir) {
+        return new DataSetLoadOption(this.prefix, this.enableSrcTypeNone, this.srcType, this.src, this.setting
+                , this.settingEncoding, this.settingTargetOnly, this.regTableInclude, this.regTableExclude
+                , this.loadData, this.loadMetaData, this.includeMetaData, this.dataSetParam, settingBaseDir);
     }
 
     @Override
@@ -104,7 +115,7 @@ public record DataSetLoadOption(
             return List.of();
         }
         return Option.concat(this.validateFileExists("-src", this.src, this.srcBaseDir())
-                , this.validateFilesExist("-setting", this.setting, BaseDir.SETTING)
+                , this.validateFilesExist("-setting", this.setting, this.settingBaseDir)
                 , this.validateEncoding("-settingEncoding", this.settingEncoding)
                 , this.validateBoolean("-settingTargetOnly", this.settingTargetOnly)
                 , this.validateRequiredByFlag("-settingTargetOnly", this.settingTargetOnly, "-setting", this.setting)
@@ -156,7 +167,7 @@ public record DataSetLoadOption(
      */
     public TableSeparators getTableSeparators() {
         try {
-            final TableSeparators result = new FromJsonTableSeparatorsBuilder(this.settingEncoding()).build(this.setting, BaseDir.SETTING);
+            final TableSeparators result = new FromJsonTableSeparatorsBuilder(this.settingEncoding()).build(this.setting, this.settingBaseDir);
             return this.isSettingTargetOnly() && Strings.isNotEmpty(this.setting) ? result.onlySettingTargets() : result;
         } catch (final IOException e) {
             throw new AssertionError(e);

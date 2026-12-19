@@ -15,25 +15,44 @@ class CompareValidationTest extends AbstractValidationTest {
     }
 
     /**
-     * 接頭辞なしの-settingは-new.setting/-old.settingにも渡り、そちらはデータセットの設定ディレクトリで探す
+     * 接頭辞なしの-settingは-new.setting・-old.settingにも渡り、データセットの設定ディレクトリに無ければcompareの設定ディレクトリを探す
      */
     @Test
     void settingIsAlsoValidatedAsNewAndOldSetting() throws IOException {
         this.createFile("option/compare/setting/exists.json", "{}");
         this.assertViolations(List.of(notFound("-setting", "nothing.json")
-                        , notFound("-new.setting", "exists.json")
                         , notFound("-new.setting", "nothing.json")
-                        , notFound("-old.setting", "exists.json")
                         , notFound("-old.setting", "nothing.json"))
                 , "-setting=exists.json,nothing.json");
     }
 
     @Test
-    void settingEncodingIsAlsoValidatedAsNewAndOldSettingEncoding() {
+    void settingIsNotInheritedByExpect() {
+        this.assertViolations(List.of(notFound("-setting", "nothing.json")
+                        , notFound("-new.setting", "nothing.json")
+                        , notFound("-old.setting", "nothing.json")
+                        , notFound("-expect.src", "expect.csv"))
+                , "-setting=nothing.json", "-expect.srcType=csv", "-expect.src=expect.csv");
+    }
+
+    @Test
+    void settingInCompareSettingDirIsUsableByShortName() throws IOException {
+        this.createFile("option/compare/setting/keys.json", """
+                {"settings":[{"name":"t","keys":["id"]}]}
+                """);
+        final String newDir = this.createFile("new/t.csv", "id,name\n1,a\n2,b\n").getParent().toString();
+        final String oldDir = this.createFile("old/t.csv", "id,name\n2,b\n1,a\n").getParent().toString();
+        new Compare().exec(new String[]{"-setting=keys.json", "-new.src=" + newDir, "-old.src=" + oldDir
+                , "-result=" + this.workspace.resolve("result")});
+    }
+
+    @Test
+    void settingEncodingIsAlsoValidatedAsNewOldAndExpectSettingEncoding() {
         this.assertViolations(List.of(invalid("-settingEncoding", "unsupported encoding: 'xxx'")
                         , invalid("-new.settingEncoding", "unsupported encoding: 'xxx'")
-                        , invalid("-old.settingEncoding", "unsupported encoding: 'xxx'"))
-                , "-settingEncoding=xxx");
+                        , invalid("-old.settingEncoding", "unsupported encoding: 'xxx'")
+                        , invalid("-expect.settingEncoding", "unsupported encoding: 'xxx'"))
+                , "-settingEncoding=xxx", "-expect.srcType=csv");
     }
 
     @Test

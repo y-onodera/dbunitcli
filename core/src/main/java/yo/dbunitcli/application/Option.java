@@ -273,7 +273,7 @@ public interface Option {
     }
 
     enum BaseDir {
-        WORKSPACE, COMMAND_PARAM, DATASET, RESULT, SETTING, COMPARE_SETTING, GENERATE_SETTING, TEMPLATE, PARAMETERIZE_TEMPLATE, JDBC, XLSX_SCHEMA, FIXED_COLUMN_DEF, SQL, TABLE, CSVQ;
+        WORKSPACE, COMMAND_PARAM, DATASET, RESULT, SETTING, COMPARE_DATASET_SETTING, COMPARE_SETTING, GENERATE_SETTING, TEMPLATE, PARAMETERIZE_TEMPLATE, JDBC, XLSX_SCHEMA, FIXED_COLUMN_DEF, SQL, TABLE, CSVQ;
 
         /**
          * 相対パスの基準ディレクトリ
@@ -283,7 +283,7 @@ public interface Option {
                 case WORKSPACE, COMMAND_PARAM -> FileResources.baseDir();
                 case DATASET -> FileResources.datasetDir();
                 case RESULT -> FileResources.resultDir();
-                case SETTING -> FileResources.settingDir();
+                case SETTING, COMPARE_DATASET_SETTING -> FileResources.settingDir();
                 case COMPARE_SETTING -> FileResources.compareSettingDir();
                 case GENERATE_SETTING -> FileResources.generateSettingDir();
                 case TEMPLATE -> FileResources.templateFileDir();
@@ -306,6 +306,7 @@ public interface Option {
                 case DATASET -> FileResources.searchDatasetBase(path);
                 case RESULT -> FileResources.resultDir(path);
                 case SETTING -> FileResources.searchSetting(path);
+                case COMPARE_DATASET_SETTING -> FileResources.searchCompareDatasetSetting(path);
                 case COMPARE_SETTING -> FileResources.searchCompareSetting(path);
                 case GENERATE_SETTING -> FileResources.searchGenerateSetting(path);
                 case TEMPLATE -> FileResources.searchTemplate(path);
