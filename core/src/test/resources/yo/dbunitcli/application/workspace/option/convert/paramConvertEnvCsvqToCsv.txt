@@ -1,0 +1,6 @@
+-srcType=${env.csvq}
+-src=${env.csvqDir}/${env.inputparam}
+-Pid=${env.id}
+-resultType=${env.csv}
+-outputEncoding=UTF-8
+-result=target/test-classes/yo/dbunitcli/application/command/convert/env/csvq

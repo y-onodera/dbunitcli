@@ -36,6 +36,7 @@ public class GenerateTest {
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String TEMP_DIR = "target/test-temp/generate";
+    private static final String ENV_FILE = "src/test/resources/yo/dbunitcli/application/workspace/resources/env/test.properties";
     private static String testResourcesDir;
     private static String baseDir;
     private static String subDirectory;
@@ -228,6 +229,54 @@ public class GenerateTest {
             Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSettings.txt"});
             GenerateTest.subDirectory = "generate/settings";
             this.assertGenerateFileEquals("settings.json", "UTF-8");
+        }
+
+        @Test
+        public void testEnvReplaceTxtPerTable() throws Throwable {
+            this.withEnv(() -> Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateEnvTxtPerTable.txt"}));
+            GenerateTest.subDirectory = "generate/table";
+            this.assertGenerateFileEquals("Test1.txt", "UTF-8");
+            this.assertGenerateFileEquals("Test2.txt", "UTF-8");
+            this.assertGenerateFileEquals("Test3.txt", "UTF-8");
+        }
+
+        @Test
+        public void testEnvReplaceGenerateType() throws Throwable {
+            this.withEnv(() -> Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateEnvSettings.txt"}));
+            GenerateTest.subDirectory = "generate/settings";
+            this.assertGenerateFileEquals("settings.json", "UTF-8");
+        }
+
+        @Test
+        public void testEnvReplaceTemplateType() throws Throwable {
+            final String resultDir = "target/test-classes/yo/dbunitcli/application/generate/xlsxTemplate/result";
+            this.withEnv(() -> Generate.main(new String[]{
+                    "-srcType=csv"
+                    , "-src=src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv"
+                    , "-encoding=UTF-8"
+                    , "-generateType=${env.xlsxTemplate}"
+                    , "-templateType=${env.compare}"
+                    , "-oldTable=Test3"
+                    , "-newTable=Test2"
+                    , "-keys=PrimaryKey"
+                    , "-resultPath=" + resultDir + "/envCompareTemplate.xlsx"
+            }));
+            try (final Workbook workbook = WorkbookFactory.create(new File(this.getBaseDir() + "/generate/xlsxTemplate/result/envCompareTemplate.xlsx"))) {
+                Assertions.assertEquals(java.util.List.of("Test3", "Test2", "compare")
+                        , java.util.List.of(workbook.getSheetName(0), workbook.getSheetName(1), workbook.getSheetName(2)));
+            }
+        }
+
+        /**
+         * ${env.…}の置換元に、workspaceからの相対パスでテスト用のenvファイルを指定して実行する
+         */
+        private void withEnv(final org.junit.jupiter.api.function.Executable test) throws Throwable {
+            System.setProperty(FileResources.PROPERTY_ENV, ENV_FILE);
+            try {
+                test.execute();
+            } finally {
+                System.clearProperty(FileResources.PROPERTY_ENV);
+            }
         }
 
         @Test

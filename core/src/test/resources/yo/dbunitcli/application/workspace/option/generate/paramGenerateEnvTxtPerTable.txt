@@ -1,0 +1,11 @@
+-srcType=${env.csv}
+-src=${env.commandSrcDir}/generate/table/source/csv
+-encoding=MS932
+-template=${env.templateDir}/generate/table/template.txt
+-templateGroup=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/table/templateGroup.stg
+-template.encoding=UTF-8
+-templateParameterAttribute=
+-unit=${env.table}
+-outputEncoding=UTF-8
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/table/result/$tableName$.txt
+-Ppackage=${env.package}
