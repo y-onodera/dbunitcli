@@ -36,6 +36,9 @@ public record CompareOption(
         , DataSetLoadOption expectData
 ) implements CommandLineOption<CompareDto> {
 
+    // 期待値と比べるときに出力を読み戻すため、読み込める形式に限る
+    private static final ResultType[] RESULT_TYPES = {ResultType.csv, ResultType.xls, ResultType.xlsx};
+
     private static final DefaultArgumentFunction IMAGE_TYPE_PARAM_MAPPER = new DefaultArgumentFunction() {
         @Override
         public String[] apply(final String[] arguments, final String prefix) {
@@ -123,6 +126,8 @@ public record CompareOption(
                 , this.oldData.validateSrcTypeIsNotNone()
                 , this.oldData.validate()
                 , this.expectData.validate()
+                , this.result.convertResult().validateOneOf("-resultType"
+                        , this.result.convertResult().resultType().name(), Option.names(RESULT_TYPES))
                 , this.result.convertResult().validate()
                 , this.targetType.isAny(Type.image, Type.pdf) ? this.imageOption.validate() : List.of());
     }
@@ -154,7 +159,7 @@ public record CompareOption(
                         .toParametersBuilder(this.newData.srcType().isParallelizable()
                                 || this.oldData.srcType().isParallelizable())
                         .put("-resultType", this.result().convertResult().resultType()
-                                , ResultType.class, Filter.exclude(ResultType.table), true)
+                                , ResultType.class, Filter.include(RESULT_TYPES), true)
                         // 比較の前に出力先を消す（DataSetCompare#result）ため追記できない
                         .remove("-result.append")
                         .build())

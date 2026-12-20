@@ -1,8 +1,0 @@
--srcType=file
--old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/file/old/target
--new.src=src/test/resources/yo/dbunitcli/application/src/command/compare/file/new/target
--setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/file/setting.json
--result=target/test-classes/yo/dbunitcli/application/command/compare/file/resultFormat
--resultType=format
--result.format=%2$s
--result.outputEncoding=UTF-8

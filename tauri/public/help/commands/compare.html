@@ -41,6 +41,7 @@
     <li><strong>COMPARE_RESULT</strong> — 全テーブルの差分サマリ（常に出力）</li>
     <li><strong>テーブルごとの詳細ファイル</strong> — 行レベルの差分詳細（差分がある場合のみ出力）</li>
   </ol>
+  <p><code>resultType</code> は <code>csv</code> / <code>xls</code> / <code>xlsx</code> から選びます（期待値との比較で出力を読み戻すため）。<code>xls</code> / <code>xlsx</code> で <code>excelTable=SHEET</code> のときは、COMPARE_RESULT と詳細が 1 つのブックのシートとして書き出されます。</p>
 
   <h3 id="result-summary">COMPARE_RESULT（差分サマリ）</h3>
   <p>すべてのテーブル・ファイルの差分を 1 テーブルにまとめた集計結果です。<code>TARGET_NAME</code> → <code>DIFF</code> → <code>COLUMN_INDEX</code> の順にソートされます。</p>

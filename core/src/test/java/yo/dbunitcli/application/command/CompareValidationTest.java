@@ -14,6 +14,14 @@ class CompareValidationTest extends AbstractValidationTest {
         return new Compare();
     }
 
+    @Test
+    void resultTypeIsCsvOrExcel() {
+        this.assertViolation(invalid("-result.resultType", "expected one of [csv, xls, xlsx] but was 'fixed'")
+                , "-resultType=fixed");
+        this.assertViolation(invalid("-result.resultType", "expected one of [csv, xls, xlsx] but was 'format'")
+                , "-resultType=format", "-result.format=%s");
+    }
+
     /**
      * -expectはnoneで比較を省くが、-new・-oldは読み込みが必須
      */

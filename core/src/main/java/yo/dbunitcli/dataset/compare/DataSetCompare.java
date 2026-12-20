@@ -3,9 +3,7 @@ package yo.dbunitcli.dataset.compare;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.taskdefs.Delete;
 import org.dbunit.dataset.DataSetException;
-import org.dbunit.dataset.DefaultDataSet;
-import org.dbunit.dataset.stream.DataSetProducerAdapter;
-import org.dbunit.dataset.stream.IDataSetProducer;
+import org.dbunit.dataset.ITable;
 import yo.dbunitcli.dataset.ComparableDataSet;
 import yo.dbunitcli.dataset.ComparableTable;
 import yo.dbunitcli.dataset.IDataSetConverter;
@@ -16,6 +14,7 @@ import java.io.File;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public class DataSetCompare {
@@ -38,18 +37,27 @@ public class DataSetCompare {
         this.manager = builder.getManager();
     }
 
+    /**
+     * 行の差分とCOMPARE_RESULTを1つのデータセットとして出力する（excelTable=SHEETでは同じブックの別シートになる）
+     */
     public CompareResult result() {
         this.cleanupDirectory(this.converter.getDir());
+        this.converter.startDataSet();
         final CompareResult compareResult = this.manager.exec(this);
-        final IDataSetProducer producer;
+        this.writeCompareResult(compareResult.toITable());
+        this.converter.endDataSet();
+        return compareResult;
+    }
+
+    // -exportEmptyTableに関わらず、差分が無くてもCOMPARE_RESULTは出力する
+    private void writeCompareResult(final ITable compareResult) {
         try {
-            producer = new DataSetProducerAdapter(new DefaultDataSet(compareResult.toITable()));
-            producer.setConsumer(this.converter);
-            producer.produce();
+            this.converter.startTable(compareResult.getTableMetaData());
+            IntStream.range(0, compareResult.getRowCount()).forEach(i -> this.converter.convertRow(compareResult, i));
+            this.converter.endTable();
         } catch (final DataSetException e) {
             throw new AssertionError(e);
         }
-        return compareResult;
     }
 
     protected void cleanupDirectory(final File dir) {
