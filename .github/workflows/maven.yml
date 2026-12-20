@@ -25,7 +25,14 @@ jobs:
         with:
           java-version: '25'
           distribution: 'graalvm'
-          cache: 'maven'
+      - name: Cache Maven repository
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-${{ github.job }}-
+            ${{ runner.os }}-maven-
       - name: postgresql setup
         uses: ikalnytskyi/action-setup-postgres@v4
         with:
@@ -81,7 +88,14 @@ jobs:
         with:
           java-version: '25'
           distribution: 'graalvm'
-          cache: 'maven'
+      - name: Cache Maven repository
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-${{ github.job }}-
+            ${{ runner.os }}-maven-
       - name: Oracle integration test
         run: mvn -B test -pl core -POracleIntegrationTest -Dtest=OracleIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
 
@@ -97,7 +111,14 @@ jobs:
           distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
           native-image-job-reports: 'true'
-          cache: 'maven'
+      - name: Cache Maven repository
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-${{ github.job }}-
+            ${{ runner.os }}-maven-
       - name: postgresql setup
         uses: ikalnytskyi/action-setup-postgres@v4
         with:
