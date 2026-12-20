@@ -1,0 +1,9 @@
+-targetType=image
+-old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/image/old
+-new.src=src/test/resources/yo/dbunitcli/application/src/command/compare/image/new
+-regInclude=test\.png
+-result=target/test-classes/yo/dbunitcli/application/command/compare/image/threshold
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/image/expected_test_split
+-expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/compare/image/expectsetting.json
+-expect.regInclude=COMPARE_RESULT
+-image.threshold=1

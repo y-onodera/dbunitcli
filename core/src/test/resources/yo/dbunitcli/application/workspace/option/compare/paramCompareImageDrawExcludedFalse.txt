@@ -1,0 +1,10 @@
+-targetType=image
+-old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/image/old
+-new.src=src/test/resources/yo/dbunitcli/application/src/command/compare/image/new
+-regInclude=test\.png
+-result=target/test-classes/yo/dbunitcli/application/command/compare/image/draw_excluded_false
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/image/expected_test_diff
+-expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/compare/image/expectsetting.json
+-expect.regInclude=COMPARE_RESULT
+-image.excludedAreas=[300.0,300.0,320.0,310.0]
+-image.drawExcludedRectangles=false
