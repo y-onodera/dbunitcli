@@ -1,0 +1,6 @@
+-old.srcType=csv
+-old.src=src/test/resources/yo/dbunitcli/application/src/format/db/type
+-new.srcType=table
+-new.src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/dbtype
+-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/dbtype/setting.json
+-resultType=csv

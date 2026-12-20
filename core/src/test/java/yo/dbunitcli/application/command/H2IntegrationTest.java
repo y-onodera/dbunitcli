@@ -14,4 +14,19 @@ public class H2IntegrationTest extends AbstractDbIntegrationTest {
     protected String dbName() {
         return "h2";
     }
+
+    @Override
+    protected String clobType() {
+        return "clob";
+    }
+
+    @Override
+    protected String blobType() {
+        return "blob";
+    }
+
+    @Override
+    protected String binaryLiteral(final String hex) {
+        return "X'" + hex + "'";
+    }
 }

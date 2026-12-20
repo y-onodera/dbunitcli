@@ -5,10 +5,8 @@ import org.dbunit.dataset.datatype.DataType;
 import yo.dbunitcli.dataset.ComparableTable;
 import yo.dbunitcli.dataset.CompareKeys;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -31,7 +29,7 @@ public class DiffWriteRowCompareResultHandler implements RowCompareResultHandler
     public void handleModify(final Object[] oldRow, final Object[] newRow, final CompareKeys key) {
         final List<Integer> targetRows = new ArrayList<>();
         IntStream.range(0, oldRow.length).forEach(columnIndex -> {
-            if (!Objects.equals(this.toString(oldRow[columnIndex]), this.toString(newRow[columnIndex]))) {
+            if (!RowCompareResultHandler.isSameValue(oldRow[columnIndex], newRow[columnIndex])) {
                 if (targetRows.isEmpty()) {
                     targetRows.addAll(this.modifyDiffTable.addRow(key, columnIndex, oldRow, newRow));
                 } else {
@@ -115,12 +113,4 @@ public class DiffWriteRowCompareResultHandler implements RowCompareResultHandler
         }
     }
 
-    protected String toString(final Object value) {
-        if (value == null) {
-            return null;
-        } else if (value instanceof final BigDecimal num) {
-            return num.toPlainString();
-        }
-        return value.toString();
-    }
 }

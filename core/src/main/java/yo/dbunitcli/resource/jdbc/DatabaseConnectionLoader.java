@@ -108,6 +108,23 @@ public record DatabaseConnectionLoader(Properties jdbcProp) {
         }
     }
 
+    /**
+     * 接続先DBの種類（oracle / sqlserver / postgresql / h2）。urlから判別できなければ空文字
+     */
+    public String dbType() {
+        final String url = String.valueOf(this.jdbcProp.get("url"));
+        if (url.contains("jdbc:oracle:thin")) {
+            return "oracle";
+        } else if (url.contains("jdbc:sqlserver")) {
+            return "sqlserver";
+        } else if (url.contains("jdbc:postgresql")) {
+            return "postgresql";
+        } else if (url.contains("jdbc:h2")) {
+            return "h2";
+        }
+        return "";
+    }
+
     private String required(final String key) {
         final Object value = this.jdbcProp.get(key);
         if (value == null) {

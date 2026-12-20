@@ -2,8 +2,11 @@ package yo.dbunitcli.resource.st4;
 
 import org.stringtemplate.v4.ST;
 import org.stringtemplate.v4.STGroup;
+import org.stringtemplate.v4.STErrorListener;
 import org.stringtemplate.v4.STGroupFile;
 import org.stringtemplate.v4.misc.ErrorManager;
+import org.stringtemplate.v4.misc.ErrorType;
+import org.stringtemplate.v4.misc.STMessage;
 import yo.dbunitcli.common.Parameter;
 import yo.dbunitcli.resource.FileResources;
 
@@ -17,6 +20,37 @@ import java.util.regex.Pattern;
 
 public record TemplateRender(File templateGroup, String templateParameterAttribute, char templateVarStart,
                              char templateVarStop, String encoding) {
+
+    /**
+     * ST4は描画中の例外をエラー出力に書いて描画を続けるため、出力できない値の例外は呼び出し元へ投げ直す
+     */
+    private static final STErrorListener ERROR_LISTENER = new STErrorListener() {
+        @Override
+        public void compileTimeError(final STMessage msg) {
+            ErrorManager.DEFAULT_ERROR_LISTENER.compileTimeError(msg);
+        }
+
+        @Override
+        public void runTimeError(final STMessage msg) {
+            // 例外そのものは渡されず、例外を文字列にしたものがargに入る
+            final String detail = String.valueOf(msg.arg);
+            if (msg.error == ErrorType.INTERNAL_ERROR && detail.contains(SqlEscapeStringRenderer.UnsupportedValueException.class.getName())) {
+                throw new SqlEscapeStringRenderer.UnsupportedValueException(msg.toString().lines().findFirst().orElse(detail));
+            }
+            ErrorManager.DEFAULT_ERROR_LISTENER.runTimeError(msg);
+        }
+
+        @Override
+        public void IOError(final STMessage msg) {
+            ErrorManager.DEFAULT_ERROR_LISTENER.IOError(msg);
+        }
+
+        @Override
+        public void internalError(final STMessage msg) {
+            ErrorManager.DEFAULT_ERROR_LISTENER.internalError(msg);
+        }
+    };
+
 
     private static final Pattern TEMPLATE_VAR_DELIMITER_PATTERN = Pattern.compile(
             "(-(?:[\\w.]*\\.)?(?:templateVarStart|templateVarStop)=)(.)");
@@ -107,6 +141,9 @@ public record TemplateRender(File templateGroup, String templateParameterAttribu
         stGroup.registerRenderer(String.class, renderer);
         // 日時もescapeSqlで引用符付きのリテラルにする
         stGroup.registerRenderer(Date.class, renderer);
+        // バイナリ（byte[]）は1バイトずつ描画されるため、16進のリテラルにできるよう登録する
+        stGroup.registerRenderer(Byte.class, renderer);
+        stGroup.setListener(ERROR_LISTENER);
         return stGroup;
     }
 
@@ -127,7 +164,7 @@ public record TemplateRender(File templateGroup, String templateParameterAttribu
             throws IOException {
         final ST result = new ST(template);
         param.forEach(result::add);
-        result.write(resultFile, ErrorManager.DEFAULT_ERROR_LISTENER, outputEncoding);
+        result.write(resultFile, ERROR_LISTENER, outputEncoding);
     }
 
     public String getAttributeName(final String name) {

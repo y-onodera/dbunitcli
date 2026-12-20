@@ -18,6 +18,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
@@ -34,6 +37,14 @@ public abstract class AbstractDbIntegrationTest {
     private static final String JDBC_USER = "admin";
     private static final String JDBC_PASS = "admin";
 
+    // 文字列リテラルの上限（4000バイト）を越えるCLOB
+    private static final String LONG_TEXT = "あ".repeat(1500);
+    private static final List<List<String>> TYPE_SAMPLE_ROWS = List.of(
+            Arrays.asList("1", "2024-02-29", "13:45:06", "2024-02-29 13:45:06.123", "true", "12.345", "line1\nline2", "00FF10")
+            , Arrays.asList("2", null, null, null, "false", "0.001", null, null)
+            , Arrays.asList("3", null, null, null, null, null, null, null)
+            , Arrays.asList("4", null, null, null, null, null, LONG_TEXT, null));
+
     private Connection connection;
     private Statement stmt;
 
@@ -44,9 +55,45 @@ public abstract class AbstractDbIntegrationTest {
      */
     protected abstract String dbName();
 
+    protected abstract String clobType();
+
+    protected String timeType() {
+        return "time";
+    }
+
+    protected String dropOption() {
+        return "CASCADE";
+    }
+
+    protected abstract String blobType();
+
+    /**
+     * csv・xlsxに出力したdate列の値
+     */
+    protected String exportedDate(final String date) {
+        return date;
+    }
+
+    /**
+     * Generate sqlが出力するdate列・time列のリテラル（小文字）
+     */
+    protected String generatedDate(final String date) {
+        return "date '" + date + "'";
+    }
+
+    protected String generatedTime(final String time) {
+        return "time '" + time + "'";
+    }
+
+    /**
+     * Generate sqlが出力するバイナリのリテラル
+     */
+    protected abstract String binaryLiteral(String hex);
+
     @BeforeAll
     public void setUp() throws SQLException {
-        Run.main(this.args("/run/paramDbIntegrationRunCreateTable.txt"));
+        Run.main(this.args("/run/paramDbIntegrationRunCreateTable.txt"
+                , "-PclobType=" + this.clobType(), "-PblobType=" + this.blobType(), "-PtimeType=" + this.timeType()));
         Compare.main(this.compareArgs("-old.loadData=false"));
         this.connection = DriverManager.getConnection(this.jdbcUrl(), JDBC_USER, JDBC_PASS);
         this.stmt = this.connection.createStatement();
@@ -56,7 +103,7 @@ public abstract class AbstractDbIntegrationTest {
     public void tearDown() throws SQLException {
         this.stmt.close();
         this.connection.close();
-        Run.main(this.args("/run/paramDbIntegrationRunDropTable.txt"));
+        Run.main(this.args("/run/paramDbIntegrationRunDropTable.txt", "-PdropOption=" + this.dropOption()));
     }
 
     @Test
@@ -201,7 +248,7 @@ public abstract class AbstractDbIntegrationTest {
         Assertions.assertEquals(1, files.length);
         final String sql = Files.readString(files[0].toPath(), StandardCharsets.UTF_8).toLowerCase();
         Assertions.assertTrue(sql.contains("delete from document where id = 3 ;"), sql);
-        Assertions.assertTrue(sql.contains("values (1 ,'test.xlsx' ,'山田　太郎' ,11 ,'2022-01-01 12:24:00.0' );"), sql);
+        Assertions.assertTrue(sql.contains("values (1 ,'test.xlsx' ,'山田　太郎' ,11 ,timestamp '2022-01-01 12:24:00.0' );"), sql);
         // 生成したDMLがそのDBで実行できる
         Run.main(this.args("/run/paramDbIntegrationRunDml.txt", "-src=" + files[0].getParentFile().getAbsolutePath()));
         Assertions.assertEquals(List.of(
@@ -209,6 +256,91 @@ public abstract class AbstractDbIntegrationTest {
                 , List.of("2", "test.xls", "鈴木　一郎", "12")
                 , List.of("3", "test.csv", "山田　花子", "3")
         ), this.selectDocuments());
+    }
+
+    @Test
+    @Order(10)
+    public void typeCleanInsert() throws SQLException {
+        Convert.main(this.args("/convert/paramDbIntegrationTypeCleanInsert.txt"));
+        // 空文字・0バイトはnullとして書き込む
+        Assertions.assertEquals(TYPE_SAMPLE_ROWS, this.selectTypeSamples());
+    }
+
+    @Test
+    @Order(11)
+    public void typeExportCsv() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationTypeExport.txt", this.resultArg("result/typeExport")));
+        Assertions.assertEquals("""
+                        "id","d","t","ts","b","n","c","bl"
+                        "1","%s","13:45:06","2024-02-29 13:45:06.123","true","12.345","line1
+                        line2","AP8Q"
+                        "2",,,,"false","0.001",,
+                        "3",,,,,,,
+                        "4",,,,,,"%s",
+                        """.formatted(this.exportedDate("2024-02-29"), LONG_TEXT)
+                , this.lowerHeader(this.readResult("result/typeExport/type_sample.csv").replace("\r\n", "\n")));
+    }
+
+    @Test
+    @Order(11)
+    public void typeExportXlsx() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationTypeExport.txt", this.resultArg("result/typeExportXlsx"), "-resultType=xlsx"));
+        Assertions.assertEquals(List.of(
+                List.of("id", "d", "t", "ts", "b", "n", "c", "bl")
+                , List.of("1", this.exportedDate("2024-02-29"), "13:45:06", "2024-02-29 13:45:06.123", "true", "12.345", "line1\nline2", "AP8Q")
+                , List.of("2", "", "", "", "false", "0.001", "", "")
+                , List.of("3", "", "", "", "", "", "", "")
+                , List.of("4", "", "", "", "", "", LONG_TEXT, "")
+        ), this.readSheet("result/typeExportXlsx/paramDbIntegrationTypeExport.xlsx", 8));
+    }
+
+    @Test
+    @Order(12)
+    public void typeCleanInsertFromXlsx() throws SQLException {
+        Convert.main(this.args("/convert/paramDbIntegrationTypeCleanInsert.txt"
+                , "-srcType=xlsx", "-src=" + this.resultFile("result/typeExportXlsx").getAbsolutePath()));
+        Assertions.assertEquals(TYPE_SAMPLE_ROWS, this.selectTypeSamples());
+    }
+
+    @Test
+    @Order(13)
+    public void typeCompare() throws IOException, SQLException {
+        // 列名の大文字・小文字はDBで異なるため、比較元はそのDBから出力したcsvにする
+        Compare.main(this.args("/compare/paramDbIntegrationTypeCompare.txt", this.resultArg("result/typeCompare"), this.typeExportCsvSrc()));
+        Assertions.assertEquals(1, this.readResult("result/typeCompare/COMPARE_RESULT.csv").lines().count());
+        this.stmt.executeUpdate("update type_sample set n = 12.346 where id = 1");
+        try {
+            // 差分があると終了コード1で終わる
+            Assertions.assertThrows(RuntimeException.class, () -> Compare.main(
+                    this.args("/compare/paramDbIntegrationTypeCompare.txt", this.resultArg("result/typeCompareDiff"), this.typeExportCsvSrc())));
+        } finally {
+            this.stmt.executeUpdate("update type_sample set n = 12.345 where id = 1");
+        }
+        final String diff = this.readResult("result/typeCompareDiff/COMPARE_RESULT.csv").toLowerCase();
+        Assertions.assertEquals(2, diff.lines().count(), diff);
+        Assertions.assertTrue(diff.contains("\"type_sample\",\"modify_value\",\"n\",\"n\",\"5\",\"1\""), diff);
+    }
+
+    @Test
+    @Order(14)
+    public void typeGenerateSql() throws IOException, SQLException {
+        Generate.main(this.args("/generate/paramDbIntegrationTypeGenerateSql.txt", this.resultArg("result/typeGenerateSql")));
+        final File[] files = Objects.requireNonNull(this.resultFile("result/typeGenerateSql/type").listFiles());
+        Assertions.assertEquals(1, files.length);
+        final String sql = Files.readString(files[0].toPath(), StandardCharsets.UTF_8).toLowerCase();
+        Assertions.assertTrue(sql.contains("values (1 ," + this.generatedDate("2024-02-29") + " ," + this.generatedTime("13:45:06")
+                + " ,timestamp '2024-02-29 13:45:06.123' ,true ,12.345 ,'line1' || chr(10) || 'line2' ,"
+                + this.binaryLiteral("00FF10").toLowerCase() + " );"), sql);
+        Assertions.assertTrue(sql.contains("values (2 ,null ,null ,null ,false ,0.001 ,null ,null );"), sql);
+        Assertions.assertTrue(sql.contains("values (3 ,null ,null ,null ,null ,null ,null ,null );"), sql);
+        // 生成したDMLがそのDBで実行できる
+        this.stmt.executeUpdate("delete from type_sample");
+        Run.main(this.args("/run/paramDbIntegrationRunDml.txt", "-src=" + files[0].getParentFile().getAbsolutePath()));
+        Assertions.assertEquals(TYPE_SAMPLE_ROWS, this.selectTypeSamples());
+    }
+
+    private String typeExportCsvSrc() {
+        return "-old.src=" + this.resultFile("result/typeExport").getAbsolutePath();
     }
 
     private String[] args(final String parameterFile, final String... overrides) {
@@ -251,9 +383,42 @@ public abstract class AbstractDbIntegrationTest {
     }
 
     /**
+     * idの順に、各列を型に応じて読んで文字列にする（バイナリは16進）
+     */
+    private List<List<String>> selectTypeSamples() throws SQLException {
+        final List<List<String>> result = new ArrayList<>();
+        try (final ResultSet rs = this.stmt.executeQuery("select id, d, t, ts, b, n, c, bl from type_sample order by id")) {
+            while (rs.next()) {
+                final byte[] bytes = rs.getBytes(8);
+                result.add(Arrays.asList(rs.getString(1)
+                        , Objects.toString(rs.getDate(2), null)
+                        , Objects.toString(rs.getTime(3), null)
+                        , Objects.toString(rs.getTimestamp(4), null)
+                        , Objects.toString(rs.getObject(5) == null ? null : rs.getBoolean(5), null)
+                        , Objects.toString(rs.getBigDecimal(6), null)
+                        , rs.getString(7)
+                        , bytes == null ? null : HexFormat.of().withUpperCase().formatHex(bytes)));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 列名の大文字・小文字はDBで異なるため、見出し行を小文字にそろえる
+     */
+    private String lowerHeader(final String csv) {
+        final int end = csv.indexOf('\n');
+        return csv.substring(0, end).toLowerCase() + csv.substring(end);
+    }
+
+    /**
      * 先頭シートの、先頭4列（created以外）を表示どおりの文字列で読む
      */
     private List<List<String>> readSheet(final String path) throws IOException {
+        return this.readSheet(path, 4);
+    }
+
+    private List<List<String>> readSheet(final String path, final int columns) throws IOException {
         final DataFormatter formatter = new DataFormatter();
         try (final Workbook workbook = WorkbookFactory.create(this.resultFile(path))) {
             final Sheet sheet = workbook.getSheetAt(0);
@@ -261,12 +426,14 @@ public abstract class AbstractDbIntegrationTest {
             for (final Row row : sheet) {
                 // 列名の大文字・小文字はDBで異なるため小文字にそろえる
                 final boolean header = row.getRowNum() == 0;
-                result.add(IntStream.range(0, 4)
+                result.add(IntStream.range(0, columns)
                                     .mapToObj(row::getCell)
                                     .map(cell -> cell == null ? "" : formatter.formatCellValue(cell))
                                     .map(value -> header ? value.toLowerCase() : value)
                                     .toList());
             }
+            // DBから読む行の順は保証されないため、見出し以外をid順に並べる
+            result.subList(1, result.size()).sort(Comparator.comparing((List<String> row) -> Integer.parseInt(row.getFirst())));
             return result;
         }
     }

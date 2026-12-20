@@ -19,4 +19,19 @@ public class DBIntegrationTest extends AbstractDbIntegrationTest {
     protected String dbName() {
         return "postgres";
     }
+
+    @Override
+    protected String clobType() {
+        return "text";
+    }
+
+    @Override
+    protected String blobType() {
+        return "bytea";
+    }
+
+    @Override
+    protected String binaryLiteral(final String hex) {
+        return "decode('" + hex + "','hex')";
+    }
 }

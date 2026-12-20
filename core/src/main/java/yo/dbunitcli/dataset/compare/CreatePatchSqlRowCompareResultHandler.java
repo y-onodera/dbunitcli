@@ -9,7 +9,6 @@ import yo.dbunitcli.dataset.CompareKeys;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -17,7 +16,6 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -54,7 +52,7 @@ public class CreatePatchSqlRowCompareResultHandler implements RowCompareResultHa
             return;
         }
         final boolean changed = IntStream.range(0, this.columns.length)
-                .anyMatch(i -> !Objects.equals(this.toString(oldRow[i]), this.toString(newRow[i])));
+                .anyMatch(i -> !RowCompareResultHandler.isSameValue(oldRow[i], newRow[i]));
         if (changed) {
             this.updateRows.add(this.toRowMap(newRow));
         }
@@ -91,14 +89,6 @@ public class CreatePatchSqlRowCompareResultHandler implements RowCompareResultHa
         return result;
     }
 
-    protected String toString(final Object value) {
-        if (value == null) {
-            return null;
-        } else if (value instanceof final BigDecimal num) {
-            return num.toPlainString();
-        }
-        return value.toString();
-    }
 
     protected void write() {
         final File dir = this.tableCompare.getConverter().getDir();

@@ -48,4 +48,44 @@ public class TemplateRenderTest {
         Assertions.assertEquals("'2022-01-01 12:24:00.0'", TemplateRender.builder().setTemplateParameterAttribute("").build()
                                                                       .render("$created; format=\"escapeSql\"$", parameter));
     }
+
+    @Test
+    public void render_hex_bytes() {
+        final Parameter parameter = Parameter.none().add("bl", new byte[]{0x00, (byte) 0xFF, 0x10});
+        Assertions.assertEquals("X'00FF10'", TemplateRender.builder().setTemplateParameterAttribute("").build()
+                                                           .render("X'$bl; format=\"hex\", separator=\"\"$'", parameter));
+    }
+
+    @Test
+    public void render_escapeSqlNoSplit_keeps_long_literal() {
+        final String value = "あ".repeat(1500);
+        final Parameter parameter = Parameter.none().add("c", value);
+        final TemplateRender render = TemplateRender.builder().setTemplateParameterAttribute("").build();
+        Assertions.assertEquals("'" + value + "'", render.render("$c; format=\"escapeSqlNoSplit\"$", parameter));
+        Assertions.assertTrue(render.render("$c; format=\"escapeSql\"$", parameter).startsWith("TO_CLOB('"));
+    }
+
+    @Test
+    public void sqlTemplate_oracle_binary_up_to_2000_bytes_is_hextoraw() {
+        final byte[] value = new byte[2000];
+        value[0] = (byte) 0xFF;
+        final String result = this.renderOracleBinary(value);
+        Assertions.assertTrue(result.startsWith("HEXTORAW('FF00"), result);
+        Assertions.assertEquals("HEXTORAW('')".length() + 4000, result.length());
+    }
+
+    @Test
+    public void sqlTemplate_oracle_binary_over_2000_bytes_is_error() {
+        final IllegalArgumentException ex = Assertions.assertThrows(SqlEscapeStringRenderer.UnsupportedValueException.class
+                , () -> this.renderOracleBinary(new byte[2001]));
+        Assertions.assertTrue(ex.getMessage().contains("2000"), ex.getMessage());
+    }
+
+    private String renderOracleBinary(final byte[] value) {
+        final TemplateRender render = TemplateRender.builder().setTemplateParameterAttribute("").build();
+        final org.stringtemplate.v4.ST st = render.compile(render.createSTGroup("sql/sqlTemplate.stg"), "$binaryValue(bl)$");
+        st.add("bl", value);
+        st.add("inputParam", java.util.Map.of("dbType", "oracle"));
+        return st.render();
+    }
 }

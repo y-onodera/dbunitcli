@@ -249,7 +249,12 @@ public class XlsConverter implements IDataSetConverter {
     }
 
     protected void setDateCell(final Cell cell, final Date value) {
-        cell.setCellValue(this.dateFormat.format(value));
+        // DBの日付・時刻・日時はcsvと同じ表し方にする（DBへ書き戻せる形）
+        if (value instanceof java.sql.Date || value instanceof java.sql.Time || value instanceof java.sql.Timestamp) {
+            cell.setCellValue(this.getString(value));
+        } else {
+            cell.setCellValue(this.dateFormat.format(value));
+        }
     }
 
     protected Workbook createWorkbook() {
