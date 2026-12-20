@@ -1,0 +1,4 @@
+-srcType=csv
+-src=src/test/resources/yo/dbunitcli/application/src/format/db/type
+-resultType=table
+-op=CLEAN_INSERT

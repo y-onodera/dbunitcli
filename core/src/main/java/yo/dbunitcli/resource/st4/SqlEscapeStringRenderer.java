@@ -33,7 +33,12 @@ public class SqlEscapeStringRenderer extends StringRenderer {
         } else if (formatString.equals("kebabToUpperCamel")) {
             return Strings.kebabToCamel(o.toString(), Character::toUpperCase);
         } else if (formatString.equals("escapeSql")) {
-            return this.toClob(o.toString());
+            return this.toClob(o.toString(), LITERAL_MAX_BYTES);
+        } else if (formatString.equals("escapeSqlNoSplit")) {
+            // 文字列リテラルに長さの上限がないDB向け
+            return this.toClob(o.toString(), Integer.MAX_VALUE);
+        } else if (formatString.equals("hex") && o instanceof final Byte b) {
+            return String.format("%02X", b);
         } else if (formatString.equals("jexlExp")) {
             return "${" + o.toString() + "}";
         } else if (formatString.equals("ST4Exp")) {
@@ -44,19 +49,19 @@ public class SqlEscapeStringRenderer extends StringRenderer {
 
     private static final int LITERAL_MAX_BYTES = 4000;
 
-    private String toClob(final String value) {
+    private String toClob(final String value, final int maxBytes) {
         final int length = SqlEscapeStringRenderer.escape(value).getBytes(StandardCharsets.UTF_8).length;
         if (value.contains("\r\n")) {
-            return this.joinLines(value.split("\r\n"), " || CHR(13) || CHR(10) || ", length);
+            return this.joinLines(value.split("\r\n"), " || CHR(13) || CHR(10) || ", length, maxBytes);
         } else if (value.contains("\n")) {
-            return this.joinLines(value.split("\n"), " || CHR(10) || ", length);
+            return this.joinLines(value.split("\n"), " || CHR(10) || ", length, maxBytes);
         }
-        return this.quoted(value, length);
+        return this.quoted(value, length, maxBytes);
     }
 
-    private String joinLines(final String[] lines, final String separator, final int length) {
+    private String joinLines(final String[] lines, final String separator, final int length, final int maxBytes) {
         return Arrays.stream(lines)
-                .map(it -> this.quoted(it, length))
+                .map(it -> this.quoted(it, length, maxBytes))
                 .collect(Collectors.joining(separator));
     }
 
@@ -64,8 +69,8 @@ public class SqlEscapeStringRenderer extends StringRenderer {
      * Oracleの文字列リテラルは4000バイトまでのため、超える場合はTO_CLOBで分割して連結する。
      * 分割はエスケープ前の文字列で行い、''の組やサロゲートペアを分けない
      */
-    private String quoted(final String value, final int length) {
-        if (length < LITERAL_MAX_BYTES) {
+    private String quoted(final String value, final int length, final int maxBytes) {
+        if (length < maxBytes) {
             return "'" + SqlEscapeStringRenderer.escape(value) + "'";
         }
         final List<String> chunks = new ArrayList<>();
@@ -75,7 +80,7 @@ public class SqlEscapeStringRenderer extends StringRenderer {
             final int codePoint = value.codePointAt(i);
             final String escaped = codePoint == '\'' ? "''" : new String(Character.toChars(codePoint));
             final int bytes = escaped.getBytes(StandardCharsets.UTF_8).length;
-            if (chunkBytes + bytes > LITERAL_MAX_BYTES) {
+            if (chunkBytes + bytes > maxBytes) {
                 chunks.add(chunk.toString());
                 chunk.setLength(0);
                 chunkBytes = 0;

@@ -1,0 +1,5 @@
+-generateType=sql
+-srcType=table
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/dbtype
+-op=INSERT
+-resultPath=type

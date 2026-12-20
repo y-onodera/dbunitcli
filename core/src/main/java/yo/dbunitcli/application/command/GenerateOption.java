@@ -26,12 +26,14 @@ import yo.dbunitcli.dataset.TableSeparators;
 import yo.dbunitcli.dataset.producer.ComparableDataSetLoader;
 import yo.dbunitcli.resource.FileResources;
 import yo.dbunitcli.resource.Workers;
+import yo.dbunitcli.resource.jdbc.DatabaseConnectionLoader;
 import yo.dbunitcli.resource.st4.TemplateRender;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -285,7 +287,20 @@ public record GenerateOption(Parameter parameter, String resultFile, String resu
     public ComparableDataSetLoader getComparableDataSetLoader() {
         return new ComparableDataSetLoader(
                 this.parameter().add("commit", Boolean.parseBoolean(this.commit))
-                                .add("includeAllColumns", Boolean.parseBoolean(this.includeAllColumns)));
+                                .add("includeAllColumns", Boolean.parseBoolean(this.includeAllColumns))
+                                .add("dbType", this.dbType()));
+    }
+
+    /**
+     * DBごとに書き方が違うリテラル（バイナリ等）をテンプレートで切り替えるため、srcの接続先DBの種類を渡す
+     */
+    private String dbType() {
+        if (this.srcData.srcType() != DataSourceType.table && this.srcData.srcType() != DataSourceType.sql) {
+            return "";
+        }
+        return Optional.ofNullable(this.srcData.getParam().getDatabaseConnectionLoader())
+                       .map(DatabaseConnectionLoader::dbType)
+                       .orElse("");
     }
 
     @Override

@@ -1,5 +1,12 @@
 DropEmpty ::= ["": [], default: key]
-value(row ,column) ::=<<$if (!DropEmpty.(row.(column.columnName)))$null$elseif (column.dataType.number)$$row.(column.columnName)$$else$$row.(column.columnName); format="escapeSql"$$endif$>>
+BooleanType ::= ["16": true, "-7": true, default: false]
+BinaryType ::= ["-2": true, "-3": true, "-4": true, "2004": true, default: false]
+FalseValue ::= ["false": true, default: false]
+HexDecode ::= ["postgresql": true, default: false]
+StringFormat ::= ["postgresql": "escapeSqlNoSplit", "h2": "escapeSqlNoSplit", default: "escapeSql"]
+value(row ,column) ::=<<$if (BooleanType.(column.dataType.sqlType))$$booleanValue(row.(column.columnName))$$elseif (!DropEmpty.(row.(column.columnName)))$null$elseif (column.dataType.number)$$row.(column.columnName)$$elseif (BinaryType.(column.dataType.sqlType))$$binaryValue(row.(column.columnName))$$else$$row.(column.columnName); format=StringFormat.(inputParam.dbType)$$endif$>>
+booleanValue(value) ::=<<$if (FalseValue.(value))$false$elseif (!DropEmpty.(value))$null$else$$value$$endif$>>
+binaryValue(value) ::=<<$if (HexDecode.(inputParam.dbType))$decode('$value; format="hex", separator=""$','hex')$else$X'$value; format="hex", separator=""$'$endif$>>
 insert() ::= <<
 $rows:{row |insert into $tableName$ ($columns:{column | $column.columnName$ }; separator=","$) values ($columns:{column | $value(row,column)$ }; separator=","$);
 }$

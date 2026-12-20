@@ -107,6 +107,8 @@ public record TemplateRender(File templateGroup, String templateParameterAttribu
         stGroup.registerRenderer(String.class, renderer);
         // 日時もescapeSqlで引用符付きのリテラルにする
         stGroup.registerRenderer(Date.class, renderer);
+        // バイナリ（byte[]）は1バイトずつ描画されるため、16進のリテラルにできるよう登録する
+        stGroup.registerRenderer(Byte.class, renderer);
         return stGroup;
     }
 
