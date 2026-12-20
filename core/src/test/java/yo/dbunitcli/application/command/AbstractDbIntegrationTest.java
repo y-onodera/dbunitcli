@@ -282,10 +282,16 @@ public abstract class AbstractDbIntegrationTest {
         Compare.main(this.args("/compare/paramDbIntegrationTypeCompare.txt", this.resultArg("result/typeCompare"), this.typeExportCsvSrc()));
         Assertions.assertEquals(1, this.readResult("result/typeCompare/COMPARE_RESULT.csv").lines().count());
         this.stmt.executeUpdate("update type_sample set n = 12.501 where id = 1");
-        Compare.main(this.args("/compare/paramDbIntegrationTypeCompare.txt", this.resultArg("result/typeCompareDiff"), this.typeExportCsvSrc()));
-        final String diff = this.readResult("result/typeCompareDiff/COMPARE_RESULT.csv");
+        try {
+            // 差分があると終了コード1で終わる
+            Assertions.assertThrows(RuntimeException.class, () -> Compare.main(
+                    this.args("/compare/paramDbIntegrationTypeCompare.txt", this.resultArg("result/typeCompareDiff"), this.typeExportCsvSrc())));
+        } finally {
+            this.stmt.executeUpdate("update type_sample set n = 12.5 where id = 1");
+        }
+        final String diff = this.readResult("result/typeCompareDiff/COMPARE_RESULT.csv").toLowerCase();
         Assertions.assertEquals(2, diff.lines().count(), diff);
-        this.stmt.executeUpdate("update type_sample set n = 12.5 where id = 1");
+        Assertions.assertTrue(diff.contains("\"type_sample\",\"modify_value\",\"n\",\"n\",\"5\",\"1\""), diff);
     }
 
     @Test

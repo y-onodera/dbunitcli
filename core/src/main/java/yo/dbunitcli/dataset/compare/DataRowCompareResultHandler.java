@@ -19,7 +19,7 @@ public class DataRowCompareResultHandler implements RowCompareResultHandler {
     @Override
     public void handleModify(final Object[] oldRow, final Object[] newRow, final CompareKeys key) {
         IntStream.range(0, oldRow.length).forEach(columnIndex -> {
-            if (!Objects.equals(oldRow[columnIndex], newRow[columnIndex])) {
+            if (!RowCompareResultHandler.isSameValue(oldRow[columnIndex], newRow[columnIndex])) {
                 this.addModify(columnIndex);
             }
         });

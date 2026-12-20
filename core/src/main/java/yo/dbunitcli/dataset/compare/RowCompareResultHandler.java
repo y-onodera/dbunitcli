@@ -2,12 +2,30 @@ package yo.dbunitcli.dataset.compare;
 
 import yo.dbunitcli.dataset.CompareKeys;
 
+import java.math.BigDecimal;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public interface RowCompareResultHandler {
+
+    /**
+     * 読み込み元の型によらず、出力したときの文字列で比べる。nullと空文字は同じ値、バイナリはcsv出力と同じBase64で扱う
+     */
+    static boolean isSameValue(final Object oldValue, final Object newValue) {
+        return RowCompareResultHandler.toCompareValue(oldValue).equals(RowCompareResultHandler.toCompareValue(newValue));
+    }
+
+    private static String toCompareValue(final Object value) {
+        return switch (value) {
+            case null -> "";
+            case final BigDecimal num -> num.toPlainString();
+            case final byte[] bytes -> Base64.getEncoder().encodeToString(bytes);
+            default -> value.toString();
+        };
+    }
 
     void handleModify(Object[] oldRow, Object[] newRow, CompareKeys key);
 

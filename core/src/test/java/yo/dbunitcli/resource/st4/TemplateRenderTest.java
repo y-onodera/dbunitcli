@@ -48,4 +48,20 @@ public class TemplateRenderTest {
         Assertions.assertEquals("'2022-01-01 12:24:00.0'", TemplateRender.builder().setTemplateParameterAttribute("").build()
                                                                       .render("$created; format=\"escapeSql\"$", parameter));
     }
+
+    @Test
+    public void render_hex_bytes() {
+        final Parameter parameter = Parameter.none().add("bl", new byte[]{0x00, (byte) 0xFF, 0x10});
+        Assertions.assertEquals("X'00FF10'", TemplateRender.builder().setTemplateParameterAttribute("").build()
+                                                           .render("X'$bl; format=\"hex\", separator=\"\"$'", parameter));
+    }
+
+    @Test
+    public void render_escapeSqlNoSplit_keeps_long_literal() {
+        final String value = "あ".repeat(1500);
+        final Parameter parameter = Parameter.none().add("c", value);
+        final TemplateRender render = TemplateRender.builder().setTemplateParameterAttribute("").build();
+        Assertions.assertEquals("'" + value + "'", render.render("$c; format=\"escapeSqlNoSplit\"$", parameter));
+        Assertions.assertTrue(render.render("$c; format=\"escapeSql\"$", parameter).startsWith("TO_CLOB('"));
+    }
 }
