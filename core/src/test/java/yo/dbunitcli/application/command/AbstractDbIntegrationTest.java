@@ -197,8 +197,7 @@ public abstract class AbstractDbIntegrationTest {
     @Order(9)
     public void generateSql() throws IOException, SQLException {
         Generate.main(this.args("/generate/paramDbIntegrationGenerateSql.txt", this.resultArg("result/generateSql")));
-        // -resultPathはunit=tableのテーブルごとの出力先フォルダになる
-        final File[] files = Objects.requireNonNull(this.resultFile("result/generateSql/dml.sql").listFiles());
+        final File[] files = Objects.requireNonNull(this.resultFile("result/generateSql/dml").listFiles());
         Assertions.assertEquals(1, files.length);
         final String sql = Files.readString(files[0].toPath(), StandardCharsets.UTF_8).toLowerCase();
         Assertions.assertTrue(sql.contains("delete from document where id = 3 ;"), sql);
