@@ -13,8 +13,11 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.stream.Stream;
 
 public class ParameterizeTest {
 
@@ -117,6 +120,72 @@ public class ParameterizeTest {
             Assertions.assertEquals(expect, actual);
         }
 
+        @Test
+        public void testUnitRecord() {
+            this.parameterize("unit/record", "unitRecord.txt", "/unit", "-unit=record");
+            Assertions.assertEquals(List.of("a", "b", "c"), this.listParamResult("unit/record"));
+        }
+
+        @Test
+        public void testUnitTable() {
+            this.parameterize("unit/table", "unitTable.txt", "/unit", "-unit=table");
+            Assertions.assertEquals(List.of("first_2", "second_1"), this.listParamResult("unit/table"));
+        }
+
+        @Test
+        public void testUnitDataset() {
+            this.parameterize("unit/dataset", "unitDataset.txt", "/unit", "-unit=dataset");
+            Assertions.assertEquals(List.of("first_second"), this.listParamResult("unit/dataset"));
+        }
+
+        @Test
+        public void testNoParameterize() {
+            this.parameterize("noParameterize", "noParameterize.txt", "/unit/first.csv", "-parameterize=false");
+            Assertions.assertEquals(List.of("$param.name$"), this.listParamResult("noParameterize"));
+        }
+
+        @Test
+        public void testTemplateEncoding() {
+            this.parameterize("templateEncoding", "templateEncodingMs932.txt", "/unit/first.csv", "-template.encoding=MS932");
+            Assertions.assertEquals(List.of("日本語_a", "日本語_b"), this.listParamResult("templateEncoding"));
+        }
+
+        @Test
+        public void testTemplateGroup() {
+            this.parameterize("templateGroup", "templateGroup.txt", "/unit/first.csv"
+                    , "-template.templateGroup=" + RESOURCES_DIR + "/workspace/resources/template/parameterize/templateGroup.stg");
+            Assertions.assertEquals(List.of("grouped_a", "grouped_b"), this.listParamResult("templateGroup"));
+        }
+
+        /**
+         * 出力先を空にしてから、src/command/parameterize配下のパラメータでconvertを繰り返す
+         */
+        private void parameterize(final String resultDir, final String template, final String paramSrc, final String... options) {
+            ParameterizeTest.clean(this.paramResult(resultDir).getPath());
+            Parameterize.main(Stream.concat(Stream.of(
+                                                    "-param.src=" + RESOURCES_DIR + "/src/command/parameterize" + paramSrc
+                                                    , "-param.srcType=csv"
+                                                    , "-cmd=convert"
+                                                    , "-template=" + PARAMETER_DIR + "/parameterize/template/param/" + template)
+                                            , Arrays.stream(options))
+                                    .toArray(String[]::new));
+        }
+
+        private List<String> listParamResult(final String resultDir) {
+            return Arrays.stream(Objects.requireNonNull(this.paramResult(resultDir).list())).sorted().toList();
+        }
+
+        private File paramResult(final String resultDir) {
+            return new File(this.getResultBase(), "target/test-classes/yo/dbunitcli/application/command/param/" + resultDir);
+        }
+
+        /**
+         * -resultの相対パスの基準ディレクトリ
+         */
+        protected String getResultBase() {
+            return ".";
+        }
+
         protected String getResult() {
             return "target/test-classes/yo/dbunitcli/application/param/generate/result";
         }
@@ -148,6 +217,11 @@ public class ParameterizeTest {
         protected String getResult() {
             return super.getResult().replace("/target/", "/" + TOP_DIR + "result/target/");
         }
+
+        @Override
+        protected String getResultBase() {
+            return TOP_DIR + "result";
+        }
     }
 
     @Nested
@@ -165,6 +239,11 @@ public class ParameterizeTest {
         @Override
         protected String getResult() {
             return super.getResult().replace("/target/", "/" + TEMP_DIR + "/base/target/");
+        }
+
+        @Override
+        protected String getResultBase() {
+            return TEMP_DIR + "/base";
         }
     }
 
@@ -188,6 +267,11 @@ public class ParameterizeTest {
         @Override
         protected String getResult() {
             return super.getResult().replace("/target/", "/" + TEMP_DIR + "/result/target/");
+        }
+
+        @Override
+        protected String getResultBase() {
+            return TEMP_DIR + "/result";
         }
     }
 

@@ -1,0 +1,10 @@
+{
+  "settings": [
+    {
+      "name": "items",
+      "string": {
+        "LABEL": "value + '—l'"
+      }
+    }
+  ]
+}

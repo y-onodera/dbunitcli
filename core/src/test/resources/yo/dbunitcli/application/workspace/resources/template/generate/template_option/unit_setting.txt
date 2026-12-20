@@ -1,0 +1,1 @@
+$rows:{row | $row.key$=$row.LABEL$}; separator=","$
