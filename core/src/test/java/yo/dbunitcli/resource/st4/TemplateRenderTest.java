@@ -41,4 +41,11 @@ public class TemplateRenderTest {
         final TemplateRender render = TemplateRender.builder().setEncoding(encoding).build();
         Assertions.assertEquals("こんにちは", render.createSTGroup(stg).getInstanceOf("greet").render());
     }
+
+    @Test
+    public void render_escapeSql_quotes_timestamp() {
+        final Parameter parameter = Parameter.none().add("created", java.sql.Timestamp.valueOf("2022-01-01 12:24:00"));
+        Assertions.assertEquals("'2022-01-01 12:24:00.0'", TemplateRender.builder().setTemplateParameterAttribute("").build()
+                                                                      .render("$created; format=\"escapeSql\"$", parameter));
+    }
 }

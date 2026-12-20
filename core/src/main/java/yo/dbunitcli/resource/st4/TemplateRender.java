@@ -10,6 +10,7 @@ import yo.dbunitcli.resource.FileResources;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -102,7 +103,10 @@ public record TemplateRender(File templateGroup, String templateParameterAttribu
         } else {
             stGroup = new STGroupFile(fileName, this.encoding(), this.templateVarStart(), this.templateVarStop());
         }
-        stGroup.registerRenderer(String.class, new SqlEscapeStringRenderer());
+        final SqlEscapeStringRenderer renderer = new SqlEscapeStringRenderer();
+        stGroup.registerRenderer(String.class, renderer);
+        // 日時もescapeSqlで引用符付きのリテラルにする
+        stGroup.registerRenderer(Date.class, renderer);
         return stGroup;
     }
 

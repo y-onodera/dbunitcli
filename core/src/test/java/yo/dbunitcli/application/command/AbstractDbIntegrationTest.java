@@ -195,14 +195,21 @@ public abstract class AbstractDbIntegrationTest {
 
     @Test
     @Order(9)
-    public void generateSql() throws IOException {
+    public void generateSql() throws IOException, SQLException {
         Generate.main(this.args("/generate/paramDbIntegrationGenerateSql.txt", this.resultArg("result/generateSql")));
         // -resultPathはunit=tableのテーブルごとの出力先フォルダになる
         final File[] files = Objects.requireNonNull(this.resultFile("result/generateSql/dml.sql").listFiles());
         Assertions.assertEquals(1, files.length);
         final String sql = Files.readString(files[0].toPath(), StandardCharsets.UTF_8).toLowerCase();
         Assertions.assertTrue(sql.contains("delete from document where id = 3 ;"), sql);
-        Assertions.assertTrue(sql.contains("values (1 ,'test.xlsx' ,'山田　太郎' ,11 ,"), sql);
+        Assertions.assertTrue(sql.contains("values (1 ,'test.xlsx' ,'山田　太郎' ,11 ,'2022-01-01 12:24:00.0' );"), sql);
+        // 生成したDMLがそのDBで実行できる
+        Run.main(this.args("/run/paramDbIntegrationRunDml.txt", "-src=" + files[0].getParentFile().getAbsolutePath()));
+        Assertions.assertEquals(List.of(
+                List.of("1", "test.xlsx", "山田　太郎", "11")
+                , List.of("2", "test.xls", "鈴木　一郎", "12")
+                , List.of("3", "test.csv", "山田　花子", "3")
+        ), this.selectDocuments());
     }
 
     private String[] args(final String parameterFile, final String... overrides) {
