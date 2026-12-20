@@ -1,0 +1,4 @@
+"OLD_PATH","NEW_PATH","TARGET_NAME","DIFF"
+"src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\pdf\\old","src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\pdf\\new","Add.pdf","File Add"
+"src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\pdf\\old","src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\pdf\\new","Delete.pdf","File Delete"
+"src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\pdf\\old","src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\pdf\\new","PageChange.pdf","Page Number Change[new:3,old:2]"

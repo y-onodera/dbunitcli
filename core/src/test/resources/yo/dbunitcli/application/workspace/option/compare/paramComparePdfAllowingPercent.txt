@@ -1,0 +1,7 @@
+-targetType=pdf
+-old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/pdf/old
+-new.src=src/test/resources/yo/dbunitcli/application/src/command/compare/pdf/new
+-result=target/test-classes/yo/dbunitcli/application/command/compare/pdf/allowing
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/pdf/expect_allowing
+-expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/compare/image/expectsetting.json
+-image.allowingPercentOfDifferentPixels=100

@@ -13,6 +13,9 @@ import org.apache.tools.ant.types.FileSet;
 import org.junit.jupiter.api.*;
 import yo.dbunitcli.resource.FileResources;
 
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -49,6 +52,13 @@ public class CompareTest {
         delete.setProject(CompareTest.PROJECT);
         delete.setDir(new File(target));
         delete.execute();
+    }
+
+    // image/new/test.pngの差分から離れた位置の背景色
+    private static final Color BACKGROUND = new Color(245, 245, 245);
+
+    private static void assertPixel(final Color expected, final BufferedImage image, final int x, final int y) {
+        Assertions.assertEquals(expected, new Color(image.getRGB(x, y), true), "(" + x + "," + y + ")");
     }
 
     private static final Pattern RESOURCES_PATH = Pattern.compile("src[\\\\/]test[\\\\/]resources");
@@ -249,6 +259,92 @@ public class CompareTest {
         @Test
         public void testCompareImageExcludedAreas() {
             Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageExcludedAreas.txt"});
+        }
+
+        /**
+         * test.pngの差分は全画素の約0.0435%
+         */
+        @Test
+        public void testCompareImageAllowingPercentMatch() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageAllowingPercentMatch.txt"});
+        }
+
+        @Test
+        public void testCompareImageAllowingPercentDiffer() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageAllowingPercentDiffer.txt"});
+        }
+
+        @Test
+        public void testCompareImagePixelTolerance() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImagePixelTolerance.txt"});
+        }
+
+        /**
+         * test.pngの差分は1px空いて並ぶ2文字で、-threshold=1なら別の矩形になる
+         */
+        @Test
+        public void testCompareImageThreshold() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageThreshold.txt"});
+        }
+
+        /**
+         * 差分の矩形（24x16=384）より大きい値を指定すると矩形が残らず、一致と判定される
+         */
+        @Test
+        public void testCompareImageMinimalRectangleSize() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageMinimalRectangleSize.txt"});
+        }
+
+        @Test
+        public void testCompareImageDrawDefault() throws IOException {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageDrawDefault.txt"});
+            final BufferedImage image = this.readDiffImage("draw_default");
+            // 差分の枠
+            assertPixel(Color.red, image, 150, 123);
+            assertPixel(Color.white, image, 149, 123);
+            assertPixel(Color.white, image, 151, 123);
+            assertPixel(Color.white, image, 168, 120);
+            // 除外範囲の枠
+            assertPixel(Color.green, image, 300, 305);
+            assertPixel(BACKGROUND, image, 310, 305);
+        }
+
+        @Test
+        public void testCompareImageDrawCustom() throws IOException {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageDrawCustom.txt"});
+            final BufferedImage image = this.readDiffImage("draw_custom");
+            // -maximalRectangleCount=1で左の矩形は描かれない
+            assertPixel(Color.white, image, 150, 123);
+            // -rectangleLineWidth=3で枠線の両側1pxまで塗られる
+            assertPixel(Color.blue, image, 161, 123);
+            assertPixel(Color.blue, image, 162, 123);
+            assertPixel(Color.blue, image, 174, 123);
+            // 白に不透明度50%の青
+            assertPixel(new Color(128, 128, 255), image, 168, 120);
+            assertPixel(Color.magenta, image, 300, 305);
+            // 背景に不透明度30%のマゼンタ
+            assertPixel(new Color(248, 172, 248), image, 310, 305);
+        }
+
+        @Test
+        public void testCompareImageDrawExcludedFalse() throws IOException {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareImageDrawExcludedFalse.txt"});
+            final BufferedImage image = this.readDiffImage("draw_excluded_false");
+            assertPixel(Color.red, image, 150, 123);
+            assertPixel(BACKGROUND, image, 300, 305);
+        }
+
+        /**
+         * ページ内容の差分はOSの描画で変わるため、すべて許容してページ数とファイルの増減だけを差分にする
+         */
+        @Test
+        public void testComparePdfAllowingPercent() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramComparePdfAllowingPercent.txt"});
+        }
+
+        private BufferedImage readDiffImage(final String resultDir) throws IOException {
+            return ImageIO.read(new File(this.getResultBase()
+                    , "target/test-classes/yo/dbunitcli/application/command/compare/image/" + resultDir + "/[test.png].png"));
         }
 
         @Test

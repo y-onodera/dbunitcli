@@ -1,0 +1,2 @@
+"OLD_PATH","NEW_PATH","TARGET_NAME","DIFF"
+"src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\image\\old","src\\test\\resources\\yo\\dbunitcli\\application\\src\\command\\compare\\image\\new","test.png","[150.0,116.0,173.0,131.0]"
