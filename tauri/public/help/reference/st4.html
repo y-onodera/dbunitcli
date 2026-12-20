@@ -67,7 +67,7 @@ insert into USERS (id,name,age) values (...);</pre>
 
   <h3 id="section-conditional">条件分岐</h3>
   <p><code>$if(条件)$...$elseif(条件)$...$else$...$endif$</code> で条件によって出力を切り替えます。<code>!</code> で否定、<code>strip()</code> でリストの空要素除去後に真偽判定できます。</p>
-  <p>組み込みの <code>value()</code> サブテンプレートでの使用例（<code>sql/sqlTemplate.stg</code>）：</p>
+  <p>組み込みの <code>value()</code> サブテンプレート（<code>sql/sqlTemplate.stg</code>）を簡略にした例です。組み込みのものは、このほか真偽値の列を <code>true</code> / <code>false</code>、バイナリの列を接続先 DB に合わせた16進のリテラルで出力します：</p>
   <pre>-- 値が空なら null、数値型ならそのまま、文字列型なら escapeSql で引用符付き出力
 value(row, column) ::= &lt;&lt;$if(!DropEmpty.(row.(column.columnName)))$null$elseif(column.dataType.number)$$row.(column.columnName)$$else$$row.(column.columnName); format="escapeSql"$$endif$&gt;&gt;
 
@@ -84,6 +84,7 @@ $if(strip(table.primaryKeys))$$usePrimaryKeys(table)$$else$$useColumns(table)$$e
 
 -- inputParam.commit=true  → commit;
 -- inputParam.commit=false → （空文字）</pre>
+  <p>Generate の <code>inputParam.dbType</code> には、src が table / sql のとき接続先 DB の種類（<code>oracle</code> / <code>sqlserver</code> / <code>postgresql</code> / <code>h2</code>）が入ります。それ以外は空文字です。DB ごとに書き方が違うリテラルの切り替えに使えます。</p>
 
   <h3 id="section-subtemplate">サブテンプレート定義と呼び出し</h3>
   <p><code>.stg</code> ファイルにサブテンプレートを定義し、本体 <code>.txt</code> や他のサブテンプレートから呼び出せます。引数を渡すことも可能です。</p>
@@ -215,7 +216,12 @@ commit;</pre>
   <table>
     <tr><th>書式名</th><th>説明</th></tr>
     <tr><td>escapeSql</td><td>シングルクォートを <code>''</code> にエスケープして SQL 文字列リテラルとして安全に出力する。4,000 バイト超の値は Oracle の <code>TO_CLOB()</code> に分割して連結。改行文字（<code>\n</code> / <code>\r\n</code>）は <code>CHR(10)</code> / <code>CHR(13) || CHR(10)</code> で連結</td></tr>
+    <tr><td>escapeSqlNoSplit</td><td>escapeSql と同じだが、長い値を <code>TO_CLOB()</code> に分割しない。文字列リテラルに長さの上限がない DB（PostgreSQL・H2 など）向け</td></tr>
+    <tr><td>hex</td><td>バイナリ（byte[]）の各バイトを2桁の16進で出力する。<code>separator=""</code> と組み合わせて使う</td></tr>
   </table>
+  <p><strong>バイナリの使用例:</strong></p>
+  <pre>X'$row.(column.columnName); format="hex", separator=""$'
+-- 入力: 0x00 0xFF 0x10 → X'00FF10'</pre>
   <p><strong>使用例:</strong></p>
   <pre>INSERT INTO messages (body) VALUES ($param.body:escapeSql()$);</pre>
   <pre>-- 入力: body = It's a test
