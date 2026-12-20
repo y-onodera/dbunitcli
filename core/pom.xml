@@ -11,13 +11,20 @@
     <artifactId>dbunit-cli</artifactId>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <exclude.testcase>IntegrationTest</exclude.testcase>
+        <exclude.testcase>IntegrationTest,OracleIntegrationTest</exclude.testcase>
     </properties>
     <profiles>
         <profile>
             <id>IntegrationTest</id>
             <properties>
-                <exclude.testcase/>
+                <exclude.testcase>OracleIntegrationTest</exclude.testcase>
+            </properties>
+        </profile>
+        <!-- OracleはWindowsのCIでは動かせないため、Linuxのジョブで別に実行する -->
+        <profile>
+            <id>OracleIntegrationTest</id>
+            <properties>
+                <exclude.testcase>IntegrationTest</exclude.testcase>
             </properties>
         </profile>
         <profile>

@@ -1,7 +1,7 @@
 CREATE TABLE type_sample (
     id integer primary key
   , d date
-  , t time
+  , t $param.timeType$
   , ts timestamp
   , b boolean
   , n numeric(10,3)

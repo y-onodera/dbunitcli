@@ -1,1 +1,1 @@
-DROP TABLE type_sample CASCADE;
+DROP TABLE type_sample $param.dropOption$;

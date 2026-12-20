@@ -57,6 +57,34 @@ jobs:
           name: gui executableJar
           path: ./gui/target/**jar-with-dependencies.jar
 
+  oracle-integration:
+    # Oracleのサービスコンテナはwindowsのrunnerで動かないため、linuxで別に実行する
+    runs-on: ubuntu-latest
+    services:
+      oracle:
+        image: gvenzl/oracle-free:23-slim-faststart
+        env:
+          ORACLE_PASSWORD: admin
+          APP_USER: admin
+          APP_USER_PASSWORD: admin
+        ports:
+          - 1521:1521
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up graalvm
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+          cache: 'maven'
+      - name: Oracle integration test
+        run: mvn -B test -pl core -POracleIntegrationTest -Dtest=OracleIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false
+
   native-build:
     needs: [ build ]
     runs-on: windows-latest

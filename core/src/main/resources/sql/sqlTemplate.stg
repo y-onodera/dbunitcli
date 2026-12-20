@@ -2,11 +2,16 @@ DropEmpty ::= ["": [], default: key]
 BooleanType ::= ["16": true, "-7": true, default: false]
 BinaryType ::= ["-2": true, "-3": true, "-4": true, "2004": true, default: false]
 FalseValue ::= ["false": true, default: false]
-HexDecode ::= ["postgresql": true, default: false]
+DateTimeType ::= ["91": "DATE", "92": "TIME", "93": "TIMESTAMP", default: false]
 StringFormat ::= ["postgresql": "escapeSqlNoSplit", "h2": "escapeSqlNoSplit", default: "escapeSql"]
-value(row ,column) ::=<<$if (BooleanType.(column.dataType.sqlType))$$booleanValue(row.(column.columnName))$$elseif (!DropEmpty.(row.(column.columnName)))$null$elseif (column.dataType.number)$$row.(column.columnName)$$elseif (BinaryType.(column.dataType.sqlType))$$binaryValue(row.(column.columnName))$$else$$row.(column.columnName); format=StringFormat.(inputParam.dbType)$$endif$>>
+value(row ,column) ::=<<$if (BooleanType.(column.dataType.sqlType))$$booleanValue(row.(column.columnName))$$elseif (!DropEmpty.(row.(column.columnName)))$null$elseif (column.dataType.number)$$row.(column.columnName)$$elseif (DateTimeType.(column.dataType.sqlType))$$DateTimeType.(column.dataType.sqlType)$ '$row.(column.columnName)$'$elseif (BinaryType.(column.dataType.sqlType))$$binaryValue(row.(column.columnName))$$else$$row.(column.columnName); format=StringFormat.(inputParam.dbType)$$endif$>>
 booleanValue(value) ::=<<$if (FalseValue.(value))$false$elseif (!DropEmpty.(value))$null$else$$value$$endif$>>
-binaryValue(value) ::=<<$if (HexDecode.(inputParam.dbType))$decode('$value; format="hex", separator=""$','hex')$else$X'$value; format="hex", separator=""$'$endif$>>
+binaryValue(value) ::=<<$(BinaryLiteral.(inputParam.dbType))()$>>
+BinaryLiteral ::= ["postgresql": "binaryPostgresql", "oracle": "binaryOracle", default: "binaryHex"]
+binaryPostgresql() ::=<<decode('$value; format="hex", separator=""$','hex')>>
+OracleBinaryOverLimit ::= ["2001": true, default: false]
+binaryOracle() ::=<<HEXTORAW('$value:{b | $if (OracleBinaryOverLimit.(i))$$b; format="binaryOverLimit"$$endif$$b; format="hex"$}; separator=""$')>>
+binaryHex() ::=<<X'$value; format="hex", separator=""$'>>
 insert() ::= <<
 $rows:{row |insert into $tableName$ ($columns:{column | $column.columnName$ }; separator=","$) values ($columns:{column | $value(row,column)$ }; separator=","$);
 }$

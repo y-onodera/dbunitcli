@@ -39,6 +39,9 @@ public class SqlEscapeStringRenderer extends StringRenderer {
             return this.toClob(o.toString(), Integer.MAX_VALUE);
         } else if (formatString.equals("hex") && o instanceof final Byte b) {
             return String.format("%02X", b);
+        } else if (formatString.equals("binaryOverLimit")) {
+            // OracleのHEXTORAWは2000バイトまでで、超える値は1文のSQLで作れない
+            throw new UnsupportedValueException("binary value over 2000 bytes is not supported in Oracle sql literal");
         } else if (formatString.equals("jexlExp")) {
             return "${" + o.toString() + "}";
         } else if (formatString.equals("ST4Exp")) {
@@ -101,4 +104,12 @@ public class SqlEscapeStringRenderer extends StringRenderer {
         return value.replace("'", "''");
     }
 
+    /**
+     * SQLのリテラルにできない値
+     */
+    public static final class UnsupportedValueException extends IllegalArgumentException {
+        public UnsupportedValueException(final String message) {
+            super(message);
+        }
+    }
 }
