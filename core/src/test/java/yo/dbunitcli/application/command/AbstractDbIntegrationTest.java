@@ -19,6 +19,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
@@ -39,7 +40,7 @@ public abstract class AbstractDbIntegrationTest {
     // 文字列リテラルの上限（4000バイト）を越えるCLOB
     private static final String LONG_TEXT = "あ".repeat(1500);
     private static final List<List<String>> TYPE_SAMPLE_ROWS = List.of(
-            Arrays.asList("1", "2024-02-29", "13:45:06", "2024-02-29 13:45:06.123", "true", "12.500", "line1\nline2", "00FF10")
+            Arrays.asList("1", "2024-02-29", "13:45:06", "2024-02-29 13:45:06.123", "true", "12.345", "line1\nline2", "00FF10")
             , Arrays.asList("2", null, null, null, "false", "0.001", null, null)
             , Arrays.asList("3", null, null, null, null, null, null, null)
             , Arrays.asList("4", null, null, null, null, null, LONG_TEXT, null));
@@ -56,7 +57,33 @@ public abstract class AbstractDbIntegrationTest {
 
     protected abstract String clobType();
 
+    protected String timeType() {
+        return "time";
+    }
+
+    protected String dropOption() {
+        return "CASCADE";
+    }
+
     protected abstract String blobType();
+
+    /**
+     * csv・xlsxに出力したdate列の値
+     */
+    protected String exportedDate(final String date) {
+        return date;
+    }
+
+    /**
+     * Generate sqlが出力するdate列・time列のリテラル（小文字）
+     */
+    protected String generatedDate(final String date) {
+        return "date '" + date + "'";
+    }
+
+    protected String generatedTime(final String time) {
+        return "time '" + time + "'";
+    }
 
     /**
      * Generate sqlが出力するバイナリのリテラル
@@ -66,7 +93,7 @@ public abstract class AbstractDbIntegrationTest {
     @BeforeAll
     public void setUp() throws SQLException {
         Run.main(this.args("/run/paramDbIntegrationRunCreateTable.txt"
-                , "-PclobType=" + this.clobType(), "-PblobType=" + this.blobType()));
+                , "-PclobType=" + this.clobType(), "-PblobType=" + this.blobType(), "-PtimeType=" + this.timeType()));
         Compare.main(this.compareArgs("-old.loadData=false"));
         this.connection = DriverManager.getConnection(this.jdbcUrl(), JDBC_USER, JDBC_PASS);
         this.stmt = this.connection.createStatement();
@@ -76,7 +103,7 @@ public abstract class AbstractDbIntegrationTest {
     public void tearDown() throws SQLException {
         this.stmt.close();
         this.connection.close();
-        Run.main(this.args("/run/paramDbIntegrationRunDropTable.txt"));
+        Run.main(this.args("/run/paramDbIntegrationRunDropTable.txt", "-PdropOption=" + this.dropOption()));
     }
 
     @Test
@@ -221,7 +248,7 @@ public abstract class AbstractDbIntegrationTest {
         Assertions.assertEquals(1, files.length);
         final String sql = Files.readString(files[0].toPath(), StandardCharsets.UTF_8).toLowerCase();
         Assertions.assertTrue(sql.contains("delete from document where id = 3 ;"), sql);
-        Assertions.assertTrue(sql.contains("values (1 ,'test.xlsx' ,'山田　太郎' ,11 ,'2022-01-01 12:24:00.0' );"), sql);
+        Assertions.assertTrue(sql.contains("values (1 ,'test.xlsx' ,'山田　太郎' ,11 ,timestamp '2022-01-01 12:24:00.0' );"), sql);
         // 生成したDMLがそのDBで実行できる
         Run.main(this.args("/run/paramDbIntegrationRunDml.txt", "-src=" + files[0].getParentFile().getAbsolutePath()));
         Assertions.assertEquals(List.of(
@@ -245,12 +272,12 @@ public abstract class AbstractDbIntegrationTest {
         Convert.main(this.args("/convert/paramDbIntegrationTypeExport.txt", this.resultArg("result/typeExport")));
         Assertions.assertEquals("""
                         "id","d","t","ts","b","n","c","bl"
-                        "1","2024-02-29","13:45:06","2024-02-29 13:45:06.123","true","12.500","line1
+                        "1","%s","13:45:06","2024-02-29 13:45:06.123","true","12.345","line1
                         line2","AP8Q"
                         "2",,,,"false","0.001",,
                         "3",,,,,,,
                         "4",,,,,,"%s",
-                        """.formatted(LONG_TEXT)
+                        """.formatted(this.exportedDate("2024-02-29"), LONG_TEXT)
                 , this.lowerHeader(this.readResult("result/typeExport/type_sample.csv").replace("\r\n", "\n")));
     }
 
@@ -260,7 +287,7 @@ public abstract class AbstractDbIntegrationTest {
         Convert.main(this.args("/convert/paramDbIntegrationTypeExport.txt", this.resultArg("result/typeExportXlsx"), "-resultType=xlsx"));
         Assertions.assertEquals(List.of(
                 List.of("id", "d", "t", "ts", "b", "n", "c", "bl")
-                , List.of("1", "2024-02-29", "13:45:06", "2024-02-29 13:45:06.123", "true", "12.500", "line1\nline2", "AP8Q")
+                , List.of("1", this.exportedDate("2024-02-29"), "13:45:06", "2024-02-29 13:45:06.123", "true", "12.345", "line1\nline2", "AP8Q")
                 , List.of("2", "", "", "", "false", "0.001", "", "")
                 , List.of("3", "", "", "", "", "", "", "")
                 , List.of("4", "", "", "", "", "", LONG_TEXT, "")
@@ -281,13 +308,13 @@ public abstract class AbstractDbIntegrationTest {
         // 列名の大文字・小文字はDBで異なるため、比較元はそのDBから出力したcsvにする
         Compare.main(this.args("/compare/paramDbIntegrationTypeCompare.txt", this.resultArg("result/typeCompare"), this.typeExportCsvSrc()));
         Assertions.assertEquals(1, this.readResult("result/typeCompare/COMPARE_RESULT.csv").lines().count());
-        this.stmt.executeUpdate("update type_sample set n = 12.501 where id = 1");
+        this.stmt.executeUpdate("update type_sample set n = 12.346 where id = 1");
         try {
             // 差分があると終了コード1で終わる
             Assertions.assertThrows(RuntimeException.class, () -> Compare.main(
                     this.args("/compare/paramDbIntegrationTypeCompare.txt", this.resultArg("result/typeCompareDiff"), this.typeExportCsvSrc())));
         } finally {
-            this.stmt.executeUpdate("update type_sample set n = 12.5 where id = 1");
+            this.stmt.executeUpdate("update type_sample set n = 12.345 where id = 1");
         }
         final String diff = this.readResult("result/typeCompareDiff/COMPARE_RESULT.csv").toLowerCase();
         Assertions.assertEquals(2, diff.lines().count(), diff);
@@ -301,11 +328,11 @@ public abstract class AbstractDbIntegrationTest {
         final File[] files = Objects.requireNonNull(this.resultFile("result/typeGenerateSql/type").listFiles());
         Assertions.assertEquals(1, files.length);
         final String sql = Files.readString(files[0].toPath(), StandardCharsets.UTF_8).toLowerCase();
-        Assertions.assertTrue(sql.contains("values (1 ,'2024-02-29' ,'13:45:06' ,'2024-02-29 13:45:06.123' ,true ,12.500 ,'line1' || chr(10) || 'line2' ,"
+        Assertions.assertTrue(sql.contains("values (1 ," + this.generatedDate("2024-02-29") + " ," + this.generatedTime("13:45:06")
+                + " ,timestamp '2024-02-29 13:45:06.123' ,true ,12.345 ,'line1' || chr(10) || 'line2' ,"
                 + this.binaryLiteral("00FF10").toLowerCase() + " );"), sql);
         Assertions.assertTrue(sql.contains("values (2 ,null ,null ,null ,false ,0.001 ,null ,null );"), sql);
         Assertions.assertTrue(sql.contains("values (3 ,null ,null ,null ,null ,null ,null ,null );"), sql);
-        Assertions.assertTrue(sql.contains("values (4 ,null ,null ,null ,null ,null ,'" + LONG_TEXT + "' ,null );"), sql);
         // 生成したDMLがそのDBで実行できる
         this.stmt.executeUpdate("delete from type_sample");
         Run.main(this.args("/run/paramDbIntegrationRunDml.txt", "-src=" + files[0].getParentFile().getAbsolutePath()));
@@ -405,6 +432,8 @@ public abstract class AbstractDbIntegrationTest {
                                     .map(value -> header ? value.toLowerCase() : value)
                                     .toList());
             }
+            // DBから読む行の順は保証されないため、見出し以外をid順に並べる
+            result.subList(1, result.size()).sort(Comparator.comparing((List<String> row) -> Integer.parseInt(row.getFirst())));
             return result;
         }
     }

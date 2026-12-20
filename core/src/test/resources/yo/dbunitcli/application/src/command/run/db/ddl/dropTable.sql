@@ -1,1 +1,1 @@
-DROP TABLE document CASCADE;
+DROP TABLE document $param.dropOption$;
