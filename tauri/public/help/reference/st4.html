@@ -67,7 +67,7 @@ insert into USERS (id,name,age) values (...);</pre>
 
   <h3 id="section-conditional">条件分岐</h3>
   <p><code>$if(条件)$...$elseif(条件)$...$else$...$endif$</code> で条件によって出力を切り替えます。<code>!</code> で否定、<code>strip()</code> でリストの空要素除去後に真偽判定できます。</p>
-  <p>組み込みの <code>value()</code> サブテンプレート（<code>sql/sqlTemplate.stg</code>）を簡略にした例です。組み込みのものは、このほか真偽値の列を <code>true</code> / <code>false</code>、日付・時刻の列を <code>DATE '…'</code> / <code>TIME '…'</code> / <code>TIMESTAMP '…'</code>、バイナリの列を接続先 DB に合わせた16進のリテラル（Oracle は <code>HEXTORAW('…')</code>）で出力します：</p>
+  <p>組み込みの <code>value()</code> サブテンプレート（<code>sql/sqlTemplate.stg</code>）を簡略にした例です。組み込みのものは、このほか真偽値の列を <code>true</code> / <code>false</code>、日付・時刻の列を <code>DATE '…'</code> / <code>TIME '…'</code> / <code>TIMESTAMP '…'</code>、バイナリの列を接続先 DB に合わせた16進のリテラル（Oracle は <code>HEXTORAW('…')</code>。2000 バイトを超える値はエラー）で出力します：</p>
   <pre>-- 値が空なら null、数値型ならそのまま、文字列型なら escapeSql で引用符付き出力
 value(row, column) ::= &lt;&lt;$if(!DropEmpty.(row.(column.columnName)))$null$elseif(column.dataType.number)$$row.(column.columnName)$$else$$row.(column.columnName); format="escapeSql"$$endif$&gt;&gt;
 

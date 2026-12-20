@@ -9,7 +9,8 @@ booleanValue(value) ::=<<$if (FalseValue.(value))$false$elseif (!DropEmpty.(valu
 binaryValue(value) ::=<<$(BinaryLiteral.(inputParam.dbType))()$>>
 BinaryLiteral ::= ["postgresql": "binaryPostgresql", "oracle": "binaryOracle", default: "binaryHex"]
 binaryPostgresql() ::=<<decode('$value; format="hex", separator=""$','hex')>>
-binaryOracle() ::=<<HEXTORAW('$value; format="hex", separator=""$')>>
+OracleBinaryOverLimit ::= ["2001": true, default: false]
+binaryOracle() ::=<<HEXTORAW('$value:{b | $if (OracleBinaryOverLimit.(i))$$b; format="binaryOverLimit"$$endif$$b; format="hex"$}; separator=""$')>>
 binaryHex() ::=<<X'$value; format="hex", separator=""$'>>
 insert() ::= <<
 $rows:{row |insert into $tableName$ ($columns:{column | $column.columnName$ }; separator=","$) values ($columns:{column | $value(row,column)$ }; separator=","$);
