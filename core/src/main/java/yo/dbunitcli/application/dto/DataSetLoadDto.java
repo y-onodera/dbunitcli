@@ -36,7 +36,7 @@ public class DataSetLoadDto implements CompositeDto {
     @CommandLine.Option(names = "-regTableExclude", description = "regex to exclude table name")
     private String regTableExclude;
     @CommandLine.Option(names = "-addFileInfo", description = "add file information as columns (default: false)")
-    private boolean addFileInfo = false;
+    private String addFileInfo;
     @CommandLine.Option(names = "-headerName", description = "comma separate header name. if set,all rows treat data rows")
     private String headerName;
     @CommandLine.Option(names = "-startRow", description = "start row number to load file (default: 1)")
@@ -48,7 +48,7 @@ public class DataSetLoadDto implements CompositeDto {
     @CommandLine.Option(names = "-delimiter", description = "default is comma")
     private String delimiter;
     @CommandLine.Option(names = "-ignoreQuoted", description = "if true, double quote(\") regard as simple char.default false")
-    private boolean ignoreQuoted = false;
+    private String ignoreQuoted;
     @CommandLine.Option(names = "-fixedLength", description = "comma separate column Lengths")
     private String fixedLength;
     @CommandLine.Option(names = "-fixedLengthType", description = "char or byte (default: char)")
@@ -268,11 +268,11 @@ public class DataSetLoadDto implements CompositeDto {
         this.regTableExclude = regTableExclude;
     }
 
-    public boolean getIgnoreQuoted() {
+    public String getIgnoreQuoted() {
         return this.ignoreQuoted;
     }
 
-    public void setIgnoreQuoted(final boolean ignoreQuoted) {
+    public void setIgnoreQuoted(final String ignoreQuoted) {
         this.ignoreQuoted = ignoreQuoted;
     }
 
@@ -284,11 +284,11 @@ public class DataSetLoadDto implements CompositeDto {
         this.startRow = startRow;
     }
 
-    public boolean getAddFileInfo() {
+    public String getAddFileInfo() {
         return this.addFileInfo;
     }
 
-    public void setAddFileInfo(final boolean addFileInfo) {
+    public void setAddFileInfo(final String addFileInfo) {
         this.addFileInfo = addFileInfo;
     }
 }

@@ -58,6 +58,9 @@ public record JdbcOption(
         if (Strings.isEmpty(this.jdbcProperties)) {
             return this.validateRequiredEither("-jdbcUrl", this.jdbcUrl, "-jdbcProperties", this.jdbcProperties);
         }
+        if (this.alreadyChecked("jdbcPropertiesUrl", "-jdbcProperties", this.jdbcProperties)) {
+            return List.of();
+        }
         try {
             if (this.loadJdbcTemplate().get("url") == null) {
                 return this.invalidValue("-jdbcProperties", "url is not defined in '" + this.jdbcProperties + "'");

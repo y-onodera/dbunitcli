@@ -18,7 +18,7 @@
   <h2 id="section-options">固有オプション</h2>
   <table>
     <tr><th>項目</th><th>説明</th><th>デフォルト</th></tr>
-    <tr><td>setting</td><td>比較の設定ファイル（<a href="../../../dialogs/dataset-settings.html">Dataset Settings</a> 形式）。主キー・比較するカラム・並び順などをテーブルごとに指定する（下記「setting による比較の制御」を参照）</td><td>（空）</td></tr>
+    <tr><td>setting</td><td>比較の設定ファイル（<a href="../../../dialogs/dataset-settings.html">Dataset Settings</a> 形式）。主キー・比較するカラム・並び順などをテーブルごとに指定する（下記「setting による比較の制御」を参照）。<code>new.setting</code> / <code>old.setting</code> / <code>expect.setting</code> を指定しなければ、new・old・expect の読み込みにも同じファイルを使う</td><td>（空）</td></tr>
     <tr><td>createPatchSql</td><td>ON にすると、旧データを新データへ補正するパッチ SQL を出力する（出力内容は <a href="../../compare.html">Compare</a> の「比較結果の形式」を参照）</td><td>OFF</td></tr>
   </table>
 

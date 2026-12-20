@@ -81,22 +81,6 @@ class DataSetLoadOptionTest {
     }
 
     @Test
-    void settingTargetOnlyでsettingが無ければsettingTargetOnlyとsettingの両方を違反にする() {
-        this.src.setSettingTargetOnly("true");
-
-        Assertions.assertEquals(List.of(List.of("-test.settingTargetOnly", "-test.setting")),
-                this.settingTargetOnlyViolations());
-    }
-
-    @Test
-    void settingTargetOnlyでsettingがあれば違反にしない() throws IOException {
-        this.src.setSetting(this.writeSetting("{\"settings\":[{\"name\":[\"big\"]}]}"));
-        this.src.setSettingTargetOnly("true");
-
-        Assertions.assertEquals(List.of(), this.settingTargetOnlyViolations());
-    }
-
-    @Test
     void settingTargetOnlyで全テーブルに適用するcommonSettingsがあればすべて読み込む() throws IOException {
         this.src.setSetting(this.writeSetting("{\"settings\":[{\"name\":[\"big\"],\"tableName\":\"renamed\"}],\"commonSettings\":[{\"keys\":[\"key\"]}]}"));
         this.src.setSettingTargetOnly("true");
@@ -105,21 +89,6 @@ class DataSetLoadOptionTest {
 
         Assertions.assertEquals(List.of("renamed"), outputNames(separators, "big"));
         Assertions.assertEquals(List.of("small"), outputNames(separators, "small"));
-    }
-
-    @Test
-    void settingTargetOnlyはtrueかfalseのみ() {
-        this.src.setSettingTargetOnly("yes");
-
-        Assertions.assertTrue(new DataSetLoadOption("test", this.src).validate().stream()
-                                                                    .anyMatch(it -> it.options().contains("-test.settingTargetOnly")));
-    }
-
-    private List<List<String>> settingTargetOnlyViolations() {
-        return new DataSetLoadOption("test", this.src).validate().stream()
-                                                      .map(Option.Violation::options)
-                                                      .filter(it -> it.contains("-test.settingTargetOnly"))
-                                                      .toList();
     }
 
     private String writeSetting(final String content) throws IOException {

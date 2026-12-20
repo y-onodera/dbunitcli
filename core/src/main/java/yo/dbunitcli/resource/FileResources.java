@@ -123,6 +123,14 @@ public record FileResources() {
         return FileResources.searchInOrder(settingPath, settingDir().toPath().normalize().toString(), FileResources::searchWorkspace);
     }
 
+    /**
+     * compareの-new・-old・-expectのsettingは-settingから値を引き継ぐため、compareの設定ディレクトリも探す
+     */
+    public static File searchCompareDatasetSetting(final String settingPath) {
+        return FileResources.searchInOrder(settingPath, settingDir().toPath().normalize().toString()
+                , FileResources::searchCompareSetting);
+    }
+
     public static File searchCompareSetting(final String settingPath) {
         return FileResources.searchInOrder(settingPath, compareSettingDir().toPath().normalize().toString(), FileResources::searchWorkspace);
     }

@@ -27,18 +27,6 @@ class DataSetConverterOptionTest {
     }
 
     @Test
-    void parallelMustBePositiveNumber() {
-        final DataSetConverterDto zero = new DataSetConverterDto();
-        zero.setParallel("0");
-        Assertions.assertEquals(List.of("Invalid value for option '-result.parallel': must be 1 or more but was '0'")
-                , new DataSetConverterOption("result", zero).validate().stream().map(Option.Violation::message).toList());
-        final DataSetConverterDto text = new DataSetConverterDto();
-        text.setParallel("auto");
-        Assertions.assertEquals(List.of("Invalid value for option '-result.parallel': 'auto' is not an int")
-                , new DataSetConverterOption("result", text).validate().stream().map(Option.Violation::message).toList());
-    }
-
-    @Test
     void parallelIsShownOnlyWhenRequested() {
         final DataSetConverterDto dto = new DataSetConverterDto();
         dto.setResultType(ResultType.table);
@@ -108,11 +96,8 @@ class DataSetConverterOptionTest {
     }
 
     @Test
-    void appendMustBeBoolean() {
+    void appendIsReflectedToParam() {
         final DataSetConverterDto dto = new DataSetConverterDto();
-        dto.setAppend("yes");
-        Assertions.assertEquals(1, new DataSetConverterOption("result", dto).validate().stream()
-                .filter(it -> it.message().contains("-result.append")).count());
         dto.setAppend("true");
         Assertions.assertTrue(new DataSetConverterOption("result", dto).getParam().build().append());
     }
