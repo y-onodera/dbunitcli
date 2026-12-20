@@ -52,11 +52,9 @@ public class DiffWriteRowCompareResultHandler implements RowCompareResultHandler
     @Override
     public List<CompareDiff> result() {
         if (this.needDetail()) {
-            this.tableCompare.getConverter().startDataSet();
             this.writeModifyRowsTable();
             this.writeAddRowsTable();
             this.writeDeleteRowsTable();
-            this.tableCompare.getConverter().endDataSet();
         }
         return new ArrayList<>();
     }

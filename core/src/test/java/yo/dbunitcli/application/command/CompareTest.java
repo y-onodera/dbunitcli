@@ -176,6 +176,16 @@ public class CompareTest {
         }
 
         @Test
+        public void testCompareFileToXls() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareFile.txt"});
+        }
+
+        @Test
+        public void testCompareDirExpectCsvq() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareDir.txt"});
+        }
+
+        @Test
         public void testCompareCsvqToCsvq() {
             Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareCsvqAndCsvq.txt"});
         }

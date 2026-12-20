@@ -103,6 +103,17 @@ public record DataSetLoadOption(
     }
 
     /**
+     * 読み込みが必須のコマンド用。画面の選択肢（{@link #toParametersBuilder()}）と同じくnoneを受け付けない
+     */
+    public List<Violation> validateSrcTypeIsNotNone() {
+        if (this.srcType != DataSourceType.none) {
+            return List.of();
+        }
+        return this.validateOneOf("-srcType", this.srcType.name()
+                , Option.names(DataSourceType.values()).stream().filter(it -> !it.equals(DataSourceType.none.name())).toList());
+    }
+
+    /**
      * srcType=noneは読み込まないため検証しない。-srcは未指定ならカレントディレクトリを読むため必須にしない
      */
     @Override

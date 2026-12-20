@@ -1,0 +1,8 @@
+-srcType=reg
+-src=src/test/resources/yo/dbunitcli/application/src/command/generate/srctype/reg
+-headerName=ID,NAME
+-regDataSplit=,
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/srctype/template.txt
+-unit=table
+-templateParameterAttribute=
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/srctype/reg/$tableName$.txt

@@ -1,0 +1,9 @@
+{
+  "settings": [
+    {
+      "name": "target",
+      "keys": ["NAME"],
+      "exclude": ["PATH", "DIR", "RELATIVE_PATH", "SIZE_KB", "LAST_MODIFIED"]
+    }
+  ]
+}

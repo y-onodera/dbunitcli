@@ -38,6 +38,13 @@ class ConvertValidationTest extends AbstractValidationTest {
                        .startsWith("Invalid value for option '-srcType': expected one of "));
     }
 
+    @Test
+    void srcTypeNoneIsRejected() {
+        this.assertViolation(invalid("-src.srcType"
+                        , "expected one of [table, sql, file, dir, csv, csvq, reg, fixed, xls, xlsx] but was 'none'")
+                , "-srcType=none");
+    }
+
     @Nested
     class SrcCommon {
 

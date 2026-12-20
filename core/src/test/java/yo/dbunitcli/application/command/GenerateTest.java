@@ -133,6 +133,45 @@ public class GenerateTest {
             this.assertGenerateFileEquals("Test3.txt", "UTF-8");
         }
 
+        /**
+         * 同じ内容（sampleテーブル：ID,NAME＝1,a／2,b）の各形式のsrcから、同じ結果が出る
+         */
+        @ParameterizedTest
+        @ValueSource(strings = {"Csvq", "Xls", "Fixed", "Reg"})
+        public void testGenerateFromSrcType(final String srcType) throws Exception {
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSrcType" + srcType + ".txt"});
+            Assertions.assertEquals("sample\n1,a\n2,b\n", this.readSrcTypeResult(srcType.toLowerCase() + "/sample.txt"));
+        }
+
+        @Test
+        public void testGenerateFromSrcTypeFile() throws Exception {
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSrcTypeFile.txt"});
+            Assertions.assertEquals("csv.csv\ntest.txt\n", this.readSrcTypeResult("file/file.txt"));
+        }
+
+        /**
+         * -srcに指定したフォルダ自身も1行になる
+         */
+        @Test
+        public void testGenerateFromSrcTypeDir() throws Exception {
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSrcTypeDir.txt"});
+            Assertions.assertEquals("file\nsub\n", this.readSrcTypeResult("dir/file.txt"));
+        }
+
+        /**
+         * srcを読まず、テンプレートを1回だけ描画する
+         */
+        @Test
+        public void testGenerateFromSrcTypeNone() throws Exception {
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSrcTypeNone.txt"});
+            Assertions.assertEquals("no source:generate\n", this.readSrcTypeResult("none/none.txt"));
+        }
+
+        private String readSrcTypeResult(final String path) throws IOException {
+            return Files.readString(new File(this.getBaseDir() + "/generate/srctype", path).toPath(), StandardCharsets.UTF_8)
+                        .replace("\r\n", "\n");
+        }
+
         @Test
         public void testGenerateTxtPerTableWithDataSetShape() throws Exception {
             Generate.main(new String[]{

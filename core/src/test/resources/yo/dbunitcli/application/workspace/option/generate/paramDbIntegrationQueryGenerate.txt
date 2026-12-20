@@ -1,0 +1,7 @@
+-srcType=sql
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/sql/db/generate
+-headerName=id,name
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/srctype/sqlTemplate.txt
+-unit=table
+-templateParameterAttribute=
+-resultPath=$tableName$.txt

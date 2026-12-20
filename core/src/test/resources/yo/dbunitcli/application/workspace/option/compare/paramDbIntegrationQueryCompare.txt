@@ -1,0 +1,8 @@
+-old.srcType=sql
+-old.src=src/test/resources/yo/dbunitcli/application/workspace/resources/sql/db/compare
+-new.srcType=table
+-new.src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
+-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/dbquery/setting.json
+-resultType=csv
+-expect.srcType=sql
+-expect.src=src/test/resources/yo/dbunitcli/application/workspace/resources/sql/db/compareexpect

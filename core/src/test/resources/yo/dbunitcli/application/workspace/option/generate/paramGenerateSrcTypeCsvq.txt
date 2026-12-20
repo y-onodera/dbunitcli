@@ -1,0 +1,6 @@
+-srcType=csvq
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/csvq/generate/srctype
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/srctype/template.txt
+-unit=table
+-templateParameterAttribute=
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/srctype/csvq/$tableName$.txt
