@@ -1,0 +1,5 @@
+-scriptType=ant
+-src=src/test/resources/yo/dbunitcli/application/src/command/run/recursive
+-src.recursive=true
+-src.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/run/regex.json
+-PoutDir=setting/regex

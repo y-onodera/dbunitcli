@@ -5,19 +5,19 @@ import org.slf4j.LoggerFactory;
 import yo.dbunitcli.common.TableMetaDataWithSource;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 public record ComparableTableMappingContext(TableSeparators tableSeparators
         , IDataSetConverter converter
         , TreeMap<String, ComparableTable> tableMap
         , WrittenTables written
         , List<ComparableTableJoin> joins
-        , List<ComparableTableMappingTask> sources) {
+        , List<ComparableTableMappingTask> sources
+        , List<JoinInput> joinInputs) {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ComparableTableMappingContext.class);
 
     public ComparableTableMappingContext(final TableSeparators tableSeparators, final IDataSetConverter converter) {
-        this(tableSeparators, converter, new TreeMap<>(), new WrittenTables(), tableSeparators.joins(), List.of());
+        this(tableSeparators, converter, new TreeMap<>(), new WrittenTables(), tableSeparators.joins(), List.of(), new ArrayList<>());
     }
 
     /**
@@ -25,7 +25,7 @@ public record ComparableTableMappingContext(TableSeparators tableSeparators
      */
     public ComparableTableMappingContext withSource(final ComparableTableMappingTask task) {
         return new ComparableTableMappingContext(this.tableSeparators, this.converter, this.tableMap, this.written
-                , this.joins, List.of(task));
+                , this.joins, List.of(task), this.joinInputs);
     }
 
     public void open() {
@@ -46,6 +46,7 @@ public record ComparableTableMappingContext(TableSeparators tableSeparators
     public TreeMap<String, ComparableTable> close() {
         this.flushPendingTables();
         this.processExecutableJoins(this.joins);
+        this.putUnusedJoinInputs();
         this.warnJoinsOnSplitTables();
         this.excludeUnusedJoinInputs();
         if (this.converter != null) {
@@ -58,19 +59,40 @@ public record ComparableTableMappingContext(TableSeparators tableSeparators
 
     /**
      * 確定を待っている行（行を保持するテーブル）を、テーブルごとにまとめて1回だけ確定させ（分割するテーブルは並べ替えて分割し）、
-     * 読込の結果に入れる。1つ目のテーブルを関係するjoinへ渡す
+     * 読込の結果に入れる。joinに関係するテーブルは1つ目のテーブルをjoinへ渡し、読込の結果にはjoinが終わってから入れる
      */
     private void flushPendingTables() {
         this.written.takePendingTables().forEach(pending -> {
             final List<ComparableTable> tables = pending.tables();
             tables.forEach(table -> {
-                this.tableMap.put(table.getTableName(), table);
+                if (pending.joins().isEmpty()) {
+                    this.tableMap.put(table.getTableName(), table);
+                } else {
+                    this.joinInputs.add(new JoinInput(table, Set.copyOf(pending.joins()), pending.sources()));
+                }
                 if (pending.isSplit()) {
                     this.written.putSplitTable(table.getTableName(), pending.groupTableName());
                 }
             });
             pending.joins().forEach(join -> join.setIfRelated(tables.getFirst()));
         });
+    }
+
+    /**
+     * どのjoinでも使われなかったjoinの元テーブルを読込の結果に入れる。同じテーブル名のテーブルがあれば行をつなげる
+     * （joinのfilePath/rightFilePathに合わないファイルの行は、joinの元テーブルと別にためているため）
+     */
+    private void putUnusedJoinInputs() {
+        this.joinInputs.stream()
+                .filter(input -> input.joins().stream().noneMatch(ComparableTableJoin::isExecuted))
+                .forEach(input -> {
+                    this.written.wrote(input.table().getTableName(), input.sources());
+                    this.tableMap.merge(input.table().getTableName(), input.table(), (current, added) ->
+                            new ComparableTable.Builder(current.getTableMetaData())
+                                    .setRows(AddSettingTableMetaData.Rows.concat(List.of(current.getRows(), added.getRows())))
+                                    .build());
+                });
+        this.joinInputs.clear();
     }
 
     /**
@@ -97,9 +119,6 @@ public record ComparableTableMappingContext(TableSeparators tableSeparators
                 .findFirst()
                 .ifPresent(join -> {
                     LOGGER.debug("startTableJoin(join={}) - start", join);
-                    // 元テーブルはjoinの結果に置き換える（joinの結果を使うjoinでは、使われたjoinの結果も置き換える）
-                    this.tableMap.remove(join.getCondition().left());
-                    this.tableMap.remove(join.getCondition().right());
                     final List<ComparableTableJoin> newRemaining = remaining.stream()
                             .filter(it -> !it.equals(join))
                             .toList();
@@ -108,15 +127,24 @@ public record ComparableTableMappingContext(TableSeparators tableSeparators
                             .setWritten(this.written)
                             .setJoins(newRemaining)
                             // joinの出力テーブルには、左右のテーブルに行を入れたタスクが行を入れたものとする
-                            .setSources(Stream.concat(this.written.sources(join.getCondition().left()).stream()
-                                    , this.written.sources(join.getCondition().right()).stream()).distinct().toList())
+                            .setSources(this.joinInputs.stream()
+                                    .filter(input -> input.joins().contains(join))
+                                    .flatMap(input -> input.sources().stream())
+                                    .distinct()
+                                    .toList())
                             .build(this.tableSeparators.getAddSettingTableMetaData(join));
                     joinMapper.startTable();
                     join.execute().forEach(joinMapper::addRow);
+                    join.executed();
                     joinMapper.endTable();
                     this.flushPendingTables();
                     this.processExecutableJoins(newRemaining);
                 });
     }
 
+    /**
+     * joinの元テーブル（joinが使えば読込の結果に入れず、joinの結果に置き換える）
+     */
+    public record JoinInput(ComparableTable table, Set<ComparableTableJoin> joins, List<ComparableTableMappingTask> sources) {
+    }
 }

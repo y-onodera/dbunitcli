@@ -1,0 +1,3 @@
+$tableName$
+$rows:{row|$row:{k|$k$=$row.(k)$}; separator=","$
+}$

@@ -15,6 +15,7 @@ public class ComparableTableJoin {
     private final ComparableTableJoinCondition condition;
     private ComparableTable left;
     private ComparableTable right;
+    private boolean executed;
 
     public static Strategy outerJoin(final ConditionBuilder on) {
         return new OuterJoin(on);
@@ -42,6 +43,14 @@ public class ComparableTableJoin {
 
     public boolean isExecutable() {
         return this.left != null && this.right != null;
+    }
+
+    public boolean isExecuted() {
+        return this.executed;
+    }
+
+    public void executed() {
+        this.executed = true;
     }
 
     public Stream<Object[]> execute() {

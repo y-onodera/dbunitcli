@@ -167,6 +167,13 @@ public class ParameterizeTest {
         }
 
         @Test
+        public void testParamSettingOutputFilter() {
+            this.parameterize("setting/outputFilter", "settingOutputFilter.txt", "/unit", "-unit=record"
+                    , "-param.setting=" + RESOURCES_DIR + "/workspace/resources/setting/outputfilter/param_second.json");
+            Assertions.assertEquals(List.of("c"), this.listParamResult("setting/outputFilter"));
+        }
+
+        @Test
         public void testNoParameterize() {
             this.parameterize("noParameterize", "noParameterize.txt", "/unit/first.csv", "-parameterize=false");
             Assertions.assertEquals(List.of("$param.name$"), this.listParamResult("noParameterize"));

@@ -16,6 +16,10 @@ final class PendingTable {
      */
     private final List<AddSettingTableMetaData.Rows> sourceRows = new ArrayList<>();
     private final Set<ComparableTableJoin> joins = new LinkedHashSet<>();
+    /**
+     * 行を入れたタスク（入れた順）
+     */
+    private final Set<ComparableTableMappingTask> sources = new LinkedHashSet<>();
     private AddSettingTableMetaData metaData;
 
     PendingTable(final String groupTableName, final TableSplitter splitter) {
@@ -37,10 +41,16 @@ final class PendingTable {
     /**
      * 1つのソースの行を加える。テーブルは最後に加えたソースの設定で作る
      */
-    void add(final AddSettingTableMetaData metaData, final AddSettingTableMetaData.Rows rows, final List<ComparableTableJoin> joins) {
+    void add(final AddSettingTableMetaData metaData, final AddSettingTableMetaData.Rows rows, final List<ComparableTableJoin> joins
+            , final List<ComparableTableMappingTask> sources) {
         this.metaData = metaData;
         this.sourceRows.add(rows);
         this.joins.addAll(joins);
+        this.sources.addAll(sources);
+    }
+
+    List<ComparableTableMappingTask> sources() {
+        return List.copyOf(this.sources);
     }
 
     /**

@@ -368,6 +368,11 @@ public class CompareTest {
         }
 
         @Test
+        public void testSettingRegex() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareSettingRegex.txt"});
+        }
+
+        @Test
         public void testExcelWithSchema() {
             Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareXlsxAndXlsWithSchema.txt"});
         }

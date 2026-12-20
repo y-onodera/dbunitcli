@@ -19,7 +19,7 @@ public final class WrittenTables {
      */
     private final Map<String, String> splitTables = new HashMap<>();
 
-    private final Map<SplitKey, PendingTable> pendingTables = new LinkedHashMap<>();
+    private final Map<PendingKey, PendingTable> pendingTables = new LinkedHashMap<>();
 
     /**
      * テーブル（分割後のテーブルは分割のまとまり）ごとの、行を入れたタスク（入れた順）
@@ -46,12 +46,24 @@ public final class WrittenTables {
     }
 
     /**
-     * 行を保持するテーブルの、確定を待っている行。分割のまとまりと分割の設定ごとに、ソースをまたいでためる
-     * （分割しないテーブルは、設定が違っても同じテーブル名なら1つにまとめる）
+     * 行を保持するテーブルの、確定を待っている行。分割のまとまりと分割の設定、joinの左右のどちらに使うかごとに、ソースをまたいでためる
+     * （分割しないテーブルは、設定が違っても同じテーブル名なら1つにまとめる。joinのfilePath/rightFilePathで、同じテーブル名でも
+     * ファイルによってjoinに使うかどうかが分かれるため、joinの使い方が違うソースはまとめない）
      */
-    PendingTable pendingTable(final String groupTableName, final TableSplitter splitter) {
+    PendingTable pendingTable(final String groupTableName, final TableSplitter splitter, final AddSettingTableMetaData metaData
+            , final List<ComparableTableJoin> joins) {
         final TableSplitter key = splitter.isSplit() ? splitter : TableSplitter.NONE;
-        return this.pendingTables.computeIfAbsent(new SplitKey(groupTableName, key), _ -> new PendingTable(groupTableName, splitter));
+        final Set<ComparableTableJoin> leftOf = new HashSet<>();
+        final Set<ComparableTableJoin> rightOf = new HashSet<>();
+        joins.forEach(join -> {
+            if (join.getCondition().isLeft(metaData)) {
+                leftOf.add(join);
+            }
+            if (join.getCondition().isRight(metaData)) {
+                rightOf.add(join);
+            }
+        });
+        return this.pendingTables.computeIfAbsent(new PendingKey(groupTableName, key, leftOf, rightOf), _ -> new PendingTable(groupTableName, splitter));
     }
 
     /**
@@ -95,6 +107,10 @@ public final class WrittenTables {
     }
 
     private record SplitKey(String groupTableName, TableSplitter splitter) {
+    }
+
+    private record PendingKey(String groupTableName, TableSplitter splitter
+            , Set<ComparableTableJoin> leftOf, Set<ComparableTableJoin> rightOf) {
     }
 
     public static final class SplitState {

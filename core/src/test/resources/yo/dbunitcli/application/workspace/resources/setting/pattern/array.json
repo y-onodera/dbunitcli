@@ -1,0 +1,12 @@
+{
+  "settings": [
+    {
+      "name": ["item", "order"],
+      "exclude": ["name"]
+    },
+    {
+      "pattern": ["tem_", "der_"],
+      "exclude": ["value"]
+    }
+  ]
+}

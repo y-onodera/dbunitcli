@@ -1,0 +1,4 @@
+order_with_customer
+order_key=1,order_customer_id=10,order_amount=1000,customer_customer_id=10,customer_name=carol
+order_key=2,order_customer_id=20,order_amount=2000,customer_customer_id=20,customer_name=dave
+

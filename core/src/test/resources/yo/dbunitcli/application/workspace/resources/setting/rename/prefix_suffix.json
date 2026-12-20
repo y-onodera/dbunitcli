@@ -1,0 +1,18 @@
+{
+  "settings": [
+    {
+      "name": "item",
+      "prefix": "pre_"
+    },
+    {
+      "name": "order",
+      "suffix": "_suf"
+    },
+    {
+      "name": "item_detail",
+      "tableName": "detail",
+      "prefix": "p_",
+      "suffix": "_s"
+    }
+  ]
+}

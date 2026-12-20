@@ -1,0 +1,8 @@
+{
+  "import": [
+    {"path": "sub/import_detail.json", "outputFilterCombine": "and"}
+  ],
+  "outputFilter": {
+    "pattern": "item"
+  }
+}

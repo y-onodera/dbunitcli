@@ -1,0 +1,9 @@
+{
+  "settings": [
+    {
+      "name": "SAMPLE",
+      "prefix": "pre_",
+      "suffix": "_suf"
+    }
+  ]
+}

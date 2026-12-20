@@ -1,0 +1,12 @@
+{
+  "settings": [
+    {
+      "innerJoin": {
+        "left": "order",
+        "right": "customer",
+        "column": ["customer_id"],
+        "filePath": ".*/join/a/.*"
+      }
+    }
+  ]
+}

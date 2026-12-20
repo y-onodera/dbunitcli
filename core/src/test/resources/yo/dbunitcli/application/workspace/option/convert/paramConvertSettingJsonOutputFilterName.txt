@@ -1,0 +1,6 @@
+-src=src/test/resources/yo/dbunitcli/application/src/command/convert/settingjson/tables
+-srcType=csv
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/outputfilter/name_array.json
+-result=target/test-classes/yo/dbunitcli/application/command/convert/settingjson/output_filter_name
+-resultType=csv
+-outputEncoding=UTF-8

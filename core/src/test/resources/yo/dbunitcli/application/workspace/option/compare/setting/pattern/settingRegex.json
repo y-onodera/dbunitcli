@@ -1,0 +1,13 @@
+{
+  "settings": [
+    {
+      "pattern": {"regex": "item|order"},
+      "exclude": ["name"]
+    }
+  ],
+  "commonSettings": [
+    {
+      "keys": ["key"]
+    }
+  ]
+}
