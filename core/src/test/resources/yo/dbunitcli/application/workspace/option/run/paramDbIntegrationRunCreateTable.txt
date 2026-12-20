@@ -1,9 +1,6 @@
 -scriptType=sql
 -src=src/test/resources/yo/dbunitcli/application/src/command/run/db/ddl
--regExclude=create*
--jdbcUser=admin
--jdbcPass=admin
--jdbcUrl=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
+-regInclude=create*
 -template.encoding=UTF-8
 -templateVarStart=$
 -templateVarStop=$

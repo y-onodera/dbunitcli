@@ -1,9 +1,6 @@
 -scriptType=sql
 -src=src/test/resources/yo/dbunitcli/application/src/command/run/db/ddl
--regInclude=create*
--jdbcUser=admin
--jdbcPass=admin
--jdbcUrl=jdbc:postgresql://localhost:5433/test
+-regExclude=create*
 -template.encoding=UTF-8
 -templateVarStart=$
 -templateVarStop=$

@@ -1,9 +1,0 @@
--generateType=sql
--srcType=table
--src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
--op=REFRESH
--jdbcUser=admin
--jdbcPass=admin
--jdbcUrl=jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
--result=target/test-classes/yo/dbunitcli/application/command/db/h2/result/h2IntegrationGenerateSql
--resultPath=dml.sql

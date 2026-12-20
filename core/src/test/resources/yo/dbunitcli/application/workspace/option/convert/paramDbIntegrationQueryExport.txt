@@ -1,0 +1,4 @@
+-srcType=sql
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/sql/db/select
+-resultType=xlsx
+-exportEmptyTable=true

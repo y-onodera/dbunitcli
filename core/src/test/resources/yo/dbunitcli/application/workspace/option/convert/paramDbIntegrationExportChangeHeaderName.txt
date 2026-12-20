@@ -1,0 +1,5 @@
+-srcType=table
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
+-headerName=col1,col2,col3,col4,col5
+-resultType=xlsx
+-exportEmptyTable=true
