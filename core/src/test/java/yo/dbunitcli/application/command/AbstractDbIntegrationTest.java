@@ -10,6 +10,7 @@ import yo.dbunitcli.TestJdbc;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.sql.Connection;
@@ -23,6 +24,7 @@ import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
+import java.util.Properties;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -36,6 +38,12 @@ public abstract class AbstractDbIntegrationTest {
     private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String JDBC_USER = "admin";
     private static final String JDBC_PASS = "admin";
+    private static final List<List<String>> EXPORTED_DOCUMENTS = List.of(
+            List.of("id", "name", "owner", "version")
+            , List.of("1", "test.xlsx", "山田　太郎", "21")
+            , List.of("2", "test2.xls", "鈴木　一郎", "12")
+            , List.of("3", "test.csv", "山田　次郎", "3")
+            , List.of("4", "test.txt", "佐藤　三郎", "1"));
 
     // 文字列リテラルの上限（4000バイト）を越えるCLOB
     private static final String LONG_TEXT = "あ".repeat(1500);
@@ -157,13 +165,28 @@ public abstract class AbstractDbIntegrationTest {
     @Order(6)
     public void exportFromDB() throws IOException {
         Convert.main(this.args("/convert/paramDbIntegrationExport.txt", this.resultArg("result/export")));
-        Assertions.assertEquals(List.of(
-                List.of("id", "name", "owner", "version")
-                , List.of("1", "test.xlsx", "山田　太郎", "21")
-                , List.of("2", "test2.xls", "鈴木　一郎", "12")
-                , List.of("3", "test.csv", "山田　次郎", "3")
-                , List.of("4", "test.txt", "佐藤　三郎", "1")
-        ), this.readSheet("result/export/paramDbIntegrationExport.xlsx"));
+        Assertions.assertEquals(EXPORTED_DOCUMENTS, this.readSheet("result/export/paramDbIntegrationExport.xlsx"));
+    }
+
+    @Test
+    @Order(6)
+    public void exportFromDBWithJdbcProperties() throws IOException {
+        final File jdbcProperties = this.writeJdbcProperties("jdbcProperties/connection.properties", JDBC_PASS);
+        Convert.main(new String[]{"@" + PARAMETER_DIR + "/convert/paramDbIntegrationExport.txt"
+                , "-jdbcProperties=" + jdbcProperties.getAbsolutePath()
+                , this.resultArg("result/exportWithJdbcProperties")});
+        Assertions.assertEquals(EXPORTED_DOCUMENTS, this.readSheet("result/exportWithJdbcProperties/paramDbIntegrationExport.xlsx"));
+    }
+
+    @Test
+    @Order(6)
+    public void exportFromDBOverrideJdbcProperties() throws IOException {
+        final File jdbcProperties = this.writeJdbcProperties("jdbcProperties/wrongPass.properties", "wrong");
+        Convert.main(new String[]{"@" + PARAMETER_DIR + "/convert/paramDbIntegrationExport.txt"
+                , "-jdbcProperties=" + jdbcProperties.getAbsolutePath()
+                , "-jdbcPass=" + JDBC_PASS
+                , this.resultArg("result/exportOverrideJdbcProperties")});
+        Assertions.assertEquals(EXPORTED_DOCUMENTS, this.readSheet("result/exportOverrideJdbcProperties/paramDbIntegrationExport.xlsx"));
     }
 
     @Test
@@ -359,6 +382,22 @@ public abstract class AbstractDbIntegrationTest {
 
     private String resultArg(final String path) {
         return "-result=" + this.resultFile(path).getPath();
+    }
+
+    /**
+     * 接続先がDBごとに違うので、接続情報のファイルはテスト中に作る
+     */
+    private File writeJdbcProperties(final String path, final String pass) throws IOException {
+        final File file = this.resultFile(path);
+        Files.createDirectories(file.getParentFile().toPath());
+        final Properties properties = new Properties();
+        properties.setProperty("url", this.jdbcUrl());
+        properties.setProperty("user", JDBC_USER);
+        properties.setProperty("pass", pass);
+        try (final Writer writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.ISO_8859_1)) {
+            properties.store(writer, null);
+        }
+        return file;
     }
 
     private File resultFile(final String path) {
