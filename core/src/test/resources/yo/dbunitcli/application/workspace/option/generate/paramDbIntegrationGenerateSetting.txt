@@ -1,0 +1,4 @@
+-generateType=settings
+-srcType=table
+-src=src/test/resources/yo/dbunitcli/application/workspace/resources/table/db
+-resultPath=setting.json

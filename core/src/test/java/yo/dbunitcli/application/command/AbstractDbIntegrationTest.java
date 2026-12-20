@@ -1,0 +1,267 @@
+package yo.dbunitcli.application.command;
+
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.junit.jupiter.api.*;
+import yo.dbunitcli.TestJdbc;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+/**
+ * DBへの読み書きを、接続先だけを変えて同じ手順で確かめる。接続先ごとの差は子クラスの{@link #jdbcUrl()}と{@link #dbName()}だけに置く
+ */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+public abstract class AbstractDbIntegrationTest {
+
+    private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
+    private static final String JDBC_USER = "admin";
+    private static final String JDBC_PASS = "admin";
+
+    private Connection connection;
+    private Statement stmt;
+
+    protected abstract String jdbcUrl();
+
+    /**
+     * 出力先のフォルダ名
+     */
+    protected abstract String dbName();
+
+    @BeforeAll
+    public void setUp() throws SQLException {
+        Run.main(this.args("/run/paramDbIntegrationRunCreateTable.txt"));
+        Compare.main(this.compareArgs("-old.loadData=false"));
+        this.connection = DriverManager.getConnection(this.jdbcUrl(), JDBC_USER, JDBC_PASS);
+        this.stmt = this.connection.createStatement();
+    }
+
+    @AfterAll
+    public void tearDown() throws SQLException {
+        this.stmt.close();
+        this.connection.close();
+        Run.main(this.args("/run/paramDbIntegrationRunDropTable.txt"));
+    }
+
+    @Test
+    @Order(1)
+    public void cleanInsertToDB() throws SQLException {
+        Convert.main(this.args("/convert/paramDbIntegrationCleanInsert.txt"));
+        Compare.main(this.compareArgs());
+        Assertions.assertEquals(3, TestJdbc.count(this.stmt, "document"));
+    }
+
+    @Test
+    @Order(2)
+    public void deleteToDB() throws SQLException {
+        Convert.main(this.args("/convert/paramDbIntegrationDelete.txt"));
+        Compare.main(this.compareArgs("-old.loadData=false"));
+        Assertions.assertEquals(0, TestJdbc.count(this.stmt, "document"));
+    }
+
+    @Test
+    @Order(3)
+    public void insertToDB() throws SQLException {
+        Convert.main(this.args("/convert/paramDbIntegrationInsert.txt"));
+        Compare.main(this.compareArgs());
+        Assertions.assertEquals(3, TestJdbc.count(this.stmt, "document"));
+    }
+
+    @Test
+    @Order(4)
+    public void updateToDB() throws SQLException {
+        Convert.main(this.args("/convert/paramDbIntegrationUpdate.txt"));
+        Assertions.assertEquals(List.of(
+                List.of("1", "test.xlsx", "山田　太郎", "21")
+                , List.of("2", "test2.xls", "鈴木　一郎", "12")
+                , List.of("3", "test.csv", "山田　花子", "3")
+        ), this.selectDocuments());
+    }
+
+    @Test
+    @Order(5)
+    public void refreshToDB() throws SQLException {
+        Convert.main(this.args("/convert/paramDbIntegrationRefresh.txt"));
+        Assertions.assertEquals(List.of(
+                List.of("1", "test.xlsx", "山田　太郎", "21")
+                , List.of("2", "test2.xls", "鈴木　一郎", "12")
+                , List.of("3", "test.csv", "山田　次郎", "3")
+                , List.of("4", "test.txt", "佐藤　三郎", "1")
+        ), this.selectDocuments());
+    }
+
+    @Test
+    @Order(6)
+    public void exportFromDB() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationExport.txt", this.resultArg("result/export")));
+        Assertions.assertEquals(List.of(
+                List.of("id", "name", "owner", "version")
+                , List.of("1", "test.xlsx", "山田　太郎", "21")
+                , List.of("2", "test2.xls", "鈴木　一郎", "12")
+                , List.of("3", "test.csv", "山田　次郎", "3")
+                , List.of("4", "test.txt", "佐藤　三郎", "1")
+        ), this.readSheet("result/export/paramDbIntegrationExport.xlsx"));
+    }
+
+    @Test
+    @Order(6)
+    public void exportFromDBChangeHeaderName() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationExportChangeHeaderName.txt", this.resultArg("result/exportChangeHeaderName")));
+        Assertions.assertEquals(List.of(
+                List.of("col1", "col2", "col3", "col4")
+                , List.of("1", "test.xlsx", "山田　太郎", "21")
+                , List.of("2", "test2.xls", "鈴木　一郎", "12")
+                , List.of("3", "test.csv", "山田　次郎", "3")
+                , List.of("4", "test.txt", "佐藤　三郎", "1")
+        ), this.readSheet("result/exportChangeHeaderName/paramDbIntegrationExportChangeHeaderName.xlsx"));
+    }
+
+    @Test
+    @Order(6)
+    public void exportQuery() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationQueryExport.txt", this.resultArg("sql/result/queryExport")));
+        Assertions.assertEquals(List.of(
+                List.of("id", "name", "owner", "version")
+                , List.of("1", "test.xlsx", "山田　太郎", "21")
+                , List.of("2", "test2.xls", "鈴木　一郎", "12")
+                , List.of("3", "test.csv", "山田　次郎", "3")
+                , List.of("4", "test.txt", "佐藤　三郎", "1")
+        ), this.readSheet("sql/result/queryExport/paramDbIntegrationQueryExport.xlsx"));
+    }
+
+    @Test
+    @Order(6)
+    public void exportQueryChangeHeaderName() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationQueryExportChangeHeaderName.txt", this.resultArg("sql/result/queryExportChangeHeaderName")));
+        Assertions.assertEquals(List.of(
+                List.of("col1", "col2", "col3", "col4")
+                , List.of("1", "test.xlsx", "山田　太郎", "21")
+        ), this.readSheet("sql/result/queryExportChangeHeaderName/paramDbIntegrationQueryExportChangeHeaderName.xlsx"));
+    }
+
+    @Test
+    @Order(6)
+    public void exportEmptyTable() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationQueryExport.txt", this.resultArg("sql/result/exportEmptyTable"), "-Pid=999"));
+        Assertions.assertEquals(List.of(List.of("id", "name", "owner", "version"))
+                , this.readSheet("sql/result/exportEmptyTable/paramDbIntegrationQueryExport.xlsx"));
+    }
+
+    @Test
+    @Order(6)
+    public void notExportEmptyTable() throws IOException {
+        Convert.main(this.args("/convert/paramDbIntegrationQueryExport.txt", this.resultArg("sql/result/notExportEmptyTable"), "-Pid=999"
+                , "-exportEmptyTable=false"));
+        try (final Workbook workbook = WorkbookFactory.create(this.resultFile("sql/result/notExportEmptyTable/paramDbIntegrationQueryExport.xlsx"))) {
+            Assertions.assertEquals(0, workbook.getNumberOfSheets());
+        }
+    }
+
+    @Test
+    @Order(7)
+    public void runSql() throws SQLException {
+        Run.main(this.args("/run/paramDbIntegrationRunDml.txt"));
+        Assertions.assertEquals(List.of(
+                List.of("1", "test.xlsx", "山田　太郎", "11")
+                , List.of("2", "test.xls", "鈴木　一郎", "12")
+                , List.of("3", "test.csv", "山田　花子", "3")
+        ), this.selectDocuments());
+    }
+
+    @Test
+    @Order(8)
+    public void generateSetting() throws IOException {
+        Generate.main(this.args("/generate/paramDbIntegrationGenerateSetting.txt", this.resultArg("result/generateSetting")));
+        final String setting = this.readResult("result/generateSetting/setting.json").toLowerCase();
+        Assertions.assertTrue(setting.contains("\"name\" : \"document\""), setting);
+        Assertions.assertTrue(setting.contains("\"keys\":[\"id\"]"), setting);
+    }
+
+    @Test
+    @Order(9)
+    public void generateSql() throws IOException {
+        Generate.main(this.args("/generate/paramDbIntegrationGenerateSql.txt", this.resultArg("result/generateSql")));
+        // -resultPathはunit=tableのテーブルごとの出力先フォルダになる
+        final File[] files = Objects.requireNonNull(this.resultFile("result/generateSql/dml.sql").listFiles());
+        Assertions.assertEquals(1, files.length);
+        final String sql = Files.readString(files[0].toPath(), StandardCharsets.UTF_8).toLowerCase();
+        Assertions.assertTrue(sql.contains("delete from document where id = 3 ;"), sql);
+        Assertions.assertTrue(sql.contains("values (1 ,'test.xlsx' ,'山田　太郎' ,11 ,"), sql);
+    }
+
+    private String[] args(final String parameterFile, final String... overrides) {
+        return Stream.concat(Stream.of("@" + PARAMETER_DIR + parameterFile
+                                     , "-jdbcUrl=" + this.jdbcUrl()
+                                     , "-jdbcUser=" + JDBC_USER
+                                     , "-jdbcPass=" + JDBC_PASS)
+                             , Stream.of(overrides))
+                     .toArray(String[]::new);
+    }
+
+    private String[] compareArgs(final String... overrides) {
+        return this.args("/compare/paramDbIntegrationCompare.txt"
+                , Stream.concat(Stream.of(this.resultArg("compare/result")), Stream.of(overrides)).toArray(String[]::new));
+    }
+
+    private String resultArg(final String path) {
+        return "-result=" + this.resultFile(path).getPath();
+    }
+
+    private File resultFile(final String path) {
+        return new File("target/test-classes/yo/dbunitcli/application/command/db/" + this.dbName(), path);
+    }
+
+    private String readResult(final String path) throws IOException {
+        return Files.readString(this.resultFile(path).toPath(), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * idの順に、created以外の列を文字列で読む（日時の表し方はDBで異なるため比べない）
+     */
+    private List<List<String>> selectDocuments() throws SQLException {
+        final List<List<String>> result = new ArrayList<>();
+        try (final ResultSet rs = this.stmt.executeQuery("select id, name, owner, version from document order by id")) {
+            while (rs.next()) {
+                result.add(List.of(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 先頭シートの、先頭4列（created以外）を表示どおりの文字列で読む
+     */
+    private List<List<String>> readSheet(final String path) throws IOException {
+        final DataFormatter formatter = new DataFormatter();
+        try (final Workbook workbook = WorkbookFactory.create(this.resultFile(path))) {
+            final Sheet sheet = workbook.getSheetAt(0);
+            final List<List<String>> result = new ArrayList<>();
+            for (final Row row : sheet) {
+                // 列名の大文字・小文字はDBで異なるため小文字にそろえる
+                final boolean header = row.getRowNum() == 0;
+                result.add(IntStream.range(0, 4)
+                                    .mapToObj(row::getCell)
+                                    .map(cell -> cell == null ? "" : formatter.formatCellValue(cell))
+                                    .map(value -> header ? value.toLowerCase() : value)
+                                    .toList());
+            }
+            return result;
+        }
+    }
+}

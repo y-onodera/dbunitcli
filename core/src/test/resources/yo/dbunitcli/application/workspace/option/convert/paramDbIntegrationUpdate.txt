@@ -1,0 +1,4 @@
+-srcType=xlsx
+-src=src/test/resources/yo/dbunitcli/application/src/format/db/update
+-resultType=table
+-op=UPDATE
