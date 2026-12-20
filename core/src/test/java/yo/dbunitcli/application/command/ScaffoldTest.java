@@ -449,8 +449,9 @@ public class ScaffoldTest {
                         TestCase.this.scaffold("dataset/ddl-format", "-target=ddl",
                                                "-dataset.src=" + SRC_DIR, "-dataset.srcType=csv",
                                                "-datasetType=format");
-                final AssertionError error = org.junit.jupiter.api.Assertions.assertThrows(AssertionError.class, scaffold);
-                assertTrue(error.getMessage().contains("format"));
+                final RuntimeException error = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, scaffold);
+                // 検証エラーは終了コード2（-Ddbunitcli.noExit=trueのとき、その値のRuntimeException）
+                org.junit.jupiter.api.Assertions.assertEquals("2", error.getMessage());
             }
 
             @Test

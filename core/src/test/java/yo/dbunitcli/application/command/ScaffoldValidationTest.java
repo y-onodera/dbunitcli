@@ -5,9 +5,6 @@ import yo.dbunitcli.application.Command;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 class ScaffoldValidationTest extends AbstractValidationTest {
 
     @Override
@@ -37,10 +34,11 @@ class ScaffoldValidationTest extends AbstractValidationTest {
     }
 
     @Test
-    void datasetTypeFormatIsNotViolationButAssertionError() {
-        final AssertionError error = assertThrows(AssertionError.class
-                , () -> new Scaffold().exec(new String[]{"-datasetType=format"}));
-        assertEquals("-datasetType=format is not supported. use csv, xls, xlsx, fixed or table", error.getMessage());
+    void datasetTypeMustNotBeFormat() {
+        this.assertViolations(List.of(
+                        invalid("-datasetType", "expected one of [csv, xls, xlsx, table, fixed] but was 'format'")
+                        , invalid("-datasetEncoding", "unsupported encoding: 'xxx'"))
+                , "-datasetType=format", "-datasetEncoding=xxx");
     }
 
     @Test

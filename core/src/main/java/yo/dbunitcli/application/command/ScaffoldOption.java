@@ -53,6 +53,11 @@ public record ScaffoldOption(
 
     private static final String COMMAND_INPUT_PREFIX = "-commandInput.";
     private static final String DATASET_SRC_DIR = "src";
+    private static final Filter<ResultType> DATASET_TYPE_FILTER = Filter.exclude(ResultType.format);
+    private static final List<String> DATASET_TYPES = Arrays.stream(ResultType.values())
+                                                            .filter(DATASET_TYPE_FILTER)
+                                                            .map(Enum::name)
+                                                            .toList();
     private static final List<String> SCAFFOLD_TARGETS = Arrays.stream(ScaffoldTarget.values())
                                                                .map(Enum::name)
                                                                .toList();
@@ -60,13 +65,6 @@ public record ScaffoldOption(
     /** 雛型を出力できるtarget名（ScaffoldTargetの定数。parameterは含まない） */
     public static List<String> scaffoldTargets() {
         return SCAFFOLD_TARGETS;
-    }
-
-    public ScaffoldOption {
-        if (datasetType == ResultType.format) {
-            throw new AssertionError("-datasetType=format is not supported. use csv, xls, xlsx, fixed or table",
-                                     new IllegalArgumentException(String.valueOf(datasetType)));
-        }
     }
 
     public ScaffoldOption(final String resultFile, final ScaffoldDto dto, final Parameter param) {
@@ -163,6 +161,7 @@ public record ScaffoldOption(
     public List<Violation> validate() {
         return Option.concat(this.hasDataset() ? this.dataset.validate() : List.of()
                 , this.validateOneOf("-commandType", this.commandType, Type.values())
+                , this.validateOneOf("-datasetType", this.datasetType.name(), DATASET_TYPES)
                 , this.validateEncoding("-datasetEncoding", this.datasetEncoding)
                 , ScaffoldTarget.fixedColumnDef.name().equals(this.target)
                         ? this.validateFixedColumnDef(this.fixedLength, this.defaultLength, this.align)
@@ -196,7 +195,7 @@ public record ScaffoldOption(
                   final String key = COMMAND_INPUT_PREFIX + arg.substring(1, eqIdx > 0 ? eqIdx : arg.length());
                   result.put(key, eqIdx > 0 ? arg.substring(eqIdx + 1) : "true");
               });
-        result.put("-datasetType", this.datasetType, ResultType.class, Filter.exclude(ResultType.format), false);
+        result.put("-datasetType", this.datasetType, ResultType.class, DATASET_TYPE_FILTER, false);
         result.putWithDefault("-datasetEncoding", this.datasetEncoding, DataSetConverterOption.DEFAULT_OUTPUT_ENCODING);
         if (this.dataset != null) {
             result.addComponent("dataset", this.datasetParameters());
