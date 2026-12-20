@@ -1646,8 +1646,122 @@ public class ConvertTest {
             Assertions.assertTrue(userMaster.getValue(0, "$FILE_PATH").toString().endsWith("ComplexLayout.xlsx"));
         }
 
-        protected String[] getArgs(final String parameterFile) {
-            return new String[]{"@" + PARAMETER_DIR + parameterFile};
+        @Test
+        public void testSettingTargetOnly() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingTargetOnly.txt"));
+            Assertions.assertEquals(List.of("items.csv"), this.listResult("settingTargetOnly/true"));
+        }
+
+        @Test
+        public void testSettingTargetOnlyFalse() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingTargetOnly.txt"
+                    , "-settingTargetOnly=false"
+                    , "-result=" + this.getBaseDir() + "/convert/settingTargetOnly/false"));
+            Assertions.assertEquals(List.of("items.csv", "others.csv"), this.listResult("settingTargetOnly/false"));
+        }
+
+        @Test
+        public void testRegTableExclude() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertRegTableExclude.txt"));
+            Assertions.assertEquals(List.of("items.csv"), this.listResult("regTableExclude/result"));
+        }
+
+        @Test
+        public void testAppendCsv() throws Exception {
+            this.convertTwice("csv", "-resultType=csv");
+            Assertions.assertEquals("""
+                    "key","value"
+                    "1","a"
+                    "2","b"
+                    "1","a"
+                    "2","b"
+                    """, this.readResult("append/csv/items.csv"));
+        }
+
+        @Test
+        public void testAppendFixed() throws Exception {
+            this.convertTwice("fixed", "-resultType=fixed"
+                    , "-fixedColumnDef=src/test/resources/yo/dbunitcli/application/workspace/resources/fixed-column-def/fixed/fixedColumnDefChar.json"
+                    , "-fixedLengthType=char");
+            Assertions.assertEquals("""
+                    1    a        \s
+                    2    b        \s
+                    1    a        \s
+                    2    b        \s
+                    """, this.readResult("append/fixed/items.txt"));
+        }
+
+        @Test
+        public void testAppendFormat() throws Exception {
+            this.convertTwice("format", "-resultType=format", "-format=%-5s%-10s", "-outputExtension=txt");
+            Assertions.assertEquals("""
+                    1    a        \s
+                    2    b        \s
+                    1    a        \s
+                    2    b        \s
+                    """, this.readResult("append/format/items.txt"));
+        }
+
+        @Test
+        public void testAppendXlsSheet() throws Exception {
+            this.convertTwice("xlsSheet", "-resultType=xls", "-excelTable=SHEET");
+            this.assertAppendedSheet(this.loadXls("/convert/append/xlsSheet/paramConvertAppend.xls"));
+        }
+
+        @Test
+        public void testAppendXlsBook() throws Exception {
+            this.convertTwice("xlsBook", "-resultType=xls", "-excelTable=BOOK");
+            this.assertAppendedSheet(this.loadXls("/convert/append/xlsBook/items.xls"));
+        }
+
+        @Test
+        public void testAppendXlsxSheet() throws Exception {
+            this.convertTwice("xlsxSheet", "-resultType=xlsx", "-excelTable=SHEET");
+            this.assertAppendedSheet(this.loadXlsx("/convert/append/xlsxSheet/paramConvertAppend.xlsx"));
+        }
+
+        @Test
+        public void testAppendXlsxBook() throws Exception {
+            this.convertTwice("xlsxBook", "-resultType=xlsx", "-excelTable=BOOK");
+            this.assertAppendedSheet(this.loadXlsx("/convert/append/xlsxBook/items.xlsx"));
+        }
+
+        /**
+         * 出力先を空にしてから同じ出力先に2回変換する（2回目が追記になる）
+         */
+        private void convertTwice(final String resultDir, final String... resultArgs) {
+            final String result = this.getBaseDir() + "/convert/append/" + resultDir;
+            ConvertTest.clean(result);
+            final String[] args = Stream.concat(Stream.of("-result=" + result), Arrays.stream(resultArgs))
+                                        .toArray(String[]::new);
+            Convert.main(this.getArgs("/convert/paramConvertAppend.txt", args));
+            Convert.main(this.getArgs("/convert/paramConvertAppend.txt", args));
+        }
+
+        private void assertAppendedSheet(final ComparableDataSet actual) throws DataSetException {
+            Assertions.assertEquals(List.of("items"), List.of(actual.getTableNames()));
+            final ComparableTable items = actual.getTable("items");
+            Assertions.assertArrayEquals(new String[]{"key", "value"}, ConvertTest.getColumnNames(items));
+            Assertions.assertEquals(List.of("1", "2", "1", "2"), ConvertTest.keys(items));
+        }
+
+        private ComparableDataSet loadXls(final String resultFile) {
+            return new ComparableXlsDataSetProducer(
+                    ComparableDataSetParam.builder()
+                            .setSrc(new File(this.getBaseDir() + resultFile))
+                            .setSource(DataSourceType.xls)
+                            .build()).loadDataSet();
+        }
+
+        private List<String> listResult(final String resultDir) {
+            return Arrays.stream(Objects.requireNonNull(new File(this.getBaseDir() + "/convert/" + resultDir).list()))
+                         .sorted()
+                         .toList();
+        }
+
+        protected String[] getArgs(final String parameterFile, final String... overrides) {
+            return Stream.concat(Stream.of("@" + PARAMETER_DIR + parameterFile), Arrays.stream(overrides))
+                         .toArray(String[]::new);
         }
 
         protected String getBaseDir() {

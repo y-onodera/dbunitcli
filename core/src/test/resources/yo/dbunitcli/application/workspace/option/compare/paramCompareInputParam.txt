@@ -1,0 +1,6 @@
+-old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/inputparam/old
+-new.srcType=csvq
+-new.src=src/test/resources/yo/dbunitcli/application/workspace/resources/csvq/inputparam
+-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/inputparam/setting.json
+-Pid=1
+-result=target/test-classes/yo/dbunitcli/application/command/inputparam/result

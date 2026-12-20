@@ -264,6 +264,34 @@ public class CompareTest {
         public void testExcelWithSchema() {
             Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareXlsxAndXlsWithSchema.txt"});
         }
+
+        @Test
+        public void testResultPath() {
+            final File resultDir = new File(this.getResultBase(), "target/test-classes/yo/dbunitcli/application/command/resultpath/result");
+            CompareTest.clean(resultDir.getPath());
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultPath.txt"});
+            Assertions.assertTrue(new File(resultDir, "diffReport.xlsx").exists());
+            Assertions.assertFalse(new File(resultDir, "result.xlsx").exists());
+        }
+
+        @Test
+        public void testInputParam() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareInputParam.txt"});
+        }
+
+        @Test
+        public void testInputParamChangeQuery() {
+            final RuntimeException ex = Assertions.assertThrows(RuntimeException.class
+                    , () -> Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareInputParam.txt", "-Pid=2"}));
+            Assertions.assertEquals("1", ex.getMessage());
+        }
+
+        /**
+         * -resultの相対パスの基準ディレクトリ
+         */
+        protected String getResultBase() {
+            return ".";
+        }
     }
 
     @Nested
@@ -289,6 +317,11 @@ public class CompareTest {
             CompareTest.copy(RESOURCES_DIR + "/expect", TOP_DIR + "dataset/" + RESOURCES_DIR + "/expect");
             getReplace().execute();
             CompareTest.replaceXlsxPaths(TOP_DIR + "dataset/" + RESOURCES_DIR + "/expect", TOP_DIR + "dataset/src/test/resources");
+        }
+
+        @Override
+        protected String getResultBase() {
+            return TOP_DIR + "result";
         }
 
         private static Replace getReplace() {
@@ -324,6 +357,11 @@ public class CompareTest {
             CompareTest.replaceXlsxPaths(TEMP_DIR + "/base/" + RESOURCES_DIR + "/expect", TEMP_DIR + "/base/src/test/resources");
         }
 
+        @Override
+        protected String getResultBase() {
+            return TEMP_DIR + "/base";
+        }
+
         private static Replace getReplace() {
             final Replace replace = new Replace();
             replace.setDir(new File(TEMP_DIR + "/base/" + RESOURCES_DIR + "/expect"));
@@ -349,6 +387,11 @@ public class CompareTest {
             newProperty.put(FileResources.PROPERTY_RESULT_BASE, TEMP_DIR + "/result");
             System.setProperties(newProperty);
             CompareTest.clean(TEMP_DIR + "/result");
+        }
+
+        @Override
+        protected String getResultBase() {
+            return TEMP_DIR + "/result";
         }
 
     }

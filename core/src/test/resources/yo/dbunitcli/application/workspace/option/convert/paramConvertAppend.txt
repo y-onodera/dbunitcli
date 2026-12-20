@@ -1,0 +1,4 @@
+-src=src/test/resources/yo/dbunitcli/application/src/command/convert/tables/items.csv
+-srcType=csv
+-append=true
+-outputEncoding=UTF-8
