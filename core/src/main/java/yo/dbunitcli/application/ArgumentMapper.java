@@ -70,6 +70,16 @@ public record ArgumentMapper(String prefix, ArgumentFunction function, ArgumentF
                 .toArray(String[]::new);
     }
 
+    /**
+     * 引数を並べたテキスト中の${env.…}を置換する。テンプレートとして描画する前に置換しないと、${が描画の構文エラーになる
+     */
+    public static String replaceEnv(final String text) {
+        if (!ENV_VARIABLE.matcher(text).find()) {
+            return text;
+        }
+        return ArgumentMapper.replaceEnv(text, ArgumentMapper.loadEnv());
+    }
+
     private static String replaceEnv(final String arg, final Properties env) {
         final Matcher matcher = ENV_VARIABLE.matcher(arg);
         final StringBuilder result = new StringBuilder();

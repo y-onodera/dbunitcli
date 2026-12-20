@@ -159,6 +159,19 @@ public class ParameterizeTest {
         }
 
         @Test
+        public void testEnvReplace() throws Throwable {
+            ParameterizeTest.clean(this.paramResult("env").getPath());
+            this.withEnv(() -> Parameterize.main(new String[]{
+                    "-param.src=${env.commandSrcDir}/parameterize/unit"
+                    , "-param.srcType=${env.csv}"
+                    , "-cmd=${env.convert}"
+                    , "-template=${env.parameterizeTemplateDir}/envRecord.txt"
+                    , "-unit=${env.record}"
+                    , "-P=dir=${env.record}"}));
+            Assertions.assertEquals(List.of("a", "b", "c"), this.listParamResult("env/record"));
+        }
+
+        @Test
         public void testEnvReplaceParamSrcTypeNone() throws Throwable {
             ParameterizeTest.clean(this.paramResult("env/none").getPath());
             this.withEnv(() -> Parameterize.main(new String[]{

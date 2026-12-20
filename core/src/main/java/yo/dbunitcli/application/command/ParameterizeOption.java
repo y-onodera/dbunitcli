@@ -142,10 +142,11 @@ public record ParameterizeOption(
     }
 
     public String[] createArgs(final Parameter aParam) {
+        final String templateArgs = ArgumentMapper.replaceEnv(this.getTemplateArgs(aParam));
         final String parameterList = Boolean.parseBoolean(this.parameterize())
                 ? this.templateOption.getTemplateRender()
-                .render(this.getTemplateArgs(aParam), aParam)
-                : this.getTemplateArgs(aParam);
+                .render(templateArgs, aParam)
+                : templateArgs;
         final String[] result = parameterList.split("\\r?\\n");
         if (this.args.isEmpty()) {
             return result;
