@@ -17,9 +17,9 @@ import java.util.stream.Collectors;
 public interface Option {
 
     /**
-     * join した部品のうち、前の部品にも同じ値が渡っているキー。値だけを見る検証は前の部品で済んでいるので行わない
+     * joinした部品の検証中に済ませた単一キーのチェック。同じキー・同じ値への同じチェックは部品をまたいで1回だけ行う
      */
-    ScopedValue<Set<String>> CHECKED_KEYS = ScopedValue.newInstance();
+    ScopedValue<Set<Check>> CHECKED = ScopedValue.newInstance();
 
     ParametersBuilder toParametersBuilder();
 
@@ -40,7 +40,7 @@ public interface Option {
 
     // 違反の文言はpicocliのエラー表示に揃える
     default List<Violation> validateRequired(final String key, final String value) {
-        if (Strings.isNotEmpty(value) || this.isCheckedElsewhere(key)) {
+        if (Strings.isNotEmpty(value) || this.alreadyChecked("required", key, value)) {
             return List.of();
         }
         return List.of(new Violation(List.of(this.optionName(key))
@@ -80,7 +80,7 @@ public interface Option {
     }
 
     default List<Violation> validateOneOf(final String key, final String value, final Collection<String> candidates) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || candidates.contains(value)) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("oneOf" + candidates, key, value) || candidates.contains(value)) {
             return List.of();
         }
         return this.invalidValue(key, "expected one of " + candidates + " but was '" + value + "'");
@@ -96,7 +96,7 @@ public interface Option {
 
     default List<Violation> validateOneOfIgnoreCase(final String key, final String value
             , final Collection<String> candidates) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || candidates.stream().anyMatch(value::equalsIgnoreCase)) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("oneOfIgnoreCase" + candidates, key, value) || candidates.stream().anyMatch(value::equalsIgnoreCase)) {
             return List.of();
         }
         return this.invalidValue(key, "expected one of " + candidates + " (case-insensitive) but was '" + value + "'");
@@ -104,7 +104,7 @@ public interface Option {
 
     // 型変換は値を使う所で行うため、変換できることをここで確かめる（文言はpicocliの型変換エラーに揃える）
     default List<Violation> validateBoolean(final String key, final String value) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)
+        if (Strings.isEmpty(value) || this.alreadyChecked("boolean", key, value)
                 || "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)) {
             return List.of();
         }
@@ -116,7 +116,7 @@ public interface Option {
     }
 
     default List<Violation> validateInteger(final String key, final String value, final int min) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("integer>=" + min, key, value)) {
             return List.of();
         }
         try {
@@ -146,7 +146,7 @@ public interface Option {
     }
 
     default List<Violation> validateDecimal(final String key, final String value) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("decimal", key, value)) {
             return List.of();
         }
         try {
@@ -161,7 +161,7 @@ public interface Option {
      * カンマ区切りの整数（-fixedLength等）
      */
     default List<Violation> validateIntegers(final String key, final String value) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("integers", key, value)) {
             return List.of();
         }
         for (final String it : value.split(",")) {
@@ -175,14 +175,14 @@ public interface Option {
     }
 
     default List<Violation> validateSingleChar(final String key, final String value) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || value.length() == 1) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("singleChar", key, value) || value.length() == 1) {
             return List.of();
         }
         return this.invalidValue(key, "expected a single character but was '" + value + "'");
     }
 
     default List<Violation> validateEncoding(final String key, final String value) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("encoding", key, value)) {
             return List.of();
         }
         try {
@@ -196,7 +196,7 @@ public interface Option {
     }
 
     default List<Violation> validatePattern(final String key, final String value) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key)) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("pattern", key, value)) {
             return List.of();
         }
         try {
@@ -207,8 +207,12 @@ public interface Option {
         }
     }
 
-    default boolean isCheckedElsewhere(final String key) {
-        return CHECKED_KEYS.isBound() && CHECKED_KEYS.get().contains(this.optionName(key));
+    /**
+     * {@link #CHECKED}が束縛されていれば、同じチェックが済んでいるかを返し、済んでいなければ済んだものとして記録する。
+     * 接頭辞付きで上書きされて値が違えば別のチェックとして扱う
+     */
+    default boolean alreadyChecked(final String kind, final String key, final String value) {
+        return CHECKED.isBound() && !CHECKED.get().add(new Check(kind, this.optionName(key), value));
     }
 
     default List<Violation> invalidValue(final String key, final String reason) {
@@ -220,7 +224,7 @@ public interface Option {
      * 指定されているときだけ、実行時と同じ探し方で存在を確認する
      */
     default List<Violation> validateFileExists(final String key, final String value, final BaseDir baseDir) {
-        if (Strings.isEmpty(value) || this.isCheckedElsewhere(key) || baseDir.search(value).exists()) {
+        if (Strings.isEmpty(value) || this.alreadyChecked("file:" + baseDir, key, value) || baseDir.search(value).exists()) {
             return List.of();
         }
         return this.invalidValue(key, "file not found: '" + value + "'");
@@ -587,6 +591,9 @@ public interface Option {
      * 検証の違反。optionsは違反に関わるオプション名（prefix付き）で、GUIでは該当する入力欄にmessageを表示する
      */
     record Violation(List<String> options, String message) {
+    }
+
+    record Check(String kind, String option, String value) {
     }
 
     /**

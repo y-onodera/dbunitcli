@@ -248,6 +248,12 @@ class ConvertValidationTest extends AbstractValidationTest {
             ConvertValidationTest.this.assertViolation(invalid("-src.encoding", "unsupported encoding: 'xxx'")
                     , "-src.srcType=sql", "-src.jdbcUrl=jdbc:h2:mem:test", "-src.encoding=xxx");
         }
+
+        @Test
+        void encodingOverriddenByPrefixedOptionIsValidatedOnce() {
+            ConvertValidationTest.this.assertViolation(invalid("-src.encoding", "unsupported encoding: 'xxx'")
+                    , "-src.srcType=sql", "-src.jdbcUrl=jdbc:h2:mem:test", "-encoding=yyy", "-src.encoding=xxx");
+        }
     }
 
     @Nested

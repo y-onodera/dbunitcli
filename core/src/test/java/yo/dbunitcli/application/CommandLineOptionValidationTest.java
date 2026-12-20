@@ -498,7 +498,7 @@ class CommandLineOptionValidationTest {
     class JoinedOption {
 
         @Test
-        void singleKeyCheckOfKeyOwnedByPreviousOptionIsSkipped() {
+        void sameCheckOfSameKeyAndValueIsSkipped() {
             final ComparableDataSetParamOption option = ComparableDataSetParamOption.join(
                     new EncodingOption("src", "xxx")
                     , new DuplicateKeyOption("src", "xxx", "", "yyy"));
@@ -508,7 +508,17 @@ class CommandLineOptionValidationTest {
         }
 
         @Test
-        void multiKeyCheckIncludingKeyOwnedByPreviousOptionIsNotSkipped() {
+        void sameKeyWithDifferentValueIsCheckedAgain() {
+            final ComparableDataSetParamOption option = ComparableDataSetParamOption.join(
+                    new EncodingOption("src", "xxx")
+                    , new DuplicateKeyOption("src", "zzz", "", ""));
+            assertEquals(List.of("Invalid value for option '-src.encoding': unsupported encoding: 'xxx'"
+                            , "Invalid value for option '-src.encoding': unsupported encoding: 'zzz'")
+                    , messages(option.validate()));
+        }
+
+        @Test
+        void multiKeyCheckIsNotSkipped() {
             final ComparableDataSetParamOption option = ComparableDataSetParamOption.join(
                     new EncodingOption("src", "UTF-8")
                     , new DuplicateKeyOption("src", "UTF-8", "x", ""));
@@ -517,7 +527,7 @@ class CommandLineOptionValidationTest {
         }
 
         @Test
-        void keyValidatedButNotOwnedIsNotSkipped() {
+        void checkNotDoneByPreviousOptionIsNotSkipped() {
             final ComparableDataSetParamOption option = ComparableDataSetParamOption.join(
                     new HeaderNameOption("src", new DataSetLoadDto())
                     , new FixedOption("src", new DataSetLoadDto()));
