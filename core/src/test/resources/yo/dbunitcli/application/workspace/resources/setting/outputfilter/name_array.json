@@ -1,0 +1,5 @@
+{
+  "outputFilter": {
+    "name": ["item", "order"]
+  }
+}

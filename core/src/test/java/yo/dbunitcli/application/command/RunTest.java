@@ -123,6 +123,16 @@ public class RunTest {
         }
 
         @Test
+        public void testAntRunSettingRegex() {
+            RunTest.cmd = "ant";
+            final File result = new File(this.getResult(), "setting/regex");
+            RunTest.clean(result.getPath());
+            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunAntSettingRegex.txt"});
+            Assertions.assertTrue(new File(result, "top.txt").exists());
+            Assertions.assertFalse(new File(result, "sub.txt").exists());
+        }
+
+        @Test
         public void testSqlRunWithTemplateGroup() throws Exception {
             final String url = "jdbc:h2:mem:runTemplateGroup;DB_CLOSE_DELAY=-1";
             try (final Connection conn = DriverManager.getConnection(url, "sa", "sa");

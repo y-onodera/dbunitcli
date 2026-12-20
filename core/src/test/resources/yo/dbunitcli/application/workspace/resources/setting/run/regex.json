@@ -1,0 +1,8 @@
+{
+  "settings": [
+    {
+      "pattern": {"regex": "recur.*"},
+      "filter": ["RELATIVE_PATH == 'build.xml'"]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+-srcType=csv
+-src=src/test/resources/yo/dbunitcli/application/src/command/generate/settingjson/join
+-recursive=true
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/join/setting_right_file_path.json
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/settingjson/rows.txt
+-template.encoding=UTF-8
+-templateParameterAttribute=
+-unit=table
+-outputEncoding=UTF-8
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/settingjson/result/$tableName$.txt

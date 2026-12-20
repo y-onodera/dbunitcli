@@ -499,6 +499,19 @@ public class ScaffoldTest {
             }
 
             @Test
+            public void testDatasetSettingPrefixSuffix() throws Exception {
+                final String setting = "src/test/resources/yo/dbunitcli/application/workspace/resources/setting/rename/scaffold_prefix_suffix.json";
+                TestCase.this.scaffold("dataset/setting-prefix-suffix", "-target=xlsxSchema", "-parameter=xlsxSchema",
+                                       "-dataset.src=" + SRC_DIR, "-dataset.srcType=csv", "-dataset.setting=" + setting);
+                final File[] files = TestCase.this.resultFile("dataset/setting-prefix-suffix", "src").listFiles();
+                assertNotNull(files);
+                assertEquals(List.of("pre_SAMPLE_suf.csv"), Arrays.stream(files).map(File::getName).toList());
+                final List<String> lines = Files.readAllLines(
+                        TestCase.this.resultFile("dataset/setting-prefix-suffix", "option/xlsxSchema.param").toPath(), StandardCharsets.UTF_8);
+                assertTrue(lines.contains("-src.setting=" + setting));
+            }
+
+            @Test
             public void testDatasetTypeCsvCreatesSrcCsv() throws Exception {
                 TestCase.this.scaffold("dataset/ddl-csv", "-target=ddl", "-parameter=ddl", "-template=ddl",
                                        "-dataset.src=" + SRC_DIR, "-dataset.srcType=csv",

@@ -1,0 +1,5 @@
+order
+key=3,customer_id=10,amount=3000
+key=1,customer_id=10,amount=1000
+key=2,customer_id=20,amount=2000
+

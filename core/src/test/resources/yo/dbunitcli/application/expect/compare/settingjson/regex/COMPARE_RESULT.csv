@@ -1,0 +1,2 @@
+"OLD_PATH","NEW_PATH","TARGET_NAME","DIFF","OLD_VALUE","NEW_VALUE","COLUMN_INDEX","DIFF_ROWS"
+"src/test/resources/yo/dbunitcli/application/src/command/compare/settingjson/old","src/test/resources/yo/dbunitcli/application/src/command/compare/settingjson/new","item_detail","MODIFY_VALUE","name","name","1","1"

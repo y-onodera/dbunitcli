@@ -88,7 +88,11 @@ public class ComparableTableMapperSingle implements ComparableTableMapper {
     @Override
     public void endTable() {
         this.written.put(this.metaData.getTableName(), this.getAddRowCount());
-        this.written.wrote(this.groupTableName, this.sources);
+        final boolean pending = !(this.enableRowProcessing && this.startTable);
+        // joinの元テーブルに行を入れたタスクは、joinが使わなかったときだけこのテーブルに行を入れたとする（ComparableTableMappingContext#putUnusedJoinInputs）
+        if (!pending || this.joins.isEmpty()) {
+            this.written.wrote(this.groupTableName, this.sources);
+        }
         if (this.splitter.isSplit()) {
             this.written.putSplitTable(this.baseMetaData.getTableName(), this.groupTableName);
             // 行を保持して分割するテーブルの分割後の名前は、分割を確定させるときに記録する
@@ -96,7 +100,7 @@ public class ComparableTableMapperSingle implements ComparableTableMapper {
                 this.written.putSplitTable(this.metaData.getTableName(), this.groupTableName);
             }
         }
-        if (this.enableRowProcessing && this.startTable) {
+        if (!pending) {
             try {
                 this.converter.endTable();
             } catch (final DataSetException e) {
@@ -106,8 +110,9 @@ public class ComparableTableMapperSingle implements ComparableTableMapper {
             // 行を保持するテーブルは、読込の終わりに同じテーブルに入るすべてのソースの行をまとめて1回だけ確定させる
             // （分割するテーブルは、行を流しながら分割する場合と同じくソースをまたいで、並べ替えてから分割する）。
             // joinへは確定させたときに渡す（ComparableTableMappingContext#flushPendingTables）
-            this.written.pendingTable(this.groupTableName, this.splitter)
-                        .add(this.baseMetaData, this.baseMetaData.distinct(new AddSettingTableMetaData.Rows(this.rows, this.originalRowIndexes)), this.joins);
+            this.written.pendingTable(this.groupTableName, this.splitter, this.baseMetaData, this.joins)
+                        .add(this.baseMetaData, this.baseMetaData.distinct(new AddSettingTableMetaData.Rows(this.rows, this.originalRowIndexes)), this.joins
+                             , this.sources);
         }
     }
 

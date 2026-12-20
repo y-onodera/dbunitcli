@@ -1,0 +1,8 @@
+{
+  "settings": [
+    {
+      "pattern": {"string": "cust", "filePath": ".*/b/.*"},
+      "tableName": "customer_b"
+    }
+  ]
+}

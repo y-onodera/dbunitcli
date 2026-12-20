@@ -1,0 +1,7 @@
+-src=src/test/resources/yo/dbunitcli/application/src/command/convert/settingjson/join
+-srcType=csv
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/join/setting_right_file_path.json
+-result=target/test-classes/yo/dbunitcli/application/command/convert/settingjson/join_right_file_path
+-resultType=csv
+-outputEncoding=UTF-8
+-recursive=true

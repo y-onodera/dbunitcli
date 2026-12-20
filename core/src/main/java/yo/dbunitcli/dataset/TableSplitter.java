@@ -21,9 +21,13 @@ public record TableSplitter(TableRenameStrategy renameFunction, List<String> bre
     }
 
     /**
-     * 分割前のテーブル名からno番目の分割後のテーブル名
+     * 分割前のテーブル名からno番目の分割後のテーブル名。
+     * 分割しない場合の名前の変更は{@link TableSeparator#rename(String)}で済んでいるので、ここで重ねて付けない
      */
     public String tableName(final String baseTableName, final int no) {
+        if (!this.isSplit()) {
+            return baseTableName;
+        }
         return this.renameFunction.renameFunction().apply(baseTableName, no);
     }
 

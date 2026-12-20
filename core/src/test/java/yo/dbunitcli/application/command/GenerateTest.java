@@ -125,6 +125,15 @@ public class GenerateTest {
         }
 
         @Test
+        public void testGenerateFromJoinRightFilePath() throws Exception {
+            Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateSettingJoinRightFilePath.txt"});
+            GenerateTest.subDirectory = "generate/settingjson";
+            this.assertGenerateFileEquals("order_with_customer.txt", "UTF-8");
+            this.assertGenerateFileEquals("order.txt", "UTF-8");
+            this.assertGenerateFileEquals("customer.txt", "UTF-8");
+        }
+
+        @Test
         public void testGenerateTxtPerTable() throws Exception {
             Generate.main(new String[]{"@" + GenerateTest.PARAMETER_DIR + "/generate/paramGenerateTxtPerTable.txt"});
             GenerateTest.subDirectory = "generate/table";

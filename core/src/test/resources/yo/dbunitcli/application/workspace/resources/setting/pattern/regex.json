@@ -1,0 +1,12 @@
+{
+  "settings": [
+    {
+      "pattern": {"regex": "item|order"},
+      "exclude": ["name"]
+    },
+    {
+      "pattern": {"regex": ".*_detail", "exclude": ["order_detail"]},
+      "exclude": ["value"]
+    }
+  ]
+}

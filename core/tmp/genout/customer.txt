@@ -1,0 +1,6 @@
+customer
+customer_id=10,name=carol
+customer_id=20,name=dave
+customer_id=10,name=alice
+customer_id=20,name=bob
+

@@ -1715,6 +1715,146 @@ public class ConvertTest {
         }
 
         @Test
+        public void testSettingJsonOutputFilterImportDefault() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonOutputFilterImport.txt"));
+            Assertions.assertEquals(List.of("item_detail.csv"), this.listResult("settingjson/import_default"));
+        }
+
+        @Test
+        public void testSettingJsonOutputFilterImportAnd() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonOutputFilterImport.txt"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/outputfilter/import_and.json"
+                    , "-result=" + this.getBaseDir() + "/convert/settingjson/import_and"));
+            Assertions.assertEquals(List.of("item_detail.csv"), this.listResult("settingjson/import_and"));
+        }
+
+        @Test
+        public void testSettingJsonOutputFilterImportOr() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonOutputFilterImport.txt"
+                    , "-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/outputfilter/import_or.json"
+                    , "-result=" + this.getBaseDir() + "/convert/settingjson/import_or"));
+            Assertions.assertEquals(List.of("item.csv", "item_detail.csv", "order_detail.csv"), this.listResult("settingjson/import_or"));
+        }
+
+        @Test
+        public void testSettingJsonOutputFilterName() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonOutputFilterName.txt"));
+            Assertions.assertEquals(List.of("item.csv", "order.csv"), this.listResult("settingjson/output_filter_name"));
+        }
+
+        @Test
+        public void testSettingJsonPatternRegex() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonPatternRegex.txt"));
+            Assertions.assertEquals("""
+                    "key","value"
+                    "1","100"
+                    "2","200"
+                    """, this.readResult("settingjson/regex/item.csv"));
+            Assertions.assertEquals("""
+                    "key","value"
+                    "1","1000"
+                    "2","2000"
+                    """, this.readResult("settingjson/regex/order.csv"));
+            Assertions.assertEquals("""
+                    "key","name"
+                    "1","pen-red"
+                    "2","note-a5"
+                    """, this.readResult("settingjson/regex/item_detail.csv"));
+            Assertions.assertEquals("""
+                    "key","name","value"
+                    "1","first-1","500"
+                    "2","second-1","600"
+                    """, this.readResult("settingjson/regex/order_detail.csv"));
+        }
+
+        @Test
+        public void testSettingJsonPatternArray() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonPatternArray.txt"));
+            Assertions.assertEquals("""
+                    "key","value"
+                    "1","100"
+                    "2","200"
+                    """, this.readResult("settingjson/array/item.csv"));
+            Assertions.assertEquals("""
+                    "key","value"
+                    "1","1000"
+                    "2","2000"
+                    """, this.readResult("settingjson/array/order.csv"));
+            Assertions.assertEquals("""
+                    "key","name"
+                    "1","pen-red"
+                    "2","note-a5"
+                    """, this.readResult("settingjson/array/item_detail.csv"));
+            Assertions.assertEquals("""
+                    "key","name"
+                    "1","first-1"
+                    "2","second-1"
+                    """, this.readResult("settingjson/array/order_detail.csv"));
+        }
+
+        @Test
+        public void testSettingJsonPatternFilePath() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonPatternFilePath.txt"));
+            Assertions.assertEquals(List.of("customer.csv", "customer_b.csv", "order.csv"), this.listResult("settingjson/pattern_file_path"));
+            Assertions.assertEquals("""
+                    "customer_id","name"
+                    "10","alice"
+                    "20","bob"
+                    """, this.readResult("settingjson/pattern_file_path/customer.csv"));
+            Assertions.assertEquals("""
+                    "customer_id","name"
+                    "10","carol"
+                    "20","dave"
+                    """, this.readResult("settingjson/pattern_file_path/customer_b.csv"));
+        }
+
+        @Test
+        public void testSettingJsonJoinFilePath() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonJoinFilePath.txt"));
+            Assertions.assertEquals(List.of("customer.csv", "order.csv", "order_with_customer.csv"), this.listResult("settingjson/join_file_path"));
+            Assertions.assertEquals("""
+                    "order_key","order_customer_id","order_amount","customer_customer_id","customer_name"
+                    "1","10","1000","10","alice"
+                    "2","20","2000","20","bob"
+                    """, this.readResult("settingjson/join_file_path/order_with_customer.csv"));
+            Assertions.assertEquals("""
+                    "key","customer_id","amount"
+                    "3","10","3000"
+                    """, this.readResult("settingjson/join_file_path/order.csv"));
+            Assertions.assertEquals("""
+                    "customer_id","name"
+                    "10","carol"
+                    "20","dave"
+                    """, this.readResult("settingjson/join_file_path/customer.csv"));
+        }
+
+        @Test
+        public void testSettingJsonJoinRightFilePath() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonJoinRightFilePath.txt"));
+            Assertions.assertEquals(List.of("customer.csv", "order.csv", "order_with_customer.csv"), this.listResult("settingjson/join_right_file_path"));
+            Assertions.assertEquals("""
+                    "order_key","order_customer_id","order_amount","customer_customer_id","customer_name"
+                    "1","10","1000","10","carol"
+                    "2","20","2000","20","dave"
+                    """, this.readResult("settingjson/join_right_file_path/order_with_customer.csv"));
+            Assertions.assertEquals("""
+                    "key","customer_id","amount"
+                    "3","10","3000"
+                    """, this.readResult("settingjson/join_right_file_path/order.csv"));
+            Assertions.assertEquals("""
+                    "customer_id","name"
+                    "10","alice"
+                    "20","bob"
+                    """, this.readResult("settingjson/join_right_file_path/customer.csv"));
+        }
+
+        @Test
+        public void testSettingJsonPrefixSuffix() throws Exception {
+            Convert.main(this.getArgs("/convert/paramConvertSettingJsonPrefixSuffix.txt"));
+            Assertions.assertEquals(List.of("order_detail.csv", "order_suf.csv", "p_detail_s.csv", "pre_item.csv"), this.listResult("settingjson/prefix_suffix"));
+        }
+
+        @Test
         public void testAppendCsv() throws Exception {
             this.convertTwice("csv", "-resultType=csv");
             Assertions.assertEquals("""
