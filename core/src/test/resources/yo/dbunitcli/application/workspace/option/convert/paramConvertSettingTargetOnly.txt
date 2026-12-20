@@ -1,0 +1,7 @@
+-src=src/test/resources/yo/dbunitcli/application/src/command/convert/tables
+-srcType=csv
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/settingtargetonly/setting.json
+-settingTargetOnly=true
+-result=target/test-classes/yo/dbunitcli/application/command/convert/settingTargetOnly/true
+-resultType=csv
+-outputEncoding=UTF-8

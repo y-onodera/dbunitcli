@@ -1,0 +1,5 @@
+<project name="recursiveSub" default="touch">
+    <target name="touch">
+        <touch file="target/test-classes/yo/dbunitcli/application/ant/${outDir}/sub.txt" mkdirs="true"/>
+    </target>
+</project>

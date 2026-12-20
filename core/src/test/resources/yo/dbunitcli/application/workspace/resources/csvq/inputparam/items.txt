@@ -1,0 +1,6 @@
+SELECT
+    *
+FROM
+    CSVREAD('src/test/resources/yo/dbunitcli/application/src/command/compare/inputparam/source/items.csv',null,'charset=UTF-8')
+WHERE
+    id = '$param.id$'

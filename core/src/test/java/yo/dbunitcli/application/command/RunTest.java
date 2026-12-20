@@ -96,6 +96,27 @@ public class RunTest {
             this.assertGenerateFileEquals("replace/replace-property.txt");
         }
 
+        @Test
+        public void testAntRunRecursive() {
+            RunTest.cmd = "ant";
+            final File result = new File(this.getResult(), "recursive/true");
+            RunTest.clean(result.getPath());
+            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunAntRecursive.txt"});
+            Assertions.assertTrue(new File(result, "top.txt").exists());
+            Assertions.assertTrue(new File(result, "sub.txt").exists());
+        }
+
+        @Test
+        public void testAntRunNotRecursive() {
+            RunTest.cmd = "ant";
+            final File result = new File(this.getResult(), "recursive/false");
+            RunTest.clean(result.getPath());
+            Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunAntRecursive.txt"
+                    , "-src.recursive=false", "-PoutDir=recursive/false"});
+            Assertions.assertTrue(new File(result, "top.txt").exists());
+            Assertions.assertFalse(new File(result, "sub.txt").exists());
+        }
+
         private void assertGenerateFileEquals(final String target) throws IOException {
             final String expect = Files.readString(new File(RunTest.testResourcesDir + "/expect/run/" + RunTest.cmd + "/expect", target).toPath(), StandardCharsets.UTF_8);
             final String actual = Files.readString(new File(this.getResult(), target).toPath(), StandardCharsets.UTF_8);

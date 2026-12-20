@@ -1,0 +1,5 @@
+<project name="recursiveTop" default="touch">
+    <target name="touch">
+        <touch file="target/test-classes/yo/dbunitcli/application/ant/${outDir}/top.txt" mkdirs="true"/>
+    </target>
+</project>

@@ -397,6 +397,17 @@ public class ScaffoldTest {
         class DatasetOption {
 
             @Test
+            public void testInputParamUsedInDatasetQuery() throws Exception {
+                TestCase.this.scaffold("dataset/input-param", "-target=ddl",
+                                       "-dataset.src=src/test/resources/yo/dbunitcli/application/workspace/resources/csvq/scaffold",
+                                       "-dataset.srcType=csvq", "-Pcolumns=name");
+                final List<String> lines = Files.readAllLines(
+                        TestCase.this.resultFile("dataset/input-param", "src/items.csv").toPath(), StandardCharsets.UTF_8);
+                assertEquals(2, lines.size());
+                assertTrue(lines.get(1).startsWith("\"NAME\","));
+            }
+
+            @Test
             public void testDatasetCreatesSrcCsvForDdl() throws Exception {
                 this.assertDatasetCreatesSrcCsv("ddl-csv", "ddl", "COLUMN_NAME", "id", "name", "email");
             }

@@ -1,0 +1,4 @@
+SELECT
+    $param.columns$
+FROM
+    CSVREAD('src/test/resources/yo/dbunitcli/application/src/command/scaffold/inputparam/items.csv',null,'charset=UTF-8')

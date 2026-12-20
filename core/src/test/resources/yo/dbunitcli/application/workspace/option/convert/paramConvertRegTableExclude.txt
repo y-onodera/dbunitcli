@@ -1,0 +1,6 @@
+-src=src/test/resources/yo/dbunitcli/application/src/command/convert/tables
+-srcType=csv
+-regTableExclude=^others$
+-result=target/test-classes/yo/dbunitcli/application/command/convert/regTableExclude/result
+-resultType=csv
+-outputEncoding=UTF-8
