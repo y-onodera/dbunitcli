@@ -122,6 +122,33 @@ public class ParameterizeTest {
         }
 
         @Test
+        public void testCmdRun() {
+            // antの出力先の相対パスは、build.xmlを探すのと同じデータセットの基準ディレクトリから解決される
+            final String datasetBase = System.getProperty(FileResources.PROPERTY_DATASET_BASE
+                    , System.getProperty(FileResources.PROPERTY_WORKSPACE, "."));
+            final File result = new File(datasetBase, "target/test-classes/yo/dbunitcli/application/ant/copy/no-property.txt");
+            ParameterizeTest.clean(result.getParent());
+            Parameterize.main(new String[]{
+                    "-param.srcType=none"
+                    , "-cmd=run"
+                    , "-cmdParam=" + PARAMETER_DIR + "/run/paramRunAntNoProperty.txt"});
+            Assertions.assertTrue(result.exists());
+        }
+
+        /**
+         * 外側は1回だけ実行し、内側のparameterizeがパラメータの行ごとにconvertを繰り返す
+         */
+        @Test
+        public void testCmdParameterize() {
+            ParameterizeTest.clean(this.paramResult("nested").getPath());
+            Parameterize.main(new String[]{
+                    "-param.srcType=none"
+                    , "-cmd=parameterize"
+                    , "-cmdParam=" + PARAMETER_DIR + "/parameterize/template/param/nestedParameterize.txt"});
+            Assertions.assertEquals(List.of("a", "b"), this.listParamResult("nested"));
+        }
+
+        @Test
         public void testUnitRecord() {
             this.parameterize("unit/record", "unitRecord.txt", "/unit", "-unit=record");
             Assertions.assertEquals(List.of("a", "b", "c"), this.listParamResult("unit/record"));

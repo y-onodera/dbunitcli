@@ -1,0 +1,8 @@
+-srcType=dir
+-old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/dir/old/target
+-new.src=src/test/resources/yo/dbunitcli/application/src/command/compare/dir/new/target
+-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/file/setting.json
+-result=target/test-classes/yo/dbunitcli/application/command/compare/dir/result
+-expect.srcType=csvq
+-expect.src=src/test/resources/yo/dbunitcli/application/workspace/resources/csvq/expect/dir
+-expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/expectsettingIgnorePath.json

@@ -1,0 +1,19 @@
+{
+  "settings": [
+    {
+      "name": "COMPARE_RESULT",
+      "exclude": ["OLD_PATH", "NEW_PATH"]
+    },
+    {
+      "pattern":{
+        "string": "*",
+        "exclude": [
+          "COMPARE_RESULT"
+        ]
+      },
+      "exclude": [
+        "$ROW_INDEX"
+      ]
+    }
+  ]
+}

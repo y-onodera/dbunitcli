@@ -1,0 +1,4 @@
+-srcType=none
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/srctype/noneTemplate.txt
+-Pname=generate
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/srctype/none/none.txt

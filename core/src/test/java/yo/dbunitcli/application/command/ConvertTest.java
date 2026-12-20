@@ -921,6 +921,25 @@ public class ConvertTest {
         }
 
         @Test
+        public void testFromDirPathToCsv() throws Exception {
+            Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/convert/paramConvertDirPathToCsv.txt"
+                    , "-result=" + this.getBaseDir() + "/convert/dir2csv/result"
+                    , "-recursive=true"});
+            final File src = new File(this.getBaseDir() + "/convert/dir2csv/result");
+            final ComparableDataSet actual = new ComparableCsvDataSetProducer(
+                    ComparableDataSetParam.builder()
+                            .setSrc(src)
+                            .setSource(DataSourceType.csv)
+                            .setEncoding("UTF-8")
+                            .build()).loadDataSet();
+            final ITable result = actual.getTables()[0];
+            Assertions.assertEquals(2, result.getRowCount());
+            // -srcに指定したフォルダ自身も1行になる
+            Assertions.assertEquals(Set.of("file", "sub"),
+                    Set.of(result.getValue(0, "NAME"), result.getValue(1, "NAME")));
+        }
+
+        @Test
         public void testFromFilePathToCsvNotRecursive() throws Exception {
             Convert.main(new String[]{"@" + ConvertTest.testResourceDir + "/convert/paramConvertFilePathToCsv.txt"
                     , "-result=" + this.getBaseDir() + "/convert/file2csv/no-recursive/result"

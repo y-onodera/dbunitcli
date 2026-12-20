@@ -1,0 +1,10 @@
+-srcType=file
+-old.src=src/test/resources/yo/dbunitcli/application/src/command/compare/file/old/target
+-new.src=src/test/resources/yo/dbunitcli/application/src/command/compare/file/new/target
+-setting=src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/file/setting.json
+-result=target/test-classes/yo/dbunitcli/application/command/compare/file/result
+-resultType=xls
+-result.excelTable=BOOK
+-expect.srcType=xls
+-expect.src=src/test/resources/yo/dbunitcli/application/expect/compare/file/expect
+-expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/expectsettingIgnorePath.json

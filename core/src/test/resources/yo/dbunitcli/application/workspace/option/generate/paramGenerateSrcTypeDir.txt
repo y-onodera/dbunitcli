@@ -1,0 +1,8 @@
+-srcType=dir
+-src=src/test/resources/yo/dbunitcli/application/src/format/file
+-recursive=true
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/generate/srctype/orderByName.json
+-template=src/test/resources/yo/dbunitcli/application/workspace/resources/template/generate/srctype/fileTemplate.txt
+-unit=table
+-templateParameterAttribute=
+-resultPath=target/test-classes/yo/dbunitcli/application/generate/srctype/dir/$tableName$.txt

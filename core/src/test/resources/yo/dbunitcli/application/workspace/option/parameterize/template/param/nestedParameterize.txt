@@ -1,0 +1,4 @@
+-param.src=src/test/resources/yo/dbunitcli/application/src/command/parameterize/unit/first.csv
+-param.srcType=csv
+-cmd=convert
+-template=src/test/resources/yo/dbunitcli/application/workspace/option/parameterize/template/param/nestedRecord.txt

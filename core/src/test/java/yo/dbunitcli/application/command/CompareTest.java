@@ -23,6 +23,7 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -173,6 +174,44 @@ public class CompareTest {
         @Test
         public void testCompareXlsAndXlsx() {
             Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareXlsAndXlsx.txt"});
+        }
+
+        @Test
+        public void testCompareFileToXls() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareFile.txt"});
+        }
+
+        @Test
+        public void testCompareDirExpectCsvq() {
+            Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareDir.txt"});
+        }
+
+        @Test
+        public void testResultFixed() throws IOException {
+            final RuntimeException ex = Assertions.assertThrows(RuntimeException.class
+                    , () -> Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultFixed.txt"}));
+            Assertions.assertEquals("1", ex.getMessage());
+            final File resultDir = new File(this.getResultBase(), "target/test-classes/yo/dbunitcli/application/command/compare/file/resultFixed");
+            Assertions.assertEquals(List.of("target  KEY_ADD     ____________", "target  KEY_DELETE  ____________")
+                    , Files.readAllLines(new File(resultDir, "COMPARE_RESULT.txt").toPath()));
+            Assertions.assertEquals(List.of("                    ___added.txt")
+                    , Files.readAllLines(new File(resultDir, "target$ADD.txt").toPath()));
+            Assertions.assertEquals(List.of("                    _deleted.txt")
+                    , Files.readAllLines(new File(resultDir, "target$DELETE.txt").toPath()));
+        }
+
+        @Test
+        public void testResultFormat() throws IOException {
+            final RuntimeException ex = Assertions.assertThrows(RuntimeException.class
+                    , () -> Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareResultFormat.txt"}));
+            Assertions.assertEquals("1", ex.getMessage());
+            final File resultDir = new File(this.getResultBase(), "target/test-classes/yo/dbunitcli/application/command/compare/file/resultFormat");
+            // COMPARE_RESULTの2列目はNEW_PATHで、環境ごとに変わるため行数だけを確かめる
+            Assertions.assertEquals(2, Files.readAllLines(new File(resultDir, "COMPARE_RESULT.txt").toPath()).size());
+            Assertions.assertEquals(List.of("added.txt")
+                    , Files.readAllLines(new File(resultDir, "target$ADD.txt").toPath()));
+            Assertions.assertEquals(List.of("deleted.txt")
+                    , Files.readAllLines(new File(resultDir, "target$DELETE.txt").toPath()));
         }
 
         @Test

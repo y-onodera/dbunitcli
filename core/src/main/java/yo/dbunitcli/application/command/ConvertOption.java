@@ -30,7 +30,8 @@ public record ConvertOption(Parameter parameter, ResultOption result,
 
     @Override
     public List<Violation> validate() {
-        return Option.concat(this.srcData.validate(), this.result.convertResult().validate());
+        return Option.concat(this.srcData.validateSrcTypeIsNotNone(), this.srcData.validate()
+                , this.result.convertResult().validate());
     }
 
     @Override

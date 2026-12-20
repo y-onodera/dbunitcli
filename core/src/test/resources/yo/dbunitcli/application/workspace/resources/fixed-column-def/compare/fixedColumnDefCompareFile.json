@@ -1,0 +1,7 @@
+{
+  "columns": [
+    {"name": "TARGET_NAME", "length": 8,  "align": "left",  "pad": " "},
+    {"name": "DIFF",        "length": 12, "align": "left",  "pad": " "},
+    {"name": "NAME",        "length": 12, "align": "right", "pad": "_"}
+  ]
+}

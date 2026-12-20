@@ -485,6 +485,33 @@ public class ScaffoldTest {
             }
 
             @Test
+            public void testDatasetTypeXlsCreatesSrcXls() throws Exception {
+                TestCase.this.scaffold("dataset/ddl-xls", "-target=ddl", "-parameter=ddl", "-template=ddl",
+                                       "-dataset.src=" + SRC_DIR, "-dataset.srcType=csv",
+                                       "-datasetType=xls");
+                final File[] files = TestCase.this.resultFile("dataset/ddl-xls", "src").listFiles();
+                assertNotNull(files);
+                assertTrue(Arrays.stream(files).anyMatch(f -> f.getName().endsWith(".xls")));
+                assertFalse(Arrays.stream(files).anyMatch(f -> f.getName().endsWith(".csv")));
+                final List<String> lines = Files.readAllLines(
+                        TestCase.this.resultFile("dataset/ddl-xls", "option/ddl.param").toPath(), StandardCharsets.UTF_8);
+                assertTrue(lines.contains("-src.srcType=xls"));
+            }
+
+            @Test
+            public void testDatasetTypeCsvCreatesSrcCsv() throws Exception {
+                TestCase.this.scaffold("dataset/ddl-csv", "-target=ddl", "-parameter=ddl", "-template=ddl",
+                                       "-dataset.src=" + SRC_DIR, "-dataset.srcType=csv",
+                                       "-datasetType=csv");
+                final File[] files = TestCase.this.resultFile("dataset/ddl-csv", "src").listFiles();
+                assertNotNull(files);
+                assertTrue(Arrays.stream(files).anyMatch(f -> f.getName().endsWith(".csv")));
+                final List<String> lines = Files.readAllLines(
+                        TestCase.this.resultFile("dataset/ddl-csv", "option/ddl.param").toPath(), StandardCharsets.UTF_8);
+                assertTrue(lines.contains("-src.srcType=csv"));
+            }
+
+            @Test
             public void testNoDatasetOptionNoSrcDir() {
                 TestCase.this.scaffold("dataset/no-dataset", "-target=ddl", "-parameter=ddl");
                 assertFalse(TestCase.this.resultFile("dataset/no-dataset", "src").exists());

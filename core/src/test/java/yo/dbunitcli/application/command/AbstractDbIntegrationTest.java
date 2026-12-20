@@ -244,6 +244,24 @@ public abstract class AbstractDbIntegrationTest {
     }
 
     @Test
+    @Order(6)
+    public void compareQuery() throws IOException {
+        Compare.main(this.args("/compare/paramDbIntegrationQueryCompare.txt", this.resultArg("sql/result/queryCompare")));
+        Assertions.assertEquals(1, this.readResult("sql/result/queryCompare/COMPARE_RESULT.csv").lines().count());
+        final RuntimeException ex = Assertions.assertThrows(RuntimeException.class, () -> Compare.main(
+                this.args("/compare/paramDbIntegrationQueryCompare.txt", this.resultArg("sql/result/queryCompareDiff"), "-Pid=1")));
+        Assertions.assertEquals("1", ex.getMessage());
+        Assertions.assertTrue(this.readResult("sql/result/queryCompareDiff/COMPARE_RESULT.csv").contains("KEY_ADD"));
+    }
+
+    @Test
+    @Order(6)
+    public void generateFromQuery() throws IOException {
+        Generate.main(this.args("/generate/paramDbIntegrationQueryGenerate.txt", this.resultArg("sql/result/queryGenerate")));
+        Assertions.assertEquals("1:test.xlsx\n", this.readResult("sql/result/queryGenerate/document.txt").replace("\r\n", "\n"));
+    }
+
+    @Test
     @Order(7)
     public void runSql() throws SQLException {
         Run.main(this.args("/run/paramDbIntegrationRunDml.txt"));

@@ -15,6 +15,18 @@ class CompareValidationTest extends AbstractValidationTest {
     }
 
     /**
+     * -expectはnoneで比較を省くが、-new・-oldは読み込みが必須
+     */
+    @Test
+    void srcTypeNoneIsRejectedForNewAndOld() {
+        this.assertViolations(List.of(invalid("-new.srcType"
+                                , "expected one of [table, sql, file, dir, csv, csvq, reg, fixed, xls, xlsx] but was 'none'")
+                        , invalid("-old.srcType"
+                                , "expected one of [table, sql, file, dir, csv, csvq, reg, fixed, xls, xlsx] but was 'none'"))
+                , "-srcType=none", "-expect.srcType=none");
+    }
+
+    /**
      * 接頭辞なしの-settingは-new・-old・-expectのsettingにも渡り、データセットの設定ディレクトリに無ければcompareの設定ディレクトリを探す
      */
     @Test
