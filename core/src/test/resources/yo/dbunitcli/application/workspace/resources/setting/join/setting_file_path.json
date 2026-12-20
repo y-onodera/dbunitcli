@@ -5,7 +5,7 @@
         "left": "order",
         "right": "customer",
         "column": ["customer_id"],
-        "filePath": ".*/a/.*"
+        "filePath": ".*/join/a/.*"
       }
     }
   ]

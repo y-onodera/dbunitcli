@@ -1,7 +1,7 @@
 {
   "settings": [
     {
-      "pattern": {"string": "cust", "filePath": ".*/b/.*"},
+      "pattern": {"string": "cust", "filePath": ".*/join/b/.*"},
       "tableName": "customer_b"
     }
   ]
