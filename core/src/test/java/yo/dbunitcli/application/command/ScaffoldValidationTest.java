@@ -12,39 +12,34 @@ class ScaffoldValidationTest extends AbstractValidationTest {
         return new Scaffold();
     }
 
+    private static final String UNKNOWN_COMMAND_TYPE = invalid("-commandType"
+            , "expected one of [compare, convert, generate, parameterize, run, scaffold] but was 'Convert'");
+
     @Test
-    void commandTypeAndDatasetEncoding() {
-        this.assertViolations(List.of(
-                        invalid("-commandType", "expected one of [compare, convert, generate, parameterize, run, scaffold] but was 'Convert'")
-                        , invalid("-datasetEncoding", "unsupported encoding: 'xxx'"))
-                , "-commandType=Convert", "-datasetEncoding=xxx");
+    void commandTypeIsAlwaysValidated() {
+        this.assertViolation(UNKNOWN_COMMAND_TYPE, "-commandType=Convert");
     }
 
     @Test
     void datasetIsValidatedWhenSrcIsSpecified() {
         this.assertViolations(List.of(notFound("-dataset.src", "nothing.csv")
-                        , invalid("-dataset.delimiter", "expected a single character but was ';;'"))
-                , "-dataset.src=nothing.csv", "-dataset.delimiter=;;");
+                        , invalid("-dataset.delimiter", "expected a single character but was ';;'")
+                        , invalid("-datasetType", "expected one of [csv, xls, xlsx, table, fixed] but was 'format'")
+                        , invalid("-datasetEncoding", "unsupported encoding: 'xxx'"))
+                , "-dataset.src=nothing.csv", "-dataset.delimiter=;;", "-datasetType=format", "-datasetEncoding=xxx");
     }
 
     @Test
     void datasetIsNotValidatedWithoutSrc() {
-        this.assertViolation(invalid("-datasetEncoding", "unsupported encoding: 'xxx'")
-                , "-dataset.delimiter=;;", "-datasetEncoding=xxx");
-    }
-
-    @Test
-    void datasetTypeMustNotBeFormat() {
-        this.assertViolations(List.of(
-                        invalid("-datasetType", "expected one of [csv, xls, xlsx, table, fixed] but was 'format'")
-                        , invalid("-datasetEncoding", "unsupported encoding: 'xxx'"))
-                , "-datasetType=format", "-datasetEncoding=xxx");
+        this.assertViolation(UNKNOWN_COMMAND_TYPE
+                , "-commandType=Convert", "-dataset.delimiter=;;", "-datasetType=format", "-datasetEncoding=xxx");
     }
 
     @Test
     void datasetIsNotValidatedWhenSrcTypeIsNone() {
-        this.assertViolation(invalid("-datasetEncoding", "unsupported encoding: 'xxx'")
-                , "-dataset.srcType=none", "-dataset.src=nothing.csv", "-dataset.delimiter=;;", "-datasetEncoding=xxx");
+        this.assertViolation(UNKNOWN_COMMAND_TYPE
+                , "-commandType=Convert", "-dataset.srcType=none", "-dataset.src=nothing.csv", "-dataset.delimiter=;;"
+                , "-datasetType=format", "-datasetEncoding=xxx");
     }
 
     @Test
@@ -57,7 +52,6 @@ class ScaffoldValidationTest extends AbstractValidationTest {
 
     @Test
     void fixedColumnDefOptionsAreNotValidatedForOtherTarget() {
-        this.assertViolation(invalid("-datasetEncoding", "unsupported encoding: 'xxx'")
-                , "-target=ddl", "-fixedLength=1,a", "-datasetEncoding=xxx");
+        this.assertViolation(UNKNOWN_COMMAND_TYPE, "-target=ddl", "-fixedLength=1,a", "-commandType=Convert");
     }
 }

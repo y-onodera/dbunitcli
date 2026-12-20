@@ -155,14 +155,14 @@ public record ScaffoldOption(
     }
 
     /**
-     * -targetは未指定なら何もしない。datasetは-dataset.src/-dataset.srcTypeを指定したときだけ使う
+     * -targetは未指定なら何もしない。dataset（-datasetType・-datasetEncodingを含む）は-dataset.src/-dataset.srcTypeを指定したときだけ使う
      */
     @Override
     public List<Violation> validate() {
-        return Option.concat(this.hasDataset() ? this.dataset.validate() : List.of()
+        return Option.concat(this.hasDataset() ? Option.concat(this.dataset.validate()
+                        , this.validateOneOf("-datasetType", this.datasetType.name(), DATASET_TYPES)
+                        , this.validateEncoding("-datasetEncoding", this.datasetEncoding)) : List.of()
                 , this.validateOneOf("-commandType", this.commandType, Type.values())
-                , this.validateOneOf("-datasetType", this.datasetType.name(), DATASET_TYPES)
-                , this.validateEncoding("-datasetEncoding", this.datasetEncoding)
                 , ScaffoldTarget.fixedColumnDef.name().equals(this.target)
                         ? this.validateFixedColumnDef(this.fixedLength, this.defaultLength, this.align)
                         : List.of());
