@@ -7,6 +7,8 @@ import yo.dbunitcli.application.Command;
 import java.io.IOException;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 /**
  * convertの検証。-src.*と-result.*の部品のオプションはここで全キーを確かめ、他のコマンドでは代表だけを確かめる
  */
@@ -22,6 +24,18 @@ class ConvertValidationTest extends AbstractValidationTest {
         this.assertViolations(List.of(notFound("-src.src", "nothing.csv")
                         , invalid("-result.outputEncoding", "unsupported encoding: 'xxx'"))
                 , "-src.src=nothing.csv", "-result.outputEncoding=xxx");
+    }
+
+    @Test
+    void parseErrorShowsPrefixedOptionName() {
+        assertTrue(this.violations("-src.srcType=foo").getFirst()
+                       .startsWith("Invalid value for option '-src.srcType': expected one of "));
+    }
+
+    @Test
+    void parseErrorShowsOptionNameAsSpecified() {
+        assertTrue(this.violations("-srcType=foo").getFirst()
+                       .startsWith("Invalid value for option '-srcType': expected one of "));
     }
 
     @Nested
@@ -247,6 +261,12 @@ class ConvertValidationTest extends AbstractValidationTest {
         void encodingUnsupported() {
             ConvertValidationTest.this.assertViolation(invalid("-src.encoding", "unsupported encoding: 'xxx'")
                     , "-src.srcType=sql", "-src.jdbcUrl=jdbc:h2:mem:test", "-src.encoding=xxx");
+        }
+
+        @Test
+        void encodingOfTableIsValidatedOnce() {
+            ConvertValidationTest.this.assertViolation(invalid("-src.encoding", "unsupported encoding: 'xxx'")
+                    , "-src.srcType=table", "-src.jdbcUrl=jdbc:h2:mem:test", "-src.encoding=xxx");
         }
 
         @Test

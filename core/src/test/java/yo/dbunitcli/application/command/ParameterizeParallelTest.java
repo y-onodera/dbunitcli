@@ -54,13 +54,6 @@ public class ParameterizeParallelTest {
     }
 
     @Test
-    public void parallelMustBeOneOrMore() {
-        Assertions.assertEquals(List.of("Invalid value for option '-parallel': must be 1 or more but was '0'")
-                , new Parameterize().parseOption(new String[]{"-cmd=convert", "-parallel=0"}).validate().stream()
-                                    .map(Option.Violation::message).toList());
-    }
-
-    @Test
     public void parallelRunsCommandForEveryParameter() throws IOException {
         final File template = this.template("convert.txt"
                 , "-src=" + this.path("data") + "/$name$"

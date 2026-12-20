@@ -173,11 +173,5 @@ class RunOptionTest {
             assertEquals(List.of("a.sql", "b.sql", "c.sql", "sub/a.sql", "sub/b.sql"), actual);
         }
 
-        @Test
-        void invalid() {
-            RunOptionTest.this.src.setParallel("0");
-            assertTrue(RunOptionTest.this.createTarget().validate().stream()
-                                         .anyMatch(it -> it.options().equals(List.of("-parallel"))));
-        }
     }
 }

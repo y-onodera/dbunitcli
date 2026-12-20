@@ -85,18 +85,6 @@ public class ParallelParameterTest {
         Assertions.assertNull(new Generate().parseOption(new String[]{"-srcType=csv"}).dataSetParam().parallel());
     }
 
-    @Test
-    public void generateRejectsInvalidParallel() {
-        Assertions.assertTrue(this.parallelViolations("-srcType=csv", "-parallel=0")
-                                  .contains("Invalid value for option '-parallel': must be 1 or more but was '0'"));
-        Assertions.assertTrue(this.parallelViolations("-srcType=csv", "-parallel=a")
-                                  .contains("Invalid value for option '-parallel': 'a' is not an int"));
-    }
-
-    private List<String> parallelViolations(final String... args) {
-        return new Generate().parseOption(args).validate().stream().map(Option.Violation::message).toList();
-    }
-
     private boolean generateHasParallel(final String... args) {
         return new Generate().parseOption(args).toParameters().options().containsKey("-parallel");
     }

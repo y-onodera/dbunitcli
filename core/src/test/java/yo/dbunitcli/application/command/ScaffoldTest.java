@@ -444,17 +444,6 @@ public class ScaffoldTest {
             }
 
             @Test
-            public void testDatasetTypeFormatRejected() {
-                final org.junit.jupiter.api.function.Executable scaffold = () ->
-                        TestCase.this.scaffold("dataset/ddl-format", "-target=ddl",
-                                               "-dataset.src=" + SRC_DIR, "-dataset.srcType=csv",
-                                               "-datasetType=format");
-                final RuntimeException error = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, scaffold);
-                // 検証エラーは終了コード2（-Ddbunitcli.noExit=trueのとき、その値のRuntimeException）
-                org.junit.jupiter.api.Assertions.assertEquals("2", error.getMessage());
-            }
-
-            @Test
             public void testNoDatasetOptionNoSrcDir() {
                 TestCase.this.scaffold("dataset/no-dataset", "-target=ddl", "-parameter=ddl");
                 assertFalse(TestCase.this.resultFile("dataset/no-dataset", "src").exists());

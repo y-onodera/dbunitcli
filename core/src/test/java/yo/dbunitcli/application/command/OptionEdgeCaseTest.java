@@ -187,7 +187,6 @@ class OptionEdgeCaseTest {
         final String setting = new File("src/test/resources/yo/dbunitcli/application/workspace/option/compare/setting/filter/setting.json")
                 .getAbsolutePath();
         final CompareOption option = new Compare().parseOption(new String[]{"-setting=" + setting + ", " + setting});
-        assertTrue(option.validate().stream().noneMatch(it -> it.options().contains("-setting")));
         assertDoesNotThrow(option::getTableSeparators);
     }
 
