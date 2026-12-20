@@ -1126,6 +1126,90 @@ public class GenerateTest {
             }));
         }
 
+        @Test
+        public void testGenerateXlsxCompareTemplateWithCompares() throws IOException {
+            final File generated = this.generateFromCompareTemplate("comparesSameName", "-compares=ColumnB");
+            try (final Workbook workbook = WorkbookFactory.create(generated)) {
+                final Sheet compare = workbook.getSheet("compare");
+                Assertions.assertEquals(java.util.List.of("KEY", "Test2 row", "STATUS"
+                        , "ColumnB(Test3)", "ColumnB(Test2)", "ColumnB diff"), this.headerOf(compare));
+                // ColumnAが違うPrimaryKey=1の2行目も、ColumnBの差だけを数える
+                Assertions.assertEquals(java.util.List.of("0", "1", "0"), this.columnValues(workbook, compare, 2));
+            }
+        }
+
+        @Test
+        public void testGenerateXlsxCompareTemplateWithComparesPair() throws IOException {
+            final File generated = this.generateFromCompareTemplate("comparesPair", "-compares=ColumnA:ColumnB");
+            try (final Workbook workbook = WorkbookFactory.create(generated)) {
+                final Sheet compare = workbook.getSheet("compare");
+                Assertions.assertEquals(java.util.List.of("KEY", "Test2 row", "STATUS"
+                        , "ColumnA(Test3)", "ColumnB(Test2)", "ColumnA diff"), this.headerOf(compare));
+                Assertions.assertEquals(java.util.List.of("ああ", "テスト", ""), this.columnValues(workbook, compare, 3));
+                Assertions.assertEquals(java.util.List.of("10000", "10000", ""), this.columnValues(workbook, compare, 4));
+                Assertions.assertEquals(java.util.List.of("1", "1", "0"), this.columnValues(workbook, compare, 2));
+            }
+        }
+
+        @Test
+        public void testGenerateXlsxCompareTemplateWithCompareSheetName() throws IOException {
+            final File generated = this.generateFromCompareTemplate("compareSheetName", "-compareSheetName=diff");
+            try (final Workbook workbook = WorkbookFactory.create(generated)) {
+                Assertions.assertEquals(java.util.List.of("Test3", "Test2", "diff")
+                        , java.util.List.of(workbook.getSheetName(0), workbook.getSheetName(1), workbook.getSheetName(2)));
+                Assertions.assertNull(workbook.getSheet("compare"));
+                final Sheet diff = workbook.getSheet("diff");
+                Assertions.assertEquals(java.util.List.of("1", "1", "29"), this.columnValues(workbook, diff, 0));
+                Assertions.assertEquals(java.util.List.of("0", "2", "0"), this.columnValues(workbook, diff, 2));
+                final org.apache.poi.ss.usermodel.FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
+                // ×の件数行のSTATUS列は、差のある行の数
+                Assertions.assertEquals("1", new org.apache.poi.ss.usermodel.DataFormatter()
+                        .formatCellValue(diff.getRow(1).getCell(2), evaluator));
+            }
+        }
+
+        /**
+         * Test3をTest2とPrimaryKeyで突合する比較テンプレートを作り、そのテンプレートで同じcsvからxlsxを生成する
+         */
+        private File generateFromCompareTemplate(final String name, final String... options) {
+            final String resultDir = "target/test-classes/yo/dbunitcli/application/generate/xlsxTemplate/result";
+            final String src = "src/test/resources/yo/dbunitcli/application/src/command/generate/with_metadata/source/csv";
+            Generate.main(Stream.concat(Stream.of(
+                            "-srcType=csv"
+                            , "-src=" + src
+                            , "-encoding=UTF-8"
+                            , "-generateType=xlsxTemplate"
+                            , "-templateType=compare"
+                            , "-oldTable=Test3"
+                            , "-newTable=Test2"
+                            , "-keys=PrimaryKey"
+                            , "-resultPath=" + resultDir + "/" + name + "Template.xlsx")
+                    , Stream.of(options)).toArray(String[]::new));
+            Generate.main(new String[]{
+                    "-srcType=csv"
+                    , "-src=" + src
+                    , "-encoding=UTF-8"
+                    , "-generateType=xlsx"
+                    , "-unit=dataset"
+                    , "-template=" + this.getBaseDir() + "/generate/xlsxTemplate/result/" + name + "Template.xlsx"
+                    , "-resultPath=" + resultDir + "/" + name + "Generated.xlsx"
+            });
+            return new File(resultDir, name + "Generated.xlsx");
+        }
+
+        private java.util.List<String> headerOf(final Sheet compare) {
+            return java.util.stream.StreamSupport.stream(compare.getRow(2).spliterator(), false)
+                    .map(it -> it.getStringCellValue()).toList();
+        }
+
+        /** 比較シートのデータ行（4行目以降）の指定列を、表示される文字列で返す */
+        private java.util.List<String> columnValues(final Workbook workbook, final Sheet compare, final int column) {
+            final org.apache.poi.ss.usermodel.FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
+            final org.apache.poi.ss.usermodel.DataFormatter formatter = new org.apache.poi.ss.usermodel.DataFormatter();
+            return java.util.stream.IntStream.rangeClosed(3, compare.getLastRowNum())
+                    .mapToObj(i -> formatter.formatCellValue(compare.getRow(i).getCell(column), evaluator)).toList();
+        }
+
         private void assertGenerateFileEquals(final String target, final String encode) throws IOException {
             final Charset charset = Charset.forName(encode);
             final String expect = Files.readString(new File(GenerateTest.testResourcesDir + "expect/" + GenerateTest.subDirectory + "/expect/txt", target).toPath(), charset).replace("\r\n", "\n").replace("\r", "\n");
