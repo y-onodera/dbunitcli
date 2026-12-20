@@ -28,6 +28,7 @@ public class RunTest {
     private static final Project PROJECT = new Project();
     private static final Properties backup = new Properties();
     private static final String TEMP_DIR = "target/test-temp/run";
+    private static final String ENV_FILE = "src/test/resources/yo/dbunitcli/application/workspace/resources/env/test.properties";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static String testResourcesDir;
@@ -136,6 +137,25 @@ public class RunTest {
                         , "-jdbcUser=sa"
                         , "-jdbcPass=sa"});
                 Assertions.assertEquals(1, TestJdbc.count(stmt, "RUN_TEMPLATE_GROUP where NAME = 'hello dbunitcli'"));
+            }
+        }
+
+        @Test
+        public void testEnvReplaceAntRunWithProperty() throws Throwable {
+            RunTest.cmd = "ant";
+            this.withEnv(() -> Run.main(new String[]{"@" + RunTest.PARAMETER_DIR + "/run/paramRunEnvAntWithProperty.txt"}));
+            this.assertGenerateFileEquals("replace/replace-property.txt");
+        }
+
+        /**
+         * ${env.…}の置換元に、workspaceからの相対パスでテスト用のenvファイルを指定して実行する
+         */
+        private void withEnv(final org.junit.jupiter.api.function.Executable test) throws Throwable {
+            System.setProperty(FileResources.PROPERTY_ENV, ENV_FILE);
+            try {
+                test.execute();
+            } finally {
+                System.clearProperty(FileResources.PROPERTY_ENV);
             }
         }
 

@@ -1,0 +1,6 @@
+-targetType=${env.image}
+-old.src=${env.commandSrcDir}/compare/image/old
+-new.src=${env.commandSrcDir}/compare/image/new
+-result=target/test-classes/yo/dbunitcli/application/command/compare/image/result
+-expect.src=${env.expectDir}/compare/image/expected_diff
+-expect.setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/compare/image/expectsetting.json

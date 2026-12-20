@@ -32,6 +32,7 @@ public class CompareTest {
     private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String TEMP_DIR = "target/test-temp/compare";
+    private static final String ENV_FILE = "src/test/resources/yo/dbunitcli/application/workspace/resources/env/test.properties";
 
     private static void copy(final String from, final String to) {
         final Copy copy = new Copy();
@@ -284,6 +285,28 @@ public class CompareTest {
             final RuntimeException ex = Assertions.assertThrows(RuntimeException.class
                     , () -> Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareInputParam.txt", "-Pid=2"}));
             Assertions.assertEquals("1", ex.getMessage());
+        }
+
+        @Test
+        public void testEnvReplaceInputParam() throws Throwable {
+            this.withEnv(() -> Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareEnvInputParam.txt"}));
+        }
+
+        @Test
+        public void testEnvReplaceImageWithExpect() throws Throwable {
+            this.withEnv(() -> Compare.main(new String[]{"@" + PARAMETER_DIR + "/compare/paramCompareEnvImage.txt"}));
+        }
+
+        /**
+         * ${env.…}の置換元に、workspaceからの相対パスでテスト用のenvファイルを指定して実行する
+         */
+        private void withEnv(final org.junit.jupiter.api.function.Executable test) throws Throwable {
+            System.setProperty(FileResources.PROPERTY_ENV, ENV_FILE);
+            try {
+                test.execute();
+            } finally {
+                System.clearProperty(FileResources.PROPERTY_ENV);
+            }
         }
 
         /**

@@ -26,6 +26,7 @@ public class ParameterizeTest {
     private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String TEMP_DIR = "target/test-temp/parameterize";
+    private static final String ENV_FILE = "src/test/resources/yo/dbunitcli/application/workspace/resources/env/test.properties";
     private static String baseDir;
 
     private static void copy(final String from, final String to) {
@@ -155,6 +156,42 @@ public class ParameterizeTest {
             this.parameterize("templateGroup", "templateGroup.txt", "/unit/first.csv"
                     , "-template.templateGroup=" + RESOURCES_DIR + "/workspace/resources/template/parameterize/templateGroup.stg");
             Assertions.assertEquals(List.of("grouped_a", "grouped_b"), this.listParamResult("templateGroup"));
+        }
+
+        @Test
+        public void testEnvReplace() throws Throwable {
+            ParameterizeTest.clean(this.paramResult("env").getPath());
+            this.withEnv(() -> Parameterize.main(new String[]{
+                    "-param.src=${env.commandSrcDir}/parameterize/unit"
+                    , "-param.srcType=${env.csv}"
+                    , "-cmd=${env.convert}"
+                    , "-template=${env.parameterizeTemplateDir}/envRecord.txt"
+                    , "-unit=${env.record}"
+                    , "-P=dir=${env.record}"}));
+            Assertions.assertEquals(List.of("a", "b", "c"), this.listParamResult("env/record"));
+        }
+
+        @Test
+        public void testEnvReplaceParamSrcTypeNone() throws Throwable {
+            ParameterizeTest.clean(this.paramResult("env/none").getPath());
+            this.withEnv(() -> Parameterize.main(new String[]{
+                    "-param.srcType=${env.none}"
+                    , "-cmd=${env.convert}"
+                    , "-cmdParam=" + PARAMETER_DIR + "/convert/paramConvertCsvToXlsx.txt"
+                    , "-arg=-result=target/test-classes/yo/dbunitcli/application/command/param/env/none"}));
+            Assertions.assertTrue(this.paramResult("env/none").isDirectory());
+        }
+
+        /**
+         * ${env.…}の置換元に、workspaceからの相対パスでテスト用のenvファイルを指定して実行する
+         */
+        private void withEnv(final org.junit.jupiter.api.function.Executable test) throws Throwable {
+            System.setProperty(FileResources.PROPERTY_ENV, ENV_FILE);
+            try {
+                test.execute();
+            } finally {
+                System.clearProperty(FileResources.PROPERTY_ENV);
+            }
         }
 
         /**

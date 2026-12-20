@@ -63,6 +63,13 @@ class ArgumentMapperTest {
     }
 
     @Test
+    void replaceEnvInText() throws IOException {
+        Files.writeString(this.workspace.resolve("env.properties"), "dir=data\n", StandardCharsets.UTF_8);
+        assertEquals("-src=data/$param.name$\n-srcType=csv"
+                , ArgumentMapper.replaceEnv("-src=${env.dir}/$param.name$\n-srcType=csv"));
+    }
+
+    @Test
     void throwIfEnvVariableNotDefined() {
         final TestDto dto = new TestDto();
         assertThrows(AssertionError.class

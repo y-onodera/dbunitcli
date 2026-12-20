@@ -1,0 +1,6 @@
+-src=${env.formatDir}/csv/multi
+-srcType=${env.csv}
+-setting=src/test/resources/yo/dbunitcli/application/workspace/resources/setting/csv2xlsx/setting.json
+-result=target/test-classes/yo/dbunitcli/application/command/convert/env/multixlsx
+-resultType=${env.xlsx}
+-excelTable=${env.book}

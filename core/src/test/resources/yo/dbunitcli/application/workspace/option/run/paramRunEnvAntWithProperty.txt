@@ -1,0 +1,4 @@
+-scriptType=${env.ant}
+-src=${env.commandSrcDir}/run/ant
+-baseDir=..
+-P=replace=${env.replace}

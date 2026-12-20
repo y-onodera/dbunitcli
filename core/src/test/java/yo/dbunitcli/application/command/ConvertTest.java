@@ -39,6 +39,7 @@ public class ConvertTest {
     private static final String PARAMETER_DIR = "src/test/resources/yo/dbunitcli/application/workspace/option";
     private static final String RESOURCES_DIR = "src/test/resources/yo/dbunitcli/application";
     private static final String TEMP_DIR = "target/test-temp/convert";
+    private static final String ENV_FILE = "src/test/resources/yo/dbunitcli/application/workspace/resources/env/test.properties";
 
     private static String testResourceDir;
     private static String baseDir;
@@ -428,6 +429,34 @@ public class ConvertTest {
             Assertions.assertEquals("      有明の", table.getValue(1, "全角"));
             Assertions.assertEquals("              1", table.getValue(2, "全角"));
             Assertions.assertEquals("         月と", table.getValue(3, "全角"));
+        }
+
+        @Test
+        public void testEnvReplaceCsvqToCsv() throws Throwable {
+            this.withEnv(() -> Convert.main(this.getArgs("/convert/paramConvertEnvCsvqToCsv.txt")));
+            Assertions.assertEquals("""
+                    "ID","NAME"
+                    "1","a"
+                    """, this.readResult("env/csvq/items.csv"));
+        }
+
+        @Test
+        public void testEnvReplaceToMultiXlsx() throws Throwable {
+            this.withEnv(() -> Convert.main(this.getArgs("/convert/paramConvertEnvToMultiXlsx.txt")));
+            Assertions.assertEquals(List.of("multi1.xlsx", "multi2.xlsx")
+                    , Arrays.stream(Objects.requireNonNull(new File(this.getBaseDir() + "/convert/env/multixlsx").list())).sorted().toList());
+        }
+
+        /**
+         * ${env.…}の置換元に、workspaceからの相対パスでテスト用のenvファイルを指定して実行する
+         */
+        private void withEnv(final org.junit.jupiter.api.function.Executable test) throws Throwable {
+            System.setProperty(FileResources.PROPERTY_ENV, ENV_FILE);
+            try {
+                test.execute();
+            } finally {
+                System.clearProperty(FileResources.PROPERTY_ENV);
+            }
         }
 
         @Test

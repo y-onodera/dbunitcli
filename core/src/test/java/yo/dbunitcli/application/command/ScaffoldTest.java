@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class ScaffoldTest {
 
     private static final Properties backup = new Properties();
+    private static final String ENV_FILE = "src/test/resources/yo/dbunitcli/application/workspace/resources/env/test.properties";
 
     @BeforeAll
     static void setUp() {
@@ -67,6 +68,35 @@ public class ScaffoldTest {
 
         private void scaffold(final String subDir, final String... extra) {
             Scaffold.main(this.args(subDir, extra));
+        }
+
+        @Test
+        public void testEnvReplaceDatasetQuery() throws Throwable {
+            this.withEnv(() -> this.scaffold("env/dataset", "-target=${env.ddl}",
+                                             "-dataset.src=${env.csvqDir}/scaffold",
+                                             "-dataset.srcType=${env.csvq}", "-Pcolumns=${env.columns}"));
+            final List<String> lines = Files.readAllLines(
+                    this.resultFile("env/dataset", "src/items.csv").toPath(), StandardCharsets.UTF_8);
+            assertEquals(2, lines.size());
+            assertTrue(lines.get(1).startsWith("\"NAME\","));
+        }
+
+        @Test
+        public void testEnvReplaceParameterTarget() throws Throwable {
+            this.withEnv(() -> this.scaffold("env/parameter", "-target=${env.parameter}", "-commandType=${env.generate}"));
+            assertTrue(this.resultFile("env/parameter", "option/generate.param").exists());
+        }
+
+        /**
+         * ${env.…}の置換元にテスト用のenvファイルを指定して実行する。ChangeWorkSpaceTestはworkspaceにリソースを置かないのでフルパスで指定する
+         */
+        private void withEnv(final org.junit.jupiter.api.function.Executable test) throws Throwable {
+            System.setProperty(FileResources.PROPERTY_ENV, new File(ENV_FILE).getAbsolutePath());
+            try {
+                test.execute();
+            } finally {
+                System.clearProperty(FileResources.PROPERTY_ENV);
+            }
         }
 
         @Nested
