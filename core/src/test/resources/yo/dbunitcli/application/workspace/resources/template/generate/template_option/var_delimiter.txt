@@ -1,0 +1,3 @@
+table=<tableName>
+rows=<rows:{row | <row.key>=<row.value>}; separator=",">
+price=$100

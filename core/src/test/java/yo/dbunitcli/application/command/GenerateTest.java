@@ -4,6 +4,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.taskdefs.Copy;
@@ -27,6 +28,7 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class GenerateTest {
     private static final Project PROJECT = new Project();
@@ -1152,6 +1154,90 @@ public class GenerateTest {
                         return key + Arrays.stream(value.split(",")).sorted().collect(Collectors.joining(","));
                     })
                     .collect(Collectors.joining("\n"));
+        }
+
+        @Test
+        public void testGenerateTxtWithUnitSettingEncoding() throws Exception {
+            Generate.main(this.templateOptionArgs("unit_setting.txt", "unitSettingEncoding.txt"
+                    , "-unitSetting=" + RESOURCES_DIR + "/workspace/option/generate/setting/generate/template_option/unit_ms932.json"
+                    , "-unitSettingEncoding=MS932"));
+            Assertions.assertEquals("1=あ様,2=い様,3=う様\n", this.readTemplateOptionResult("unitSettingEncoding.txt"));
+        }
+
+        @Test
+        public void testGenerateTxtWithTemplateVarDelimiter() throws Exception {
+            Generate.main(this.templateOptionArgs("var_delimiter.txt", "varDelimiter.txt"
+                    , "-templateVarStart=<"
+                    , "-templateVarStop=>"));
+            Assertions.assertEquals("""
+                    table=items
+                    rows=1=あ,2=い,3=う
+                    price=$100
+                    """, this.readTemplateOptionResult("varDelimiter.txt"));
+        }
+
+        @Test
+        public void testGenerateXlsxEvaluateFormulas() throws Exception {
+            final FormulaCell count = this.generateCountFormula("evaluateFormulas.xlsx");
+            Assertions.assertEquals(new FormulaCell("COUNTA(B2:B4)", true, 3.0), count);
+        }
+
+        @Test
+        public void testGenerateXlsxNotEvaluateFormulas() throws Exception {
+            final FormulaCell count = this.generateCountFormula("notEvaluateFormulas.xlsx", "-evaluateFormulas=false");
+            Assertions.assertEquals("COUNTA(B2:B4)", count.formula());
+            Assertions.assertFalse(count.hasCachedValue());
+        }
+
+        @Test
+        public void testGenerateXlsxFastFormulaProcess() throws Exception {
+            final FormulaCell count = this.generateCountFormula("fastFormulaProcess.xlsx", "-fastFormulaProcess=true");
+            Assertions.assertEquals(new FormulaCell("COUNTA(B2:B4)", true, 3.0), count);
+        }
+
+        private String[] templateOptionArgs(final String template, final String result, final String... options) {
+            return Stream.concat(Stream.of(
+                                         "-srcType=csv"
+                                         , "-src=" + RESOURCES_DIR + "/src/command/generate/template_option/items.csv"
+                                         , "-encoding=UTF-8"
+                                         , "-generateType=txt"
+                                         , "-unit=table"
+                                         , "-template=" + RESOURCES_DIR + "/workspace/resources/template/generate/template_option/" + template
+                                         , "-templateParameterAttribute="
+                                         , "-outputEncoding=UTF-8"
+                                         , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/template_option/" + result)
+                                 , Arrays.stream(options))
+                         .toArray(String[]::new);
+        }
+
+        private String readTemplateOptionResult(final String result) throws IOException {
+            return Files.readString(new File(this.getBaseDir() + "generate/template_option", result).toPath(), StandardCharsets.UTF_8)
+                        .replace("\r\n", "\n");
+        }
+
+        /**
+         * jx:eachの直下にCOUNTA(B2)を置いたテンプレートで出力し、数式のセルを返す
+         */
+        private FormulaCell generateCountFormula(final String result, final String... options) throws IOException {
+            Generate.main(Stream.concat(Stream.of(
+                                                "-srcType=csv"
+                                                , "-src=" + RESOURCES_DIR + "/src/command/generate/template_option/items.csv"
+                                                , "-encoding=UTF-8"
+                                                , "-generateType=xlsx"
+                                                , "-unit=table"
+                                                , "-template=" + RESOURCES_DIR + "/workspace/resources/template/generate/formula/count.xlsx"
+                                                , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/formula/" + result)
+                                        , Arrays.stream(options))
+                                .toArray(String[]::new));
+            try (final XSSFWorkbook workbook = new XSSFWorkbook(new File(this.getBaseDir() + "generate/formula", result))) {
+                final XSSFCell cell = workbook.getSheet("items").getRow(4).getCell(1);
+                return new FormulaCell(cell.getCellFormula(), cell.getCTCell().isSetV(), cell.getNumericCellValue());
+            } catch (final org.apache.poi.openxml4j.exceptions.InvalidFormatException e) {
+                throw new IOException(e);
+            }
+        }
+
+        private record FormulaCell(String formula, boolean hasCachedValue, double value) {
         }
 
         protected String getResult() {

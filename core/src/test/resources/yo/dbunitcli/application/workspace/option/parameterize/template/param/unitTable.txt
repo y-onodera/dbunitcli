@@ -1,0 +1,3 @@
+-src=src/test/resources/yo/dbunitcli/application/src/command/parameterize/source
+-srcType=csv
+-result=target/test-classes/yo/dbunitcli/application/command/param/unit/table/$param.tableName$_$length(param.rows)$

@@ -8,6 +8,7 @@ import org.apache.tools.ant.types.FileSet;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
+import yo.dbunitcli.TestJdbc;
 import yo.dbunitcli.resource.FileResources;
 
 import java.io.File;
@@ -16,6 +17,9 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
 import java.util.Objects;
 import java.util.Properties;
 
@@ -115,6 +119,24 @@ public class RunTest {
                     , "-src.recursive=false", "-PoutDir=recursive/false"});
             Assertions.assertTrue(new File(result, "top.txt").exists());
             Assertions.assertFalse(new File(result, "sub.txt").exists());
+        }
+
+        @Test
+        public void testSqlRunWithTemplateGroup() throws Exception {
+            final String url = "jdbc:h2:mem:runTemplateGroup;DB_CLOSE_DELAY=-1";
+            try (final Connection conn = DriverManager.getConnection(url, "sa", "sa");
+                 final Statement stmt = conn.createStatement()) {
+                stmt.execute("CREATE TABLE IF NOT EXISTS RUN_TEMPLATE_GROUP (NAME VARCHAR(40))");
+                stmt.execute("DELETE FROM RUN_TEMPLATE_GROUP");
+                Run.main(new String[]{
+                        "-scriptType=sql"
+                        , "-src=" + RunTest.RESOURCES_DIR + "/src/command/run/templategroup"
+                        , "-template.templateGroup=" + RunTest.RESOURCES_DIR + "/workspace/resources/template/run/templateGroup.stg"
+                        , "-jdbcUrl=" + url
+                        , "-jdbcUser=sa"
+                        , "-jdbcPass=sa"});
+                Assertions.assertEquals(1, TestJdbc.count(stmt, "RUN_TEMPLATE_GROUP where NAME = 'hello dbunitcli'"));
+            }
         }
 
         private void assertGenerateFileEquals(final String target) throws IOException {
