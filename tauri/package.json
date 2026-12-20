@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@tailwindcss/forms": "^0.5.11",
-    "@tauri-apps/api": "^2.10.1",
-    "@tauri-apps/plugin-cli": "^2.4.1",
-    "@tauri-apps/plugin-dialog": "^2.6.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-cli": "^2.5.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-http": "^2.5.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
