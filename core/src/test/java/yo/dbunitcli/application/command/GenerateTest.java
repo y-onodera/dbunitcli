@@ -1,9 +1,14 @@
 package yo.dbunitcli.application.command;
 
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.ConditionalFormatting;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.SheetConditionalFormatting;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.tools.ant.Project;
@@ -12,6 +17,7 @@ import org.apache.tools.ant.taskdefs.Delete;
 import org.apache.tools.ant.types.FileSet;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import yo.dbunitcli.application.json.FromJsonXlsxSchemaBuilder;
 import yo.dbunitcli.resource.FileResources;
@@ -25,9 +31,11 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public class GenerateTest {
@@ -113,6 +121,50 @@ public class GenerateTest {
                     , "-result=" + this.getBaseDir() + "/generate/table/result/xls/Test1"
             });
             this.assertConditionalFormat("/generate/table/result/xls/Test1.xls");
+        }
+
+        @ParameterizedTest
+        @CsvSource({"xlsx,true", "xlsx,false", "xls,true"})
+        public void testGenerateLayoutTemplate(final String generateType, final boolean formulaProcess) throws IOException {
+            this.generateLayout("layout", generateType, formulaProcess);
+            Assertions.assertEquals("""
+                    merged A1:C1,B3:C3,B4:C4,B5:C5,B6:C6
+                    cf B4:C6 "String"
+                    cf A4:A6 $B4="Number"
+                    A1=Layout
+                    A2=2026/12/21 [yyyy/mm/dd]
+                    A3=name B3=type D3=kind E3=no
+                    A4=alpha B4=String D4=文字列 E4=0.00 [#,##0.00]
+                    A5=beta B5=Number D5=1.00 [#,##0.00]
+                    A6=gamma B6=String D6=文字列 E6=2.00 [#,##0.00]
+                    A7=行あり
+                    """, this.describeLayout("layout", "Layout", generateType, formulaProcess));
+            Assertions.assertEquals("""
+                    merged A1:C1,B3:C3
+                    A1=Empty
+                    A2=2026/12/21 [yyyy/mm/dd]
+                    A3=name B3=type D3=kind E3=no
+                    A4=行なし
+                    """, this.describeLayout("layout", "Empty", generateType, formulaProcess));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"xlsx", "xls"})
+        public void testGenerateMergeCellsTemplate(final String generateType) throws IOException {
+            this.generateLayout("merge_cells", generateType, true);
+            Assertions.assertEquals("""
+                    merged A5:C5,B2:C2,B3:C3,B4:C4
+                    A1=Layout
+                    A2=alpha B2=String
+                    A3=beta B3=Number
+                    A4=gamma B4=String
+                    A5=Layout計
+                    """, this.describeLayout("merge_cells", "Layout", generateType, true));
+            Assertions.assertEquals("""
+                    merged A2:C2
+                    A1=Empty
+                    A2=Empty計
+                    """, this.describeLayout("merge_cells", "Empty", generateType, true));
         }
 
         @Test
@@ -1421,6 +1473,55 @@ public class GenerateTest {
         private record FormulaCell(String formula, boolean hasCachedValue, double value) {
         }
 
+        /**
+         * src/command/generate/layout の Layout（3行）と Empty（0行）を、結果ファイル名に template 名と formulaProcess を付けて出力する
+         */
+        private void generateLayout(final String template, final String generateType, final boolean formulaProcess) {
+            Generate.main(new String[]{
+                    "-srcType=csv"
+                    , "-src=" + RESOURCES_DIR + "/src/command/generate/layout"
+                    , "-encoding=UTF-8"
+                    , "-generateType=" + generateType
+                    , "-unit=table"
+                    , "-formulaProcess=" + formulaProcess
+                    , "-template=" + RESOURCES_DIR + "/workspace/resources/template/generate/layout/" + template + "." + generateType
+                    , "-resultPath=target/test-classes/yo/dbunitcli/application/generate/layout/" + template + "/$param.tableName$_" + formulaProcess + "." + generateType
+            });
+        }
+
+        private String describeLayout(final String template, final String tableName, final String generateType, final boolean formulaProcess) throws IOException {
+            final File file = new File(this.getBaseDir() + "generate/layout/" + template, tableName + "_" + formulaProcess + "." + generateType);
+            try (final Workbook workbook = WorkbookFactory.create(file)) {
+                final Sheet sheet = workbook.getSheetAt(0);
+                final StringBuilder result = new StringBuilder();
+                result.append("merged ").append(sheet.getMergedRegions().stream()
+                                                     .map(CellRangeAddress::formatAsString)
+                                                     .sorted()
+                                                     .collect(Collectors.joining(","))).append("\n");
+                final SheetConditionalFormatting formatting = sheet.getSheetConditionalFormatting();
+                for (int i = 0; i < formatting.getNumConditionalFormattings(); i++) {
+                    final ConditionalFormatting format = formatting.getConditionalFormattingAt(i);
+                    result.append("cf ").append(Arrays.stream(format.getFormattingRanges())
+                                                      .map(CellRangeAddress::formatAsString)
+                                                      .collect(Collectors.joining(" ")))
+                          .append(" ").append(format.getRule(0).getFormula1()).append("\n");
+                }
+                final DataFormatter formatter = new DataFormatter();
+                for (final Row row : sheet) {
+                    final String cells = Stream.iterate(0, i -> i < row.getLastCellNum(), i -> i + 1)
+                                               .map(row::getCell)
+                                               .filter(cell -> cell != null && cell.getCellType() != CellType.BLANK)
+                                               .map(cell -> cell.getAddress() + "=" + formatter.formatCellValue(cell)
+                                                       + ("General".equals(cell.getCellStyle().getDataFormatString()) ? "" : " [" + cell.getCellStyle().getDataFormatString() + "]"))
+                                               .collect(Collectors.joining(" "));
+                    if (!cells.isEmpty()) {
+                        result.append(cells).append("\n");
+                    }
+                }
+                return result.toString();
+            }
+        }
+
         protected String getResult() {
             return this.getBaseDir() + GenerateTest.subDirectory + "/result";
         }
@@ -1432,8 +1533,12 @@ public class GenerateTest {
         private void assertConditionalFormat(final String fileName) throws IOException {
             try (final Workbook workbook = WorkbookFactory.create(new File(this.getBaseDir() + fileName))) {
                 final Sheet sheet2 = workbook.getSheet("シート2");
-                final int conditionalFormattingCount = sheet2.getSheetConditionalFormatting().getNumConditionalFormattings();
-                Assertions.assertEquals(3, conditionalFormattingCount);
+                final SheetConditionalFormatting formatting = sheet2.getSheetConditionalFormatting();
+                Assertions.assertEquals(List.of("D4:D8 F4:F8", "A4:C8", "E4:E8"), IntStream.range(0, formatting.getNumConditionalFormattings())
+                                                                                           .mapToObj(i -> Arrays.stream(formatting.getConditionalFormattingAt(i).getFormattingRanges())
+                                                                                                                .map(CellRangeAddress::formatAsString)
+                                                                                                                .collect(Collectors.joining(" ")))
+                                                                                           .toList());
             }
         }
 

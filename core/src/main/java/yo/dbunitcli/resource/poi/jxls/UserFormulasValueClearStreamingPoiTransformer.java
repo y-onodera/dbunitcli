@@ -8,6 +8,8 @@ import org.jxls.common.CellRef;
 import org.jxls.common.Context;
 import org.jxls.transform.poi.SelectSheetsForStreamingPoiTransformer;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,7 @@ public class UserFormulasValueClearStreamingPoiTransformer extends SelectSheetsF
     private final Map<String, Map<CellRef, List<DestConditionalFormat>>> transformedFormat = new HashMap<>();
     private final Map<CellRef, List<ConditionalFormatCellAddress>> formatSetCells = new HashMap<>();
     private final boolean deleteBlankCells;
+    private final Deque<Boolean> forwardOnlyAreas = new ArrayDeque<>();
 
     public UserFormulasValueClearStreamingPoiTransformer(final Workbook workbook, final boolean allSheets, final int rowAccessWindowSize, final boolean compressTmpFiles, final boolean useSharedStringsTable, final boolean deleteBlankCells) {
         super(workbook, allSheets, rowAccessWindowSize, compressTmpFiles, useSharedStringsTable);
@@ -50,6 +53,19 @@ public class UserFormulasValueClearStreamingPoiTransformer extends SelectSheetsF
     @Override
     public Map<String, Map<CellRef, List<DestConditionalFormat>>> getTransformedFormat() {
         return this.transformedFormat;
+    }
+
+    @Override
+    public boolean isForwardOnly() {
+        return super.isForwardOnly() && !Boolean.FALSE.equals(this.forwardOnlyAreas.peek());
+    }
+
+    void enterArea(final boolean forwardOnly) {
+        this.forwardOnlyAreas.push(forwardOnly);
+    }
+
+    void exitArea() {
+        this.forwardOnlyAreas.pop();
     }
 
     @Override
