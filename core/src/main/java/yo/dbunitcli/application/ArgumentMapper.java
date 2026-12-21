@@ -10,6 +10,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -86,13 +87,29 @@ public record ArgumentMapper(String prefix, ArgumentFunction function, ArgumentF
         while (matcher.find()) {
             final String value = env.getProperty(matcher.group(1));
             if (value == null) {
-                throw new AssertionError("env variable not defined :" + matcher.group(1)
-                        + " in " + FileResources.envFile().getPath());
+                throw ArgumentMapper.undefinedEnv(arg, matcher);
             }
             matcher.appendReplacement(result, Matcher.quoteReplacement(value));
         }
         matcher.appendTail(result);
         return result.toString();
+    }
+
+    /**
+     * 未定義の変数は入力の誤りなので、検証エラーとして使い方の誤りの終了コードで終える
+     */
+    private static OptionValidationException undefinedEnv(final String text, final Matcher matcher) {
+        final String reason = "env variable not defined: '" + matcher.group(1) + "' in " + FileResources.envFile().getPath();
+        // 引数を改行で並べたテキストでも、変数を含む行のオプション名を示す
+        final int lineStart = text.lastIndexOf('\n', matcher.start()) + 1;
+        final String line = text.substring(lineStart);
+        final int nameEnd = line.indexOf('=');
+        if (!line.startsWith("-") || nameEnd < 0 || nameEnd > matcher.start() - lineStart) {
+            return new OptionValidationException(List.of(new Option.Violation(List.of(), reason)));
+        }
+        final String option = line.substring(0, nameEnd);
+        return new OptionValidationException(List.of(new Option.Violation(List.of(option)
+                , "Invalid value for option '" + option + "': " + reason)));
     }
 
     private static Properties loadEnv() {

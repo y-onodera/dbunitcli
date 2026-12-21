@@ -27,7 +27,12 @@ public record CmdRunner(File baseDir, Parameter parameter) implements Runner {
             while ((stdout = br.readLine()) != null) {
                 CmdRunner.LOGGER.info(stdout);
             }
-            process.waitFor();
+            final int exitCode = process.waitFor();
+            if (exitCode != 0) {
+                throw new AssertionError("script failed with exit code " + exitCode + ": " + target.getPath());
+            }
+        } catch (final AssertionError ex) {
+            throw ex;
         } catch (final Throwable var30) {
             throw new AssertionError(var30);
         }

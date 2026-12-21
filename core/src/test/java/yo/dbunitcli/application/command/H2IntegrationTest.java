@@ -29,4 +29,19 @@ public class H2IntegrationTest extends AbstractDbIntegrationTest {
     protected String binaryLiteral(final String hex) {
         return "X'" + hex + "'";
     }
+
+    @Override
+    protected String wrongPasswordMessage() {
+        return "Wrong user name or password";
+    }
+
+    @Override
+    protected String tableNotFoundMessage() {
+        return "Table \"NOTHING\" not found";
+    }
+
+    @Override
+    protected String sqlSyntaxErrorMessage() {
+        return "Syntax error in SQL statement";
+    }
 }

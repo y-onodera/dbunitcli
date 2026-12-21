@@ -98,6 +98,15 @@ public abstract class AbstractDbIntegrationTest {
      */
     protected abstract String binaryLiteral(String hex);
 
+    /**
+     * 実行時エラーとしてstderrに出る、ドライバのメッセージの一部
+     */
+    protected abstract String wrongPasswordMessage();
+
+    protected abstract String tableNotFoundMessage();
+
+    protected abstract String sqlSyntaxErrorMessage();
+
     @BeforeAll
     public void setUp() throws SQLException {
         Run.main(this.args("/run/paramDbIntegrationRunCreateTable.txt"
@@ -378,6 +387,53 @@ public abstract class AbstractDbIntegrationTest {
         this.stmt.executeUpdate("delete from type_sample");
         Run.main(this.args("/run/paramDbIntegrationRunDml.txt", "-src=" + files[0].getParentFile().getAbsolutePath()));
         Assertions.assertEquals(TYPE_SAMPLE_ROWS, this.selectTypeSamples());
+    }
+
+    @Test
+    @Order(15)
+    public void connectionFailure() throws IOException {
+        final File tables = this.writeResultFile("runtimeError/tables.txt", "document\n");
+        this.assertRuntimeError(this.wrongPasswordMessage(), new Convert(), "-srcType=table", "-src=" + tables
+                , "-jdbcUrl=" + this.jdbcUrl(), "-jdbcUser=" + JDBC_USER, "-jdbcPass=wrong", this.resultArg("runtimeError/connectionFailure"));
+    }
+
+    @Test
+    @Order(15)
+    public void tableNotFound() throws IOException {
+        final File tables = this.writeResultFile("runtimeError/notFoundTables.txt", "nothing\n");
+        this.assertRuntimeError(this.tableNotFoundMessage(), new Convert()
+                , this.args("/convert/paramDbIntegrationExport.txt", "-src=" + tables, this.resultArg("runtimeError/tableNotFound")));
+    }
+
+    @Test
+    @Order(15)
+    public void sqlSyntaxErrorInQuery() throws IOException {
+        final File sql = this.writeResultFile("runtimeError/query/syntaxError.sql", "SELEC * FROM document");
+        this.assertRuntimeError(this.sqlSyntaxErrorMessage(), new Convert()
+                , this.args("/convert/paramDbIntegrationQueryExport.txt", "-src=" + sql, this.resultArg("runtimeError/sqlSyntaxErrorInQuery")));
+    }
+
+    @Test
+    @Order(15)
+    public void sqlSyntaxErrorInRun() throws IOException {
+        final File sql = this.writeResultFile("runtimeError/run/syntaxError.sql", "SELEC * FROM document;\n");
+        this.assertRuntimeError(this.sqlSyntaxErrorMessage(), new Run()
+                , "-scriptType=sql", "-src=" + sql, "-jdbcUrl=" + this.jdbcUrl(), "-jdbcUser=" + JDBC_USER, "-jdbcPass=" + JDBC_PASS);
+    }
+
+    /**
+     * 終了コード1で、stderrにドライバのメッセージが出ることを確かめる。メッセージ全体はドライバの版で変わるため一部だけを見る
+     */
+    private void assertRuntimeError(final String expected, final yo.dbunitcli.application.Command<?, ?> command, final String... args) {
+        final String stderr = String.join("\n", CommandExit.stderr("1", command, args));
+        Assertions.assertTrue(stderr.contains(expected), stderr);
+    }
+
+    private File writeResultFile(final String path, final String content) throws IOException {
+        final File file = this.resultFile(path);
+        Files.createDirectories(file.getParentFile().toPath());
+        Files.writeString(file.toPath(), content);
+        return file;
     }
 
     private String typeExportCsvSrc() {
