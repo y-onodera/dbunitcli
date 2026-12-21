@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 展開済みのオプションが検証（必須・排斥・ファイル存在）に違反していることを表す。
- * 差分検出などのコマンド失敗（{@link Command.CommandFailException}）とは区別し、ignoreFailの対象にしない
+ * 差分検出などのコマンド失敗（{@link Command.CommandFailException}）とは終了コードを分ける
  */
 public class OptionValidationException extends RuntimeException {
 

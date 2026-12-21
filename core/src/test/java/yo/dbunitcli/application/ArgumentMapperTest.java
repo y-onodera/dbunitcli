@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -72,8 +73,18 @@ class ArgumentMapperTest {
     @Test
     void throwIfEnvVariableNotDefined() {
         final TestDto dto = new TestDto();
-        assertThrows(AssertionError.class
+        final OptionValidationException ex = assertThrows(OptionValidationException.class
                 , () -> new ArgumentMapper("").populate(new String[]{"-url=${env.host}"}, dto));
+        assertEquals(List.of(new Option.Violation(List.of("-url")
+                        , "Invalid value for option '-url': env variable not defined: 'host' in " + FileResources.envFile().getPath()))
+                , ex.getViolations());
+    }
+
+    @Test
+    void throwIfEnvVariableNotDefinedInTextShowsOptionOfTheLine() {
+        final OptionValidationException ex = assertThrows(OptionValidationException.class
+                , () -> ArgumentMapper.replaceEnv("-srcType=csv\n-src=a/${env.dir}"));
+        assertEquals(List.of("-src"), ex.getViolations().getFirst().options());
     }
 
     static class TestDto {

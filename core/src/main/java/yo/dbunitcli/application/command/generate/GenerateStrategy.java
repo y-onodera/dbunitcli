@@ -111,7 +111,12 @@ public interface GenerateStrategy {
      */
     default GenerateWriter writer(final GenerateContext option) throws IOException {
         final TemplateRender render = option.templateOption().getTemplateRender();
-        final ST template = render.compile(this.stGroup(), this.templateString(option));
+        final ST template;
+        try {
+            template = render.compile(this.stGroup(), this.templateString(option));
+        } catch (final TemplateRender.TemplateSyntaxException ex) {
+            throw this.isFixedTemplate() ? ex : ex.in(option.getTemplatePath());
+        }
         final String outputEncoding = option.outputEncoding();
         return (resultFile, param) -> render.write(template, param, resultFile, outputEncoding);
     }

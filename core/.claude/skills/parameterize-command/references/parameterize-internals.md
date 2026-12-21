@@ -6,7 +6,7 @@
 
 1. `createCommand(param)`: `-cmd`をST4で`render(cmd, param)`→文字列でサブコマンド決定（`createCommand(String)`のswitch）
 2. `createArgs(param)`: 引数リスト（下記）を組み立て
-3. `command.exec(args, param)`: サブコマンドを実行。`CommandFailException`時は`-ignoreFail`で継続/中断を分岐（継続時は失敗カウント+1）
+3. `command.exec(args, param)`: サブコマンドを実行。失敗時（`CommandFailException`・`OptionValidationException`・実行時の例外と`AssertionError`）は`-ignoreFail`で継続/中断を分岐（継続時は失敗カウント+1。差分あり以外はstderrにメッセージ、ログにスタックトレース）
 
 最後に失敗カウント>0なら全体を`CommandFailException`で失敗させる。
 

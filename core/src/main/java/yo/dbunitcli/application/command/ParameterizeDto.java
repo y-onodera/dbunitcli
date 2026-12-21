@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ParameterizeDto extends CommandDto {
-    @CommandLine.Option(names = "-ignoreFail", description = "case when cmd is compare and unexpected diff found, then continue other cmd")
+    @CommandLine.Option(names = "-ignoreFail", description = "when cmd fails (unexpected diff, invalid option or error), then continue other cmd")
     private String ignoreFail;
     @CommandLine.Option(names = "-parallel", description = "number of cmd to run in parallel. execution order is not guaranteed when 2 or more (default: 1 = sequential)")
     private String parallel;

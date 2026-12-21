@@ -14,10 +14,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 public interface Command<DTO extends CommandDto, T extends CommandLineOption<DTO>> {
 
     Logger LOGGER = LoggerFactory.getLogger(Command.class);
+
+    Pattern JDBC_PASS = Pattern.compile("^(-[\\w.]*jdbcPass=).*$");
 
     default void exec(final String[] args) {
         try {
@@ -30,10 +33,29 @@ public interface Command<DTO extends CommandDto, T extends CommandLineOption<DTO
             System.err.println(ex.getMessage());
             Command.exit(CommandLine.ExitCode.USAGE);
         } catch (final Throwable th) {
-            Command.LOGGER.error("args:{}", Arrays.toString(args));
+            Command.LOGGER.error("args:{}", Arrays.toString(Command.maskPassword(args)));
             Command.LOGGER.error("error:", th);
-            throw th;
+            System.err.println(Command.errorMessage(th));
+            Command.exit(1);
         }
+    }
+
+    private static String[] maskPassword(final String[] args) {
+        return Arrays.stream(args)
+                .map(it -> JDBC_PASS.matcher(it).replaceFirst("$1****"))
+                .toArray(String[]::new);
+    }
+
+    /**
+     * 例外を包んだだけの層（メッセージが原因のtoStringそのもの）を飛ばし、原因を説明しているメッセージを返す
+     */
+    static String errorMessage(final Throwable th) {
+        Throwable target = th;
+        while (target.getCause() != null && target.getCause() != target
+               && (target.getMessage() == null || target.getMessage().equals(target.getCause().toString()))) {
+            target = target.getCause();
+        }
+        return target.getMessage() != null ? target.getMessage() : target.toString();
     }
 
     private static void exit(final int status) {

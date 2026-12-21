@@ -34,4 +34,19 @@ public class DBIntegrationTest extends AbstractDbIntegrationTest {
     protected String binaryLiteral(final String hex) {
         return "decode('" + hex + "','hex')";
     }
+
+    @Override
+    protected String wrongPasswordMessage() {
+        return "password authentication failed for user \"admin\"";
+    }
+
+    @Override
+    protected String tableNotFoundMessage() {
+        return "relation \"nothing\" does not exist";
+    }
+
+    @Override
+    protected String sqlSyntaxErrorMessage() {
+        return "syntax error at or near \"SELEC\"";
+    }
 }

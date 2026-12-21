@@ -21,7 +21,7 @@ public class Parameterize implements Command<ParameterizeDto, ParameterizeOption
 
     /**
      * パラメータごとにコマンドを実行する。-parallelが2以上なら作業スレッドで並列に実行する（実行順は不定）。
-     * ignoreFail=falseで失敗したら未着手のコマンドは始めず、並列時は実行中のコマンドが終わるのを待ってから失敗させる
+     * ignoreFail=falseで失敗（差分あり・検証エラー・実行時エラー）したら未着手のコマンドは始めず、並列時は実行中のコマンドが終わるのを待ってから失敗させる
      */
     @Override
     public void execute(final ParameterizeOption options) {
@@ -29,11 +29,16 @@ public class Parameterize implements Command<ParameterizeDto, ParameterizeOption
         final Consumer<Parameter> action = it -> {
             try {
                 options.createCommand(it).exec(options.createArgs(it), it);
-            } catch (final Command.CommandFailException fail) {
+            } catch (final RuntimeException | AssertionError fail) {
                 if (!Boolean.parseBoolean(options.ignoreFail())) {
                     throw fail;
                 }
-                Parameterize.LOGGER.info(fail.getMessage());
+                if (fail instanceof Command.CommandFailException) {
+                    Parameterize.LOGGER.info(fail.getMessage());
+                } else {
+                    Parameterize.LOGGER.error("error:", fail);
+                    System.err.println(Command.errorMessage(fail));
+                }
                 failCount.incrementAndGet();
             }
         };

@@ -22,12 +22,13 @@ public record TemplateRender(File templateGroup, String templateParameterAttribu
                              char templateVarStop, String encoding) {
 
     /**
-     * ST4は描画中の例外をエラー出力に書いて描画を続けるため、出力できない値の例外は呼び出し元へ投げ直す
+     * ST4は描画中の例外をエラー出力に書いて描画を続けるため、出力できない値の例外は呼び出し元へ投げ直す。
+     * 構文エラーはエラー出力に原因を書いたあとメッセージなしのSTExceptionになるため、原因をメッセージにして投げる
      */
     private static final STErrorListener ERROR_LISTENER = new STErrorListener() {
         @Override
         public void compileTimeError(final STMessage msg) {
-            ErrorManager.DEFAULT_ERROR_LISTENER.compileTimeError(msg);
+            throw new TemplateSyntaxException(msg.toString());
         }
 
         @Override
@@ -76,7 +77,11 @@ public record TemplateRender(File templateGroup, String templateParameterAttribu
     }
 
     public String render(final File aFile, final Parameter parameter) {
-        return this.render(FileResources.read(aFile, this.encoding()), parameter);
+        try {
+            return this.render(FileResources.read(aFile, this.encoding()), parameter);
+        } catch (final TemplateSyntaxException ex) {
+            throw ex.in(aFile);
+        }
     }
 
     public String render(final String target, final Parameter parameter) {
@@ -194,6 +199,20 @@ public record TemplateRender(File templateGroup, String templateParameterAttribu
             token = this.templateParameterAttribute() + "." + name;
         }
         return this.templateVarStart() + token + "; format=\"" + format + "\"" + this.templateVarStop();
+    }
+
+    /**
+     * テンプレートの構文エラー。文字列から作ったテンプレートの位置（行:列）にはファイル名が付かないため、in()で補う
+     */
+    public static class TemplateSyntaxException extends RuntimeException {
+
+        public TemplateSyntaxException(final String message) {
+            super(message);
+        }
+
+        public TemplateSyntaxException in(final File templateFile) {
+            return new TemplateSyntaxException("template syntax error in " + templateFile.getPath() + ": " + this.getMessage());
+        }
     }
 
     public static class Builder {

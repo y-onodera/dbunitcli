@@ -65,4 +65,19 @@ public class OracleIntegrationTest extends AbstractDbIntegrationTest {
     protected String generatedTime(final String time) {
         return "'" + time + "'";
     }
+
+    @Override
+    protected String wrongPasswordMessage() {
+        return "ORA-01017";
+    }
+
+    @Override
+    protected String tableNotFoundMessage() {
+        return "ORA-00942";
+    }
+
+    @Override
+    protected String sqlSyntaxErrorMessage() {
+        return "ORA-00900";
+    }
 }

@@ -8,10 +8,15 @@ import yo.dbunitcli.resource.FileResources;
 
 import java.io.*;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public class FromJsonTableSeparatorsBuilder extends TableSeparators.Builder {
+
+    private static final Pattern CAST_FAILURE = Pattern.compile(
+            "Json(Array|Object|String|Number)\\w*Impl\\b\\S* cannot be cast to class jakarta\\.json\\.Json(Array|Object|String|Number)\\b");
 
     private final String settingEncoding;
 
@@ -54,11 +59,42 @@ public class FromJsonTableSeparatorsBuilder extends TableSeparators.Builder {
             settingJson = jsonReader.read().asJsonObject();
         } catch (final IOException e) {
             throw new AssertionError(e);
+        } catch (final JsonException | ClassCastException e) {
+            throw new InvalidSettingException(setting, FromJsonTableSeparatorsBuilder.reason(e));
         }
-        return this.configureSetting(settingJson)
-                .configureCommonSetting(settingJson)
-                .configureOutputFilter(settingJson)
-                .importSetting(settingJson, setting);
+        try {
+            return this.configureSetting(settingJson)
+                    .configureCommonSetting(settingJson)
+                    .configureOutputFilter(settingJson)
+                    .importSetting(settingJson, setting);
+        } catch (final InvalidSettingException e) {
+            throw e;
+        } catch (final RuntimeException e) {
+            throw new InvalidSettingException(setting, FromJsonTableSeparatorsBuilder.reason(e));
+        }
+    }
+
+    /**
+     * 値の型の違いはparssonの実装クラス名が並んだClassCastExceptionになるため、JSONの型名に読み替える
+     */
+    private static String reason(final RuntimeException e) {
+        if (e instanceof ClassCastException) {
+            final Matcher matcher = CAST_FAILURE.matcher(String.valueOf(e.getMessage()));
+            if (matcher.find()) {
+                return "unexpected value type: " + matcher.group(1).toLowerCase() + " found where "
+                       + matcher.group(2).toLowerCase() + " expected";
+            }
+        }
+        return e.getMessage();
+    }
+
+    /**
+     * 設定ファイルの構文や値の型が誤っている。importした先の誤りは、そのファイルのパスで表す
+     */
+    public static class InvalidSettingException extends RuntimeException {
+        public InvalidSettingException(final File setting, final String reason) {
+            super("invalid setting file " + setting.getPath() + ": " + reason);
+        }
     }
 
     public FromJsonTableSeparatorsBuilder loadFromClasspath(final String resource) {
