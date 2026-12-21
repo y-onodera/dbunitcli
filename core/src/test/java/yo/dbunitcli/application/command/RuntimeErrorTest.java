@@ -154,14 +154,18 @@ class RuntimeErrorTest {
 
         Path template;
 
+        // テンプレートとして描画されるため、Windowsでも区切りは/にする
+        String workspace;
+
         @BeforeEach
         void createFiles() throws IOException {
+            this.workspace = RuntimeErrorTest.this.workspace.toString().replace('\\', '/');
             RuntimeErrorTest.this.createFile("src/broken.xlsx", "not xlsx");
             RuntimeErrorTest.this.createFile("src/good.csv", "id,name\n1,a\n");
             this.template = RuntimeErrorTest.this.createFile("template/convert.txt"
-                    , "-src=" + RuntimeErrorTest.this.workspace.resolve("src") + "/$param.name$.$param.ext$\n"
+                    , "-src=" + this.workspace + "/src/$param.name$.$param.ext$\n"
                       + "-srcType=$param.ext$\n"
-                      + "-result=" + RuntimeErrorTest.this.workspace.resolve("result") + "/$param.name$\n");
+                      + "-result=" + this.workspace + "/result/$param.name$\n");
         }
 
         Path param(final String... rows) throws IOException {
@@ -183,7 +187,7 @@ class RuntimeErrorTest {
         @Test
         void validationErrorStopsRemainingCommands() throws IOException {
             assertEquals(List.of("Invalid value for option '-src.src': file not found: '"
-                                 + RuntimeErrorTest.this.workspace.resolve("src") + "/missing.csv'")
+                                 + this.workspace + "/src/missing.csv'")
                     , CommandExit.stderr("2", new Parameterize(), "-param.srcType=csv", "-param.src=" + this.param("missing,csv", "good,csv")
                             , "-cmd=convert", "-template=" + this.template));
             assertFalse(this.converted("good"));
@@ -193,7 +197,7 @@ class RuntimeErrorTest {
         void ignoreFailContinuesAfterErrorAndValidationError() throws IOException {
             assertEquals(List.of("No valid entries or contents found, this is not a valid OOXML (Office Open XML) file"
                             , "Invalid value for option '-src.src': file not found: '"
-                              + RuntimeErrorTest.this.workspace.resolve("src") + "/missing.csv'")
+                              + this.workspace + "/src/missing.csv'")
                     , CommandExit.stderr("1", new Parameterize(), "-param.srcType=csv", "-param.src=" + this.param("broken,xlsx", "missing,csv", "good,csv")
                             , "-cmd=convert", "-ignoreFail=true", "-template=" + this.template));
             assertTrue(this.converted("good"));
