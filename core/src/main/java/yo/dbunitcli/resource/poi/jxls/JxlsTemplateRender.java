@@ -40,7 +40,7 @@ public record JxlsTemplateRender(
         } else {
             context.put(this.getTemplateParameterAttribute(), param);
         }
-        final XlsCommentAreaBuilder areaBuilder = new XlsCommentAreaBuilder();
+        final XlsCommentAreaBuilder areaBuilder = new ForwardOnlyAreaBuilder();
         if (useStreamingEach) {
             areaBuilder.addCommandMapping(StreamingEachCommand.COMMAND_NAME, StreamingEachCommand.class);
         }
@@ -48,7 +48,8 @@ public record JxlsTemplateRender(
                 .withAreaBuilder(areaBuilder)
                 .withTemplate(new ByteArrayInputStream(template))
                 .withExpressionEvaluatorFactory(new JexlFunctionsEvaluatorFactory())
-                .withTransformerFactory(new UserFormulasValueClearPoiTransformerFactory(this.deleteBlankCells));
+                .withTransformerFactory(new UserFormulasValueClearPoiTransformerFactory(this.deleteBlankCells))
+                .withPreWriteAction(new RemoveEmptyConditionalFormattingAction());
         if (this.fastFormulaProcess) {
             builder.withFastFormulaProcessor();
         }
